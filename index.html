@@ -1502,8 +1502,20 @@ function riwayatKas(){
   const mOf=x=>{const t=x.tagihan_id&&tg[x.tagihan_id],m=String(x.tanggal).slice(0,7);return t&&t.jenis==='iuran'&&t.bulan.slice(0,7)>m?t.bulan.slice(0,7):m};
   const rows=gabungIuran(K.transaksi),by={};rows.forEach(x=>{const m=mOf(x);(by[m]=by[m]||[]).push(x)});
   const months=Object.keys(by).sort().reverse();
-  const row=x=>`<div class="item ktx"><div class="grow"><b>${esc(x.keterangan||KAT_KAS[x.kategori]||'')}</b><div class="small">${tglKas(x.tanggal)} · ${KAT_KAS[x.kategori]||x.kategori}</div>${x.bukti?buktiView(x.bukti):''}</div>
-    <div class="kamt ${x.arah}">${x.arah==='masuk'?'+':'−'}${rp(x.nominal)}</div>${bend&&!x.tagihan_id?`<button class="mini danger" data-act="khapus" data-v="${x.id}" aria-label="Hapus catatan">Hapus</button>`:''}</div>`;
+  const ed=cloud.kf.edit,del=cloud.kf.hapus;
+  const KATS=[['makan','Makan & minum'],['setoran','Setoran wajib'],['lain','Lainnya'],['saldo_awal','Saldo awal']];
+  const row=x=>{
+    if(ed&&ed.id===x.id)return `<div class="item kitem ktx"><div class="grow kform">
+      <div class="seg" role="group">${[['keluar','Keluar'],['masuk','Masuk']].map(([v,l])=>`<button data-act="kedarah" data-v="${v}" aria-pressed="${ed.arah===v}">${l}</button>`).join('')}</div>
+      <label class="field">Jenis<select data-ke="kategori">${KATS.map(([v,l])=>`<option value="${v}" ${ed.kategori===v?'selected':''}>${l}</option>`).join('')}</select></label>
+      <div class="row" style="gap:8px"><label class="field" style="flex:1">Nominal<input inputmode="numeric" data-ke="nominal" value="${esc(ed.nominal)}"></label><label class="field" style="flex:1">Tanggal<input type="date" data-ke="tanggal" value="${esc(ed.tanggal)}"></label></div>
+      <label class="field">Keterangan<input data-ke="keterangan" maxlength="80" value="${esc(ed.keterangan)}"></label>
+      <div class="row"><button class="mini ghost" data-act="kedbatal">Batal</button><button class="mini ok" data-act="kedsimpan" data-v="${x.id}" ${cloud.busy?'disabled':''}>${cloud.busy?'Menyimpan…':'Simpan perubahan'}</button></div></div></div>`;
+    const manual=bend&&!x.tagihan_id,ask=del===x.id;
+    return `<div class="item ktx"><div class="grow"><b>${esc(x.keterangan||KAT_KAS[x.kategori]||'')}</b><div class="small">${tglKas(x.tanggal)} · ${KAT_KAS[x.kategori]||x.kategori}${x.diubah_at?' · diubah':''}</div>${x.bukti?buktiView(x.bukti):''}
+      ${manual?(ask?`<div class="row kacts"><span class="small">Hapus catatan ini?</span><button class="mini ghost" data-act="khapustidak">Tidak</button><button class="mini danger" data-act="khapusya" data-v="${x.id}" ${cloud.busy?'disabled':''}>Ya, hapus</button></div>`
+        :`<div class="row" style="justify-content:flex-start;gap:8px"><button class="mini" data-act="kedit" data-v="${x.id}">Ubah</button><button class="mini danger" data-act="khapus" data-v="${x.id}">Hapus</button></div>`):''}</div>
+    <div class="kamt ${x.arah}">${x.arah==='masuk'?'+':'−'}${rp(x.nominal)}</div></div>`};
   const bulan=(m,i)=>{const L=by[m],mas=L.filter(x=>x.arah==='masuk').reduce((s,x)=>s+x.nominal,0),kel=L.filter(x=>x.arah==='keluar').reduce((s,x)=>s+x.nominal,0);
     return `<details class="kbln" data-fold="krb-${m}" ${foldOpen('krb-'+m,i===0)?'open':''}><summary><span class="kblnh"><b>${blnKas(m+'-01')}</b><span class="small">${L.length} catatan</span></span><span class="kblns"><span class="kamt masuk">+${rp(mas)}</span><span class="kamt keluar">−${rp(kel)}</span></span></summary><div class="list">${L.map(row).join('')}</div></details>`};
   return `<details class="fold" data-fold="kriwayat" ${foldOpen('kriwayat',false)?'open':''}><summary><span>Riwayat kas</span></summary><section class="card foldcard">
@@ -1566,7 +1578,16 @@ function kasAct(a,v){
     if(demo){K.transaksi.unshift({id:'d'+Date.now(),tanggal:f.tgl||new Date().toISOString().slice(0,10),arah:f.arah,pos:'kas',kategori:f.kat,nominal:nom,keterangan:f.ket});K.sum.kas+=f.arah==='masuk'?nom:-nom;cloud.kf.catat={arah:f.arah,kat:f.kat,nom:'',ket:'',tgl:'',file:null,fname:''};render();return true}
     guarded(async()=>{const path=f.file?await unggahBukti(f.file,'nota'):null;need(await sb.rpc('kas_catat',{p_arah:f.arah,p_kategori:f.kat,p_nominal:nom,p_keterangan:f.ket.trim(),p_tanggal:f.tgl||null,p_bukti:path}))})
       .then(ok=>{if(ok){cloud.kf.catat={arah:f.arah,kat:f.kat,nom:'',ket:'',tgl:'',file:null,fname:''};cloud.kasMsg='Catatan tersimpan.';render()}});return true}
-  if(a==='khapus'){if(demo){K.transaksi=K.transaksi.filter(x=>x.id!==v);render();return true}guarded(async()=>need(await sb.rpc('kas_hapus',{p_id:v})));return true}
+  if(a==='khapus'){cloud.kf.hapus=v;cloud.kf.edit=null;render();return true}
+  if(a==='khapustidak'){cloud.kf.hapus=null;render();return true}
+  if(a==='khapusya'){cloud.kf.hapus=null;if(demo){K.transaksi=K.transaksi.filter(x=>x.id!==v);render();return true}guarded(async()=>need(await sb.rpc('kas_hapus',{p_id:v})));return true}
+  if(a==='kedit'){const x=K.transaksi.find(z=>z.id===v);if(!x)return true;cloud.kf.hapus=null;cloud.kf.edit={id:v,arah:x.arah,kategori:x.kategori,nominal:String(x.nominal),keterangan:x.keterangan||'',tanggal:x.tanggal};render();return true}
+  if(a==='kedbatal'){cloud.kf.edit=null;render();return true}
+  if(a==='kedarah'){if(cloud.kf.edit){cloud.kf.edit.arah=v;render()}return true}
+  if(a==='kedsimpan'){const e=cloud.kf.edit,nom=parseInt(String(e&&e.nominal||'').replace(/\D/g,''))||0;if(!e)return true;
+    if(!nom||!String(e.keterangan).trim()){cloud.msg='Isi nominal dan keterangan dulu.';render();return true}
+    if(demo){const x=K.transaksi.find(z=>z.id===v);const old=(x.arah==='masuk'?1:-1)*x.nominal;Object.assign(x,{arah:e.arah,kategori:e.kategori,nominal:nom,keterangan:e.keterangan.trim(),tanggal:e.tanggal,diubah_at:new Date().toISOString()});K.sum.kas+=(e.arah==='masuk'?1:-1)*nom-old;cloud.kf.edit=null;render();return true}
+    guarded(async()=>need(await sb.rpc('kas_ubah',{p_id:v,p_arah:e.arah,p_kategori:e.kategori,p_nominal:nom,p_keterangan:e.keterangan.trim(),p_tanggal:e.tanggal||null}))).then(ok=>{if(ok){cloud.kf.edit=null;cloud.kasMsg='Catatan diubah.';render()}});return true}
   if(a==='ktopupbatal'){if(demo){K.putaran=[];render();return true}guarded(async()=>need(await sb.rpc('kas_batal_topup')));return true}
   if(a==='ktarif'){const k=K.anggota.find(x=>x.pekerja_id===v);const val={prl:k.prl??'',aktif:k.aktif};POS_KAS.forEach(([p])=>val[p]=k[p]);cloud.kf.tarif={id:v,v:val};render();return true}
   if(a==='ktarifbatal'){cloud.kf.tarif=null;render();return true}
@@ -1582,6 +1603,7 @@ document.addEventListener('input',e=>{const t=e.target;if(!t.dataset)return;
   else if(t.dataset.kc&&t.dataset.kc!=='file'&&t.dataset.kc!=='kat')cloud.kf.catat[t.dataset.kc]=t.value;
   else if(t.dataset.kt&&cloud.kf.tolak)cloud.kf.tolak[t.dataset.kt]=t.value;
   else if(t.dataset.ktn&&cloud.kf.tunai)cloud.kf.tunai[t.dataset.ktn]=t.value;
+  else if(t.dataset.ke&&cloud.kf.edit)cloud.kf.edit[t.dataset.ke]=t.value;
   else if(t.dataset.kt2&&t.dataset.kt2!=='aktif'&&cloud.kf.tarif)cloud.kf.tarif.v[t.dataset.kt2]=t.value});
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset)return;
   if(t.dataset.kl==='file'&&cloud.kf.lapor){const f=t.files&&t.files[0];cloud.kf.lapor.file=f||null;cloud.kf.lapor.fname=f?f.name:'';render()}
