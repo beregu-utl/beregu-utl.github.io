@@ -135,6 +135,13 @@ table.urut .when{font-size:11px;color:var(--mute);margin-top:2px;white-space:now
 .ktx .kamt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.ktx .kamt.masuk{color:var(--green)}.ktx .kamt.keluar{color:var(--red)}
 .kgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.kgrid .field{font-size:12px}.kgrid input{min-width:0}
 .kcek{outline:2px solid var(--amber)}
+.rwpeople{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.rwp{border-bottom:1px solid var(--line)}.rwp>summary,.rwp.kosong{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 2px;list-style:none;cursor:pointer}.rwp>summary::-webkit-details-marker{display:none}
+.rwp.kosong{cursor:default;opacity:.7}.rwp.me>summary{background:var(--fill);border-radius:10px;padding:10px 8px}
+.rwname{display:flex;align-items:center;gap:10px;min-width:0}.rwname>span{display:flex;flex-direction:column;min-width:0}.rwsub{font-size:12px}
+.rwjam{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.rwjam.nol{color:var(--muted);font-weight:500}
+.rwp[open]>summary .rwjam::after{content:' ▴';font-size:11px;color:var(--muted)}.rwp:not([open])>summary .rwjam::after{content:' ▾';font-size:11px;color:var(--muted)}
+.rwlist{display:flex;flex-direction:column;gap:6px;padding:2px 2px 12px 40px}.rwline{display:flex;align-items:center;gap:8px;font-size:13px}.rwd{min-width:92px;font-weight:600}
 .item.lmy{flex-wrap:wrap}.item.lmy>.grow{flex-basis:100%}.lmy>.acts{display:flex;flex-wrap:wrap;gap:8px;width:100%;align-items:center}.lmy>.acts>.mini{flex:1;justify-content:center;min-height:40px}
 .tklbox{flex-basis:100%;display:flex;flex-direction:column;gap:8px}.tklbox .row{justify-content:flex-start}.tklbox .row .mini{flex:1;min-height:40px;justify-content:center}
 .qlist .qrow{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;transition:box-shadow .15s,transform .15s}
@@ -341,7 +348,7 @@ async function loadAll(){
     sb.from('notifikasi').select('id,judul,isi,tab,dibaca,dibuat_at').order('dibuat_at',{ascending:false}).limit(30),
     sb.from('antrian_lembur').select('shift,jenis,urutan,pekerja_id,awal').order('urutan'),
     sb.from('bantuan').select('pengganti_id,lama,diubah_at').eq('status','terisi').not('pengganti_id','is',null).order('diubah_at',{ascending:false}).limit(300),
-    sb.from('bantuan').select('id,hari,jam,lama,status,pengganti_id,ditolak,diterima_at,shift_asal,shift_tujuan,mulai_at').eq('shift_tujuan',cloud.me.shift).gte('hari',ui.today-62).order('mulai_at',{ascending:false}).limit(300),
+    sb.from('bantuan').select('id,hari,jam,lama,status,pengganti_id,ditolak,diterima_at,shift_asal,shift_tujuan,mulai_at').eq('shift_tujuan',cloud.me.shift).gte('hari',ui.today-120).order('mulai_at',{ascending:false}).limit(500),
     sb.from('jenis_cuti').select('nama,urut,potong_jatah,kategori,batas_hari').order('urut'),
     sb.from('tukar').select('id,pemohon_id,mitra_id,hari,hari_balas,status').in('status',['mitra','spv','ok']).order('hari')
   ]);
@@ -462,8 +469,13 @@ function startDemo(role){
   const fut=d=>new Date(Date.now()+d*864e5).toISOString();
   {const b1=cloud.bantuan.find(b=>b.id==='b1');if(b1)b1.diterima_at=ago(3)}cloud.bantuan.forEach(b=>b.mulai_at=fut(b.hari-t+0.5));
   cloud.hist=[...cloud.bantuan.filter(b=>b.shift_tujuan==='A'),
-    {id:'h1',hari:t-2,jam:'20.00–00.00',lama:4,status:'terisi',pengganti_id:'o8',ditolak:[],diterima_at:ago(3000),mulai_at:ago(2800)},
-    {id:'h2',hari:t-5,jam:'08.00–16.00',lama:8,status:'terisi',pengganti_id:'o9',ditolak:['o7'],diterima_at:ago(7000),mulai_at:ago(6800)}].sort((a,b)=>b.hari-a.hari);
+    {id:'h1',hari:t-2,jam:'20.00–00.00',lama:4,status:'terisi',pengganti_id:'o8',ditolak:[],diterima_at:ago(3000),mulai_at:ago(2800),shift_asal:'B',shift_tujuan:'A'},
+    {id:'h2',hari:t-5,jam:'08.00–16.00',lama:8,status:'terisi',pengganti_id:'o9',ditolak:['o7'],diterima_at:ago(7000),mulai_at:ago(6800),shift_asal:'C',shift_tujuan:'A'},
+    {id:'h3',hari:t-9,jam:'16.00–20.00',lama:4,status:'terisi',pengganti_id:'o11',ditolak:[],diterima_at:ago(13000),mulai_at:ago(12700),shift_asal:'D',shift_tujuan:'A'},
+    {id:'h4',hari:t-14,jam:'00.00–08.00',lama:8,status:'terisi',pengganti_id:'o10',ditolak:[],diterima_at:null,mulai_at:ago(20000),shift_asal:'B',shift_tujuan:'A'},
+    {id:'h5',hari:t-21,jam:'08.00–16.00',lama:8,status:'terisi',pengganti_id:'p4',ditolak:[],diterima_at:ago(30500),mulai_at:ago(30200),shift_asal:'C',shift_tujuan:'A'},
+    {id:'h6',hari:t-33,jam:'20.00–00.00',lama:4,status:'terisi',pengganti_id:'o9',ditolak:[],diterima_at:ago(47600),mulai_at:ago(47500),shift_asal:'D',shift_tujuan:'A'},
+    {id:'h7',hari:t-40,jam:'16.00–20.00',lama:4,status:'terisi',pengganti_id:'o13',ditolak:[],diterima_at:ago(57700),mulai_at:ago(57600),shift_asal:'B',shift_tujuan:'A'}].sort((a,b)=>b.hari-a.hari);
   cloud.riwayat=cloud.hist.filter(h=>h.status==='terisi'&&h.pengganti_id).map(h=>({pengganti_id:h.pengganti_id,lama:h.lama}));
   cloud.notif=[
     {id:'n1',judul:'Lembur ditolak',isi:'Dwiyan Tresno P berhalangan lembur. Sistem lanjut ke urutan berikutnya.',dibaca:false,dibuat_at:ago(5)},
@@ -766,6 +778,33 @@ function monthHours(pid){
   const m=dm(ui.today).m;let n=0;
   cloud.hist.forEach(h=>{if(h.pengganti_id===pid&&h.status==='terisi'&&dm(h.hari).m===m)n+=h.lama});
   return n;
+}
+/* Riwayat lembur shift: terbuka untuk semua anggota, per bulan, bisa disaring ke lembur sendiri */
+cloud.rw={m:null,mine:false};
+function riwayatLembur(){
+  const me=cloud.me;if(!me)return '';
+  const dOf=h=>new Date(2027,0,1+h.hari),key=h=>{const d=dOf(h);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+  const past=cloud.hist.filter(h=>h.status==='terisi'&&h.pengganti_id&&new Date(h.mulai_at)<new Date());
+  const months=[...new Set(past.map(key))].sort().reverse();
+  if(!months.length)return `<details class="fold" data-fold="rwl" ${foldOpen('rwl',false)?'open':''}><summary><span>Riwayat lembur Shift ${me.shift}</span></summary><section class="card foldcard"><div class="small">Belum ada lembur yang sudah lewat.</div></section></details>`;
+  if(!months.includes(cloud.rw.m))cloud.rw.m=months[0];
+  const mi=months.indexOf(cloud.rw.m),mLabel=new Date(cloud.rw.m+'-01T00:00:00').toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+  const inM=past.filter(h=>key(h)===cloud.rw.m);
+  const tot={};inM.forEach(h=>tot[h.pengganti_id]=(tot[h.pengganti_id]||0)+h.lama);
+  const myJam=tot[me.id]||0,O={spv:0,pm:1,op:2};
+  const ppl=Object.values(cloud.people).filter(p=>p.shift===me.shift&&(p.aktif!==false||tot[p.id]));
+  inM.forEach(h=>{if(!ppl.some(p=>p.id===h.pengganti_id)&&cloud.people[h.pengganti_id])ppl.push(cloud.people[h.pengganti_id])});
+  ppl.sort((a,b)=>(tot[b.id]||0)-(tot[a.id]||0)||O[a.jabatan]-O[b.jabatan]||a.nama.localeCompare(b.nama));
+  const person=p=>{const hs=inM.filter(h=>h.pengganti_id===p.id).sort((a,b)=>a.hari-b.hari),j=tot[p.id]||0,c4=hs.filter(h=>h.lama===4).length,c8=hs.length-c4;
+    const head=`<span class="rwname">${avatar(p.id,p.nama,28)}<span><b>${esc(p.nama)}</b>${p.id===me.id?' <span class="small">(Anda)</span>':''}<span class="small rwsub">${hs.length?`${hs.length}× lembur`+(c4&&c8?` (${c4}× 4 jam, ${c8}× 8 jam)`:''):'Belum lembur'}</span></span></span><span class="rwjam${j?'':' nol'}">${j} jam</span>`;
+    if(!hs.length)return `<div class="rwp kosong">${head}</div>`;
+    return `<details class="rwp${p.id===me.id?' me':''}" data-fold="rwp-${p.id}" ${foldOpen('rwp-'+p.id,false)?'open':''}><summary>${head}</summary><div class="rwlist">${hs.map(h=>{const d=dOf(h);
+      return `<div class="rwline"><span class="rwd">${d.toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short'})}</span><span class="grow">${esc(h.jam)} · bantu Shift ${h.shift_asal||'-'}</span><span class="tag ${h.lama===8?'':'ok'}">${h.lama} j</span></div>`}).join('')}</div></details>`};
+  return `<details class="fold" data-fold="rwl" ${foldOpen('rwl',false)?'open':''}><summary><span>Riwayat lembur Shift ${me.shift} <span class="small">· ${mLabel}</span></span></summary><section class="card foldcard">
+  <div class="row"><button class="nav" data-act="rwm" data-v="1" aria-label="Bulan sebelumnya" ${mi>=months.length-1?'disabled':''}>‹</button><b>${mLabel}</b><button class="nav" data-act="rwm" data-v="-1" aria-label="Bulan berikutnya" ${mi<=0?'disabled':''}>›</button></div>
+  <div class="small">Lembur Anda bulan ini: <b>${myJam} jam</b> · total shift ${inM.reduce((s,h)=>s+h.lama,0)} jam dari ${inM.length} kali lembur. Ketuk nama untuk melihat rinciannya.</div>
+  <div class="rwpeople">${ppl.map(person).join('')}</div>
+  </section></details>`;
 }
 function urutanCard(){
   const me=cloud.me;if(!me)return '';
@@ -1526,11 +1565,11 @@ function extraPage(t){
   if(!store)return renderKal();
   if(t==='lembur'){
     const p=lemburParts(),spv=cloud.me.jabatan==='spv';
-    if(!spv)return `<header><h1>Lembur</h1>${syncBadge()}</header>${p.mineHtml}${urutanCard()}`;
+    if(!spv)return `<header><h1>Lembur</h1>${syncBadge()}</header>${p.mineHtml}${urutanCard()}${riwayatLembur()}`;
     if(!cloud.lseg)cloud.lseg=p.mintaN&&!p.beriN?'minta':'beri';
     const b=(k,l,n)=>`<button data-act="lseg" data-v="${k}" aria-pressed="${cloud.lseg===k}">${l}${n?`<span class="badge">${n}</span>`:''}</button>`;
     const seg=`<div class="seg lseg" role="group" aria-label="Bagian lembur">${b('beri','Beri bantuan',p.beriN)}${b('minta','Minta bantuan',p.mintaN)}${b('urutan','Urutan',0)}</div>`;
-    const body=cloud.lseg==='minta'?p.minta:cloud.lseg==='urutan'?urutanCard():p.beri;
+    const body=cloud.lseg==='minta'?p.minta:cloud.lseg==='urutan'?urutanCard()+riwayatLembur():p.beri;
     return `<header><h1>Lembur</h1>${syncBadge()}</header>${p.mineHtml}${seg}${body}`;
   }
   if(t==='kabar'){
@@ -1558,6 +1597,9 @@ function extraAct(a,v){
   if(tukarAct(a,v))return true;
   if(profilAct(a,v))return true;
   if(kasAct(a,v))return true;
+  if(a==='rwm'){const ms=[...new Set(cloud.hist.filter(h=>h.status==='terisi'&&h.pengganti_id&&new Date(h.mulai_at)<new Date()).map(h=>{const d=new Date(2027,0,1+h.hari);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}))].sort().reverse();
+    const i=Math.max(0,Math.min(ms.length-1,ms.indexOf(cloud.rw.m)+(+v)));cloud.rw.m=ms[i];render();return true}
+  if(a==='rwmine'){cloud.rw.mine=v==='1';render();return true}
   if(catatAct(a))return true;
   if(a==='salin'){
     const b=cloud.bantuan.find(x=>x.id===v);if(!b)return true;
