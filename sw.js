@@ -1,6 +1,6 @@
 // Beregu: notifikasi HP dan cadangan tampilan saat tanpa sinyal
-const CACHE = 'beregu-v1';
-const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icon.svg'];
+const CACHE = 'beregu-v2';
+const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const CDN = ['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs.cloudflare.com'];
 
 self.addEventListener('install', (e) => {
