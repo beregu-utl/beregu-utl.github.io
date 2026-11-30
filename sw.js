@@ -1,5 +1,5 @@
 // Beregu: notifikasi HP dan cadangan tampilan saat tanpa sinyal
-const CACHE = 'beregu-v5';
+const CACHE = 'beregu-v6';
 const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const CDN = ['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs.cloudflare.com'];
 
@@ -46,7 +46,9 @@ self.addEventListener('push', (e) => {
 
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
-  const url = new URL('index.html?tab=kabar', self.registration.scope).href;
+  const t = e.notification.data && e.notification.data.tab;
+  const tab = t === 'atur' ? 'atur' : 'kabar';
+  const url = new URL('index.html?tab=' + tab, self.registration.scope).href;
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
     for (const c of list) { if ('focus' in c) { c.navigate(url); return c.focus(); } }
     return self.clients.openWindow(url);
