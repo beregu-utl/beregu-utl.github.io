@@ -1245,7 +1245,7 @@ function tukarAct(a,v){
 const myLembur=()=>cloud.me?cloud.bantuan.filter(b=>b.pengganti_id===cloud.me.id&&b.status==='terisi'&&b.hari>=ui.today).sort((a,b)=>a.hari-b.hari):[];
 const myCuti=()=>cloud.me?db.leaves.filter(l=>l.owner===cloud.me.id&&l.st!=='no'&&l.b>=ui.today).sort((a,b)=>a.a-b.a):[];
 function queueInfo(jenis){
-  const me=cloud.me,q=orderFor(me.shift,jenis);
+  const me=cloud.me,q=orderFor(me.shift,jenis).filter(id=>(cloud.people[id]||{}).jabatan===me.jabatan);
   if(!q.includes(me.id))return null;
   return q.slice(0,q.indexOf(me.id)).filter(id=>!onLeave(id,ui.today)).length;
 }
