@@ -928,12 +928,14 @@ function bantuanRow(b,assign){
     if(!shiftOnApp(b.shift_tujuan)&&isSpvOf(b.shift_asal))return orderRow(b);
     return `<div class="item"><div class="grow">${head.replace('untuk Shift '+b.shift_asal,'dari Shift '+b.shift_tujuan)}<div class="small">${b.status==='terisi'?'Pengganti: '+esc(helperName(b))+(b.pengganti_id?(b.diterima_at?' · sudah konfirmasi':' · belum konfirmasi'):''):'Shift '+b.shift_tujuan+' belum menunjuk pengganti'}</div></div>${konfTag(b)}</div>`;
   }
+  const bisaBatal=b.manual&&new Date(b.mulai_at)>new Date();
+  const batalBtn=!bisaBatal?'':cloud.askBb===b.id?`<div class="row" style="width:100%"><span class="small" style="align-self:center">Batalkan catatan ini? ${b.pengganti_id?'Pengganti akan dikabari.':''}</span><button class="mini danger" data-act="bbya" data-v="${b.id}" ${cloud.busy?'disabled':''}>Ya, batalkan</button><button class="mini" data-act="bbtidak">Tidak</button></div>`:`<button class="mini danger" data-act="bbatal" data-v="${b.id}">Batalkan</button>`;
   const tolak=(b.ditolak||[]).length?`<div class="small">Berhalangan: ${b.ditolak.map(id=>esc(nameOf(id))).join(', ')}</div>`:'';
-  if(b.status==='terisi'&&!cloud.edit[b.id])return `<div class="item"><div class="grow">${head}<div class="small">${b.otomatis?'Ditunjuk sistem sesuai urutan':'Ditunjuk SPV'}: <b>${esc(helperName(b))}</b>${b.pengganti_id?(b.diterima_at?' · sudah konfirmasi':' · belum konfirmasi'):''}</div>${tolak}</div>${konfTag(b)}<button class="mini" data-act="ganti" data-v="${b.id}">Ganti</button></div>`;
+  if(b.status==='terisi'&&!cloud.edit[b.id])return `<div class="item"><div class="grow">${head}<div class="small">${b.otomatis?'Ditunjuk sistem sesuai urutan':'Ditunjuk SPV'}: <b>${esc(helperName(b))}</b>${b.pengganti_id?(b.diterima_at?' · sudah konfirmasi':' · belum konfirmasi'):''}</div>${tolak}${batalBtn?`<div class="row" style="margin-top:6px">${batalBtn}</div>`:''}</div>${konfTag(b)}<button class="mini" data-act="ganti" data-v="${b.id}">Ganti</button></div>`;
   const opts=candidates(b),turn=b.status==='buka'?nextTurn(b,opts):null,cur=cloud.pick[b.id]||b.pengganti_id||turn||'';
   return `<div class="item"><div class="grow">${head}${b.status==='terisi'?`<div class="small">Sekarang: ${esc(helperName(b))}</div>`:'<div class="small">Belum ada urutan yang tersedia. Pilih pengganti.</div>'}${tolak}
   ${turn?`<div class="small hint">Giliran lembur ${b.lama} jam: ${esc(nameOf(turn))}</div>`:''}
-  <label class="field">Pengganti<select data-pick="${b.id}"><option value="">Pilih ${jabLabel(b.jabatan)}</option>${opts.map(p=>`<option value="${p.id}" ${p.id===cur?'selected':''}>${esc(p.nama)} (${ROLE[p.jabatan]})${p.id===turn?' · giliran':''}</option>`).join('')}</select></label></div>
+  <label class="field">Pengganti<select data-pick="${b.id}"><option value="">Pilih ${jabLabel(b.jabatan)}</option>${opts.map(p=>`<option value="${p.id}" ${p.id===cur?'selected':''}>${esc(p.nama)} (${ROLE[p.jabatan]})${p.id===turn?' · giliran':''}</option>`).join('')}</select></label>${batalBtn?`<div class="row" style="margin-top:6px">${batalBtn}</div>`:''}</div>
   <button class="mini" data-act="tunjuk" data-v="${b.id}" ${cloud.busy?'disabled':''}>${b.status==='terisi'?'Ganti':'Tunjuk'}</button></div>`;
 }
 const JAMS=[['16.00–20.00','16.00–20.00 · 4 jam'],['20.00–00.00','20.00–00.00 · 4 jam'],['08.00–16.00','08.00–16.00 · 8 jam'],['16.00–00.00','16.00–00.00 · 8 jam'],['00.00–08.00','00.00–08.00 · 8 jam']];
@@ -1846,6 +1848,11 @@ function extraAct(a,v){
     return true;
   }
   if(a==='ordubah'){cloud.edit[v]=true;render();return true}
+  if(a==='bbatal'){cloud.askBb=v;render();return true}
+  if(a==='bbtidak'){cloud.askBb=null;render();return true}
+  if(a==='bbya'){cloud.askBb=null;
+    if(store&&store.demo){const b=cloud.bantuan.find(x=>x.id===v);if(b)b.status='batal';cloud.bantuan=cloud.bantuan.filter(x=>x.id!==v);cloud.hist=cloud.hist.filter(x=>x.id!==v);cloud.riwayat=cloud.hist.filter(h=>h.status==='terisi'&&h.pengganti_id).map(h=>({pengganti_id:h.pengganti_id,lama:h.lama}));render();return true}
+    guarded(async()=>need(await sb.rpc('batal_permintaan_masuk',{p_id:v})));return true}
   if(a==='ordbatal'){delete cloud.edit[v];delete cloud.luar[v];render();return true}
   if(a==='masuk'){
     const f=cloud.form,d=dayOfIso(f.tgl);
