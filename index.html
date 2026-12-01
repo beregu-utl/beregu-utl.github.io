@@ -1270,7 +1270,7 @@ function extraKalTop(){
     ...C.map(l=>({d:l.a,h:`<div class="rrow"><span class="dur" style="background:${isDinas(l.jenis)?'#5E4BB6':'#1E8E3E'}">${isDinas(l.jenis)?esc(l.jenis):potong(l.jenis)?'Cuti':esc((l.jenis||'Cuti').split(' ')[0])}</span><div class="grow"><b>${fmt(l.a)}${l.b!==l.a?' s/d '+fmt(l.b):''}</b><div>${kapan(l.a,l.b,leaveWord(l).toLowerCase())}</div><div class="small">${l.st==='ok'?'Disetujui SPV':'Menunggu persetujuan SPV'}</div></div><span class="tag ${l.st==='ok'?'ok':'warn'}">${l.st==='ok'?'Disetujui':'Menunggu'}</span></div>`}))
   ].sort((a,b)=>a.d-b.d).map(r=>r.h).join('');
   const queue=(q4!==null||q8!==null)?`<div class="queue"><div class="j4"><b>Urutan 4 jam</b><span>${qt(q4)}</span></div><div class="j8"><b>Urutan 8 jam</b><span>${qt(q8)}</span></div></div>`:'';
-  return `${rotKartu()}<section class="card"><div class="row"><h2>Pengingat saya</h2><span class="small">${esc(cloud.me.nama)}</span></div>
+  return `<section class="card"><div class="row"><h2>Pengingat saya</h2><span class="small">${esc(cloud.me.nama)}</span></div>
   ${rows?`<div class="remind">${rows}</div>`:'<div class="small">Belum ada jadwal lembur atau cuti.</div>'}${queue}</section>`;
 }
 function dayMark(d,v){
@@ -1705,6 +1705,16 @@ function rotSaya(k){
   const u=Object.keys(s.isi).find(x=>s.isi[x]===n);
   return u?{teks:'Unit '+u}:null;
 }
+/* Unit rotasi ditulis di langit (bawah "Sore 2"), ikut tanggal yang dipilih di kalender */
+function skyUnit(sh,d){
+  if(!store||!rotIkut()||sh!==cloud.me.shift)return '';
+  const tg=new Date(2027,0,1+d),k=Math.floor((tg.getFullYear()*12+tg.getMonth()-ROT.awal)/2);if(k<0)return '';
+  const r=rotSaya(k);if(!r)return '';
+  const mulai=rotMulai(k+1),sisa=Math.round((mulai-tg)/864e5),nx=rotSaya(k+1);
+  const isi=r.teks==='Magang Panelman'?'Magang panelman':r.teks;
+  const ket=sisa<=7?` · ${sisa<=1?'besok':sisa+' hari lagi'} pindah ke ${nx.teks==='Magang Panelman'?'magang':nx.teks}`:'';
+  return `<div class="sky-note" style="font-weight:700">${isi}${ket}</div>`;
+}
 function rotKartu(){
   if(!rotIkut())return '';
   const k=rotNow();if(k<0)return '';
@@ -1899,7 +1909,7 @@ function renderSky(){
   el.className=`sky sky-${cls(x)}`;document.body.dataset.sky=cls(x);
   el.innerHTML=`<svg class="scene" aria-hidden="true" viewBox="0 0 400 320">${SCENE[x]}</svg><div class="ground"></div>
   <div class="sky-top">Shift ${sh} · ${d===ui.today?'Hari ini, ':''}${FULL[wd(d)]}, ${t.day} ${mname(t.m)}</div>
-  <div class="sky-word">${DUTY[x]}${x==='-'?'':` <span class="sky-ord">${cyc(sh,d)%4}</span>`}</div><div class="sky-note">${skyNote(sh,d)}</div>  <div class="sky-time">${x==='-'?'Tidak ada jadwal':JAM[x]}</div>
+  <div class="sky-word">${DUTY[x]}${x==='-'?'':` <span class="sky-ord">${cyc(sh,d)%4}</span>`}</div>${(typeof skyUnit==='function'&&skyUnit(sh,d))||`<div class="sky-note">${skyNote(sh,d)}</div>`}  <div class="sky-time">${x==='-'?'Tidak ada jadwal':JAM[x]}</div>
   <div class="others">${['P','S','M','-'].filter(k=>k!==x).map(k=>`<div>${DUTY[k]}<b>${who(d,k)}</b></div>`).join('')}</div>`;
 }
 function nextDays(){
