@@ -148,8 +148,11 @@ table.urut .when{font-size:11px;color:var(--mute);margin-top:2px;white-space:now
 .rwlist{display:flex;flex-direction:column;gap:6px;padding:2px 2px 12px 40px}.rwline{display:flex;align-items:center;gap:8px;font-size:13px}.rwd{min-width:92px;font-weight:600}
 .item.lmy{flex-wrap:wrap}.item.lmy>.grow{flex-basis:100%}.lmy>.acts{display:flex;flex-wrap:wrap;gap:8px;width:100%;align-items:center}.lmy>.acts>.mini{flex:1;justify-content:center;min-height:40px}
 .tklbox{flex-basis:100%;display:flex;flex-direction:column;gap:8px}.tklbox .row{justify-content:flex-start}.tklbox .row .mini{flex:1;min-height:40px;justify-content:center}
-.qlist .qrow{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;transition:box-shadow .15s,transform .15s}
-.qgrip{display:inline-flex;align-items:center;justify-content:center;min-width:28px;min-height:36px;color:var(--mute);font-weight:800;letter-spacing:-2px;touch-action:none;cursor:grab;border-radius:8px}
+.qlist .qrow{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:box-shadow .15s,transform .15s}
+.qlist.qbuka .qrow{outline:1px dashed var(--line,#8884);outline-offset:-1px}
+.qhead{display:flex;gap:6px}.qprev{display:flex;flex-direction:column;gap:6px;margin-top:4px}.qprev .mini{align-self:flex-start}
+.qcek{background:var(--fill);border-radius:12px;padding:10px}.qcek .list{gap:4px}.qcek .row{gap:8px}.qcek .row .mini{flex:1;min-height:40px;justify-content:center}
+.qgrip{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;background:var(--card,#fff2);color:var(--mute);font-weight:800;letter-spacing:-2px;touch-action:none;cursor:grab;border-radius:8px}
 .qgrip:focus-visible{outline:2px solid var(--accent,#5b8cff);outline-offset:1px}
 .qlist.dragging .qrow{cursor:grabbing}
 .qrow.drag{transform:scale(1.03);box-shadow:0 8px 22px rgba(0,0,0,.28);position:relative;z-index:2;outline:2px solid var(--accent,#5b8cff)}
@@ -705,6 +708,11 @@ const demoSb={
       const p=pid&&cloud.people[pid];
       if(p&&lama===b.lama&&roleFits(p,b.jabatan)&&!onLeave(pid,b.hari)&&!demoBentrok(pid,b))b.status='terisi';else{b.status='buka';b.pengganti_id=null;demoAuto(b)}
       return {data:null}}
+    if(n==='admin_set_urutan'){const sh=me.shift,fit=id=>cloud.people[id]&&cloud.people[id].jabatan===a.p_jabatan;
+      [4,8].forEach(j=>{const lain=cloud.antrian.filter(x=>x.shift===sh&&x.jenis===j&&!fit(x.pekerja_id));
+        const baru=lain.concat(a.p_ids.map(id=>({shift:sh,jenis:j,pekerja_id:id,awal:0}))).map((x,i)=>({...x,urutan:i+1}));
+        cloud.antrian=cloud.antrian.filter(x=>!(x.shift===sh&&x.jenis===j)).concat(baru)});
+      return {data:null}}
     if(n==='tunjuk_pengganti'){const b=B(a.p_id);if(b){Object.assign(b,{status:'terisi',pengganti_id:a.p_pekerja,pengganti_nama:null,otomatis:false,diterima_at:null});demoKabar(b.shift_tujuan,'Lembur ditunjuk',`${nameOf(b.pengganti_id)} lembur ${demoTgl(b.hari,b.jam)} membantu Shift ${b.shift_asal} (ditunjuk SPV).`);demoKabarOrang(b)}return {data:null}}
     if(n==='catat_lembur_langsung'){const p=cloud.people[a.p_pekerja],j=DJ[a.p_jam];if(!p)return demoErr('Pilih anggota dulu.');
       const b={id:'dl'+Date.now(),hari:a.p_hari,shift_asal:a.p_shift_asal,shift_tujuan:me.shift,jabatan:p.jabatan,jam:a.p_jam,lama:j[1],mulai_at:new Date(2027,0,1+a.p_hari,j[0]).toISOString(),status:'terisi',pengganti_id:p.id,manual:true,langsung:true,otomatis:false,diterima_at:new Date().toISOString(),ditolak:[]};
@@ -717,7 +725,11 @@ const demoSb={
       if(a.p_mulai==null)return demoErr('Pilih tanggal mulai.');
       const l={id:'dc'+Date.now(),name:p.nama,sh:p.shift,role:p.jabatan,a:a.p_mulai,b:Math.max(a.p_mulai,a.p_selesai??a.p_mulai),st:'ok',owner:p.id,jenis:a.p_jenis||'Istirahat Tahunan'};
       db.leaves.push(l);demoLepasCuti(l);demoKurang(l);return {data:null}}
-    if(n==='batalkan_cuti'){const l=db.leaves.find(x=>String(x.id)===String(a.p_id));db.leaves=db.leaves.filter(x=>String(x.id)!==String(a.p_id));
+    if(n==='batalkan_cuti'){const l=db.leaves.find(x=>String(x.id)===String(a.p_id));
+      const sendiri=l&&l.owner===me.id&&me.jabatan!=='spv';
+      if(sendiri&&l.a<=ui.today)return demoErr('Cuti sudah berjalan. Minta SPV untuk membatalkan.');
+      db.leaves=db.leaves.filter(x=>String(x.id)!==String(a.p_id));
+      if(sendiri&&l.st==='ok'){const r=l.a===l.b?fmt(l.a):fmt(l.a)+' s/d '+fmt(l.b);demoKabar(l.sh,'Cuti dibatalkan',`${me.nama} (${ROLE[me.jabatan]}) membatalkan cuti ${r} yang sudah disetujui. Sesuaikan juga di I-Am.`);demoKabar(me.id,'Cuti dibatalkan',`Cuti ${r} sudah kamu batalkan. Jangan lupa batalkan juga di I-Am.`)}
       if(l&&l.st==='ok')for(let d=l.a;d<=l.b;d++){if(shortage(strength(l.sh,d)).total)continue;
         cloud.bantuan.filter(b=>b.shift_asal===l.sh&&b.hari===d&&!b.manual&&b.status!=='batal').forEach(b=>{const was=b.status==='terisi'&&b.pengganti_id;b.status='batal';if(was)demoKabar(b.pengganti_id,'Lembur dibatalkan',`Lembur kamu ${demoTgl(d,b.jam)} membantu Shift ${l.sh} batal. Shift ${l.sh} sudah tidak kurang orang.`);
           demoKabar(shiftOnApp(b.shift_tujuan)?b.shift_tujuan:l.sh,was?'Lembur dibatalkan':'Permintaan bantuan berkurang',was?`${nameOf(b.pengganti_id)} tidak jadi lembur ${demoTgl(d,b.jam)} membantu Shift ${l.sh}. Shift ${l.sh} tidak lagi butuh ${jabLabel(b.jabatan)}.`:`Shift ${l.sh} tidak lagi butuh ${jabLabel(b.jabatan)} dari Shift ${b.shift_tujuan} pada ${demoTgl(d,b.jam)}.`)})}
@@ -796,6 +808,11 @@ function syncBadge(){
 function leaveActions(l){
   if(l.st==='ok'&&store&&isSpvOf(l.sh)&&l.b>=ui.today){
     if(cloud.askCuti===l.id)return `<span class="small">Batalkan cuti ini?</span><button class="mini danger" data-act="cutibatalya" data-v="${esc(l.id)}" ${cloud.busy?'disabled':''}>Ya, batalkan</button><button class="mini" data-act="cutibataltidak">Tidak</button>`;
+    return `<span class="tag ok">Disetujui</span><button class="mini danger" data-act="cutibatal" data-v="${esc(l.id)}">Batalkan</button>`;
+  }
+  /* Cuti sendiri yang sudah disetujui: boleh dibatalkan sebelum hari pertama cuti, SPV dikabari */
+  if(l.st==='ok'&&store&&l.owner===cloud.uid&&l.a>ui.today){
+    if(cloud.askCuti===l.id)return `<span class="small">Batalkan cuti ini? SPV akan dikabari. Batalkan juga di I-Am.</span><button class="mini danger" data-act="cutibatalya" data-v="${esc(l.id)}" ${cloud.busy?'disabled':''}>Ya, batalkan</button><button class="mini" data-act="cutibataltidak">Tidak</button>`;
     return `<span class="tag ok">Disetujui</span><button class="mini danger" data-act="cutibatal" data-v="${esc(l.id)}">Batalkan</button>`;
   }
   if(l.st!=='wait')return `<span class="tag ${l.st==='ok'?'ok':'gray'}">${l.st==='ok'?'Disetujui':'Ditolak'}</span>`;
@@ -1203,25 +1220,40 @@ const lupaRow=x=>{const p=cloud.people[x.pekerja_id];if(!p)return '';const t=new
 const teamOf=()=>Object.values(cloud.people).filter(p=>p.shift===cloud.me.shift).sort((a,b)=>({spv:0,pm:1,op:2}[a.jabatan]-{spv:0,pm:1,op:2}[b.jabatan])||a.nama.localeCompare(b.nama));
 function queueOf(jab){
   if(cloud.qedit[jab])return cloud.qedit[jab];
+  return queueSaved(jab);
+}
+function queueSaved(jab){
   const ids=cloud.antrian.filter(x=>x.shift===cloud.me.shift&&x.jenis===4).map(x=>x.pekerja_id);
   return ids.filter(id=>cloud.people[id]&&cloud.people[id].jabatan===jab);
 }
-/* Urutan lembur: tahan lalu geser */
+/* Urutan lembur dikunci: ketuk "Ubah urutan" dulu, geser hanya lewat ⋮⋮, konfirmasi sebelum simpan,
+   urutan lama bisa dikembalikan sampai 24 jam (disimpan di HP SPV) */
+cloud.qbuka=cloud.qbuka||{};cloud.qprev=cloud.qprev||{};
+const QPREV_MS=24*3600e3,qPrevKey=jab=>`beregu-qprev-${cloud.me?cloud.me.shift:''}-${jab}`;
+function qPrev(jab){let r=cloud.qprev[jab];if(!r){try{r=JSON.parse(localStorage.getItem(qPrevKey(jab))||'null')}catch(e){r=null}}
+  return r&&Date.now()-r.at<QPREV_MS&&Array.isArray(r.ids)?r:null}
+function qPrevSet(jab,v){cloud.qprev[jab]=v;try{v?localStorage.setItem(qPrevKey(jab),JSON.stringify(v)):localStorage.removeItem(qPrevKey(jab))}catch(e){}}
+function qDiff(old,neu){
+  const out=[];
+  neu.forEach((id,i)=>{const j=old.indexOf(id);if(j<0)out.push(`<b>${esc(nameOf(id))}</b> masuk di nomor ${i+1}`);else if(j!==i)out.push(`<b>${esc(nameOf(id))}</b> ${j>i?'naik':'turun'} ${j+1} → ${i+1}`)});
+  old.forEach(id=>{if(!neu.includes(id))out.push(`<b>${esc(nameOf(id))}</b> dikeluarkan`)});
+  return out;
+}
 (function(){
   let d=null;
-  const commit=list=>{const ids=[...list.querySelectorAll('.qrow')].map(r=>r.dataset.id),jab=list.dataset.q,old=queueOf(jab);if(ids.join()!==old.join()){cloud.qedit[jab]=ids}render()};
+  const commit=list=>{const ids=[...list.querySelectorAll('.qrow')].map(r=>r.dataset.id),jab=list.dataset.q,old=queueSaved(jab);if(ids.join()!==old.join())cloud.qedit[jab]=ids;else delete cloud.qedit[jab];render()};
   const renum=list=>list.querySelectorAll('.qrow .no').forEach((n,i)=>n.textContent=i+1);
   const start=()=>{if(!d)return;d.on=true;d.row.classList.add('drag');d.list.classList.add('dragging');try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}};
   const end=ok=>{if(!d)return;clearTimeout(d.t);const x=d;d=null;if(x.on){x.row.classList.remove('drag');x.list.classList.remove('dragging');if(ok)commit(x.list);else render()}};
   document.addEventListener('pointerdown',e=>{
-    const row=e.target.closest('.qlist .qrow');if(!row||e.target.closest('button')||e.button>0)return;
-    const grip=!!e.target.closest('.qgrip');
+    /* hanya lewat pegangan ⋮⋮ (yang muncul setelah "Ubah urutan"), jadi menggulir layar tidak menggeser nama */
+    const g=e.target.closest('.qlist.qbuka .qgrip');if(!g||e.button>0)return;
+    const row=g.closest('.qrow');
     d={row,list:row.parentElement,y0:e.clientY,on:false,t:0};
-    if(grip||e.pointerType==='mouse'){e.preventDefault();start()}else d.t=setTimeout(start,220);
+    e.preventDefault();start();
   });
   document.addEventListener('pointermove',e=>{
-    if(!d)return;
-    if(!d.on){if(Math.abs(e.clientY-d.y0)>8)end(false);return}
+    if(!d||!d.on)return;
     const rows=[...d.list.querySelectorAll('.qrow')].filter(r=>r!==d.row);
     const after=rows.find(r=>{const b=r.getBoundingClientRect();return e.clientY<b.top+b.height/2});
     if(after){if(after!==d.row.nextElementSibling)d.list.insertBefore(d.row,after)}else if(d.row!==d.list.lastElementChild)d.list.appendChild(d.row);
@@ -1232,17 +1264,31 @@ function queueOf(jab){
   document.addEventListener('pointerup',()=>end(true));
   document.addEventListener('pointercancel',()=>end(false));
   document.addEventListener('keydown',e=>{
-    const g=e.target.closest&&e.target.closest('.qlist .qgrip');if(!g||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;
+    const g=e.target.closest&&e.target.closest('.qlist.qbuka .qgrip');if(!g||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;
     e.preventDefault();const row=g.closest('.qrow'),list=row.parentElement,jab=list.dataset.q,q=[...queueOf(jab)],i=q.indexOf(row.dataset.id),j=e.key==='ArrowUp'?i-1:i+1;
-    if(j<0||j>=q.length)return;[q[i],q[j]]=[q[j],q[i]];cloud.qedit[jab]=q;render();
+    if(j<0||j>=q.length)return;[q[i],q[j]]=[q[j],q[i]];if(q.join()===queueSaved(jab).join())delete cloud.qedit[jab];else cloud.qedit[jab]=q;render();
     const ng=document.querySelector(`.qlist[data-q="${jab}"] .qrow[data-id="${row.dataset.id}"] .qgrip`);ng&&ng.focus();
   });
 })();
 function queueEditor(jab,label){
-  const q=queueOf(jab),out=teamOf().filter(p=>p.jabatan===jab&&p.aktif!==false&&!q.includes(p.id)),dirty=!!cloud.qedit[jab];
-  return `<div class="field"><div class="row"><b>${label}</b>${dirty?`<button class="mini" data-act="qsave" data-v="${jab}" ${cloud.busy?'disabled':''}>Simpan urutan</button>`:''}</div>
-  ${q.length?`<div class="small">Tahan nama lalu geser untuk mengubah urutan.</div><div class="list qlist" data-q="${jab}">${q.map((id,i)=>`<div class="qrow" data-id="${id}"><span class="qgrip" tabindex="0" role="button" aria-label="Geser ${esc(nameOf(id))}, pakai panah atas bawah">⋮⋮</span><span class="no">${i+1}</span><span class="grow">${esc(nameOf(id))}</span><button class="mini danger" data-act="qout" data-v="${jab}.${i}">Keluarkan</button></div>`).join('')}</div>`:'<div class="small">Belum ada urutan. Pengganti ditunjuk SPV.</div>'}
-  ${out.length?`<div class="small">Belum masuk urutan: ${out.map(p=>`<button class="mini" data-act="qin" data-v="${jab}.${p.id}">+ ${esc(p.nama)}</button>`).join(' ')}</div>`:''}</div>`;
+  const q=queueOf(jab),buka=!!cloud.qbuka[jab],dirty=!!cloud.qedit[jab],busy=cloud.busy?'disabled':'';
+  if(cloud.qcek===jab&&dirty){
+    const ch=qDiff(queueSaved(jab),q),balik=cloud.qbalik===jab;
+    return `<div class="field qcek"><b>${label}: ${balik?'kembalikan urutan sebelumnya?':'simpan urutan baru?'}</b>
+    <div class="list">${ch.map(c=>`<div class="small">${c}</div>`).join('')}</div>
+    <div class="small">Sistem langsung menunjuk lembur sesuai urutan ini.</div>
+    <div class="row"><button class="mini ghost" data-act="qkembali" data-v="${jab}">Kembali</button><button class="mini ok" data-act="qya" data-v="${jab}" ${busy}>${cloud.busy?'Menyimpan…':'Ya, simpan'}</button></div></div>`;
+  }
+  const out=buka?teamOf().filter(p=>p.jabatan===jab&&p.aktif!==false&&!q.includes(p.id)):[];
+  const prev=!buka&&qPrev(jab);
+  const head=buka
+    ?`<button class="mini ghost" data-act="qbatal" data-v="${jab}">Batal</button>${dirty?`<button class="mini ok" data-act="qsave" data-v="${jab}" ${busy}>Simpan</button>`:''}`
+    :q.length||teamOf().some(p=>p.jabatan===jab)?`<button class="mini" data-act="qubah" data-v="${jab}">Ubah urutan</button>`:'';
+  const list=q.length?`<div class="list qlist${buka?' qbuka':''}" data-q="${jab}">${q.map((id,i)=>`<div class="qrow" data-id="${id}">${buka?`<span class="qgrip" tabindex="0" role="button" aria-label="Geser ${esc(nameOf(id))}, pakai panah atas bawah">⋮⋮</span>`:''}<span class="no">${i+1}</span><span class="grow">${esc(nameOf(id))}</span>${buka?`<button class="mini danger" data-act="qout" data-v="${jab}.${i}">Keluarkan</button>`:''}</div>`).join('')}</div>`:'<div class="small">Belum ada urutan. Pengganti ditunjuk SPV.</div>';
+  return `<div class="field"><div class="row"><b>${label}</b><span class="qhead">${head}</span></div>
+  ${q.length?`<div class="small">${buka?'Geser lewat ⋮⋮ untuk mengubah urutan.':'Urutan dikunci. Ketuk Ubah urutan untuk mengatur.'}</div>`:''}${list}
+  ${out.length?`<div class="small">Belum masuk urutan: ${out.map(p=>`<button class="mini" data-act="qin" data-v="${jab}.${p.id}">+ ${esc(p.nama)}</button>`).join(' ')}</div>`:''}
+  ${prev?`<div class="qprev"><span class="small">Urutan diubah ${new Date(prev.at).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}. Salah geser?</span><button class="mini" data-act="qundo" data-v="${jab}">Kembalikan urutan sebelumnya</button></div>`:''}</div>`;
 }
 function extraAtur(){
   if(!store||!cloud.me||cloud.me.jabatan!=='spv')return '';
@@ -1272,7 +1318,13 @@ function adminAct(a,v){
   const [x,y]=(v||'').split('.');
   if(a==='qout'){const q=[...queueOf(x)];q.splice(+y,1);cloud.qedit[x]=q;render();return true}
   if(a==='qin'){cloud.qedit[x]=[...queueOf(x),y];render();return true}
-  if(a==='qsave'){const ids=cloud.qedit[x];guarded(async()=>need(await sb.rpc('admin_set_urutan',{p_jabatan:x,p_ids:ids}))).then(ok=>{if(ok){delete cloud.qedit[x];render()}});return true}
+  if(a==='qubah'){cloud.qbuka[x]=true;render();return true}
+  if(a==='qbatal'){delete cloud.qbuka[x];delete cloud.qedit[x];render();return true}
+  if(a==='qsave'){if(cloud.qedit[x]){cloud.qcek=x;cloud.qbalik=null}render();return true}
+  if(a==='qkembali'){cloud.qcek=null;if(cloud.qbalik===x){delete cloud.qedit[x];cloud.qbalik=null}render();return true}
+  if(a==='qundo'){const p=qPrev(x);if(p){const ids=p.ids.filter(id=>cloud.people[id]&&cloud.people[id].jabatan===x);if(ids.join()!==queueSaved(x).join()){cloud.qedit[x]=ids;cloud.qcek=x;cloud.qbalik=x}else qPrevSet(x,null)}render();return true}
+  if(a==='qya'){const ids=cloud.qedit[x],old=queueSaved(x),balik=cloud.qbalik===x;
+    guarded(async()=>need(await sb.rpc('admin_set_urutan',{p_jabatan:x,p_ids:ids}))).then(ok=>{if(ok){delete cloud.qedit[x];delete cloud.qbuka[x];cloud.qcek=null;cloud.qbalik=null;qPrevSet(x,balik?null:{ids:old,at:Date.now()});cloud.msg=balik?'Urutan dikembalikan.':'Urutan tersimpan.';render()}});return true}
   if(a==='jatah'){const p=cloud.people[x];const n=Math.max(0,Math.min(60,(p.jatah_cuti??17)+(+y)));guarded(async()=>need(await sb.rpc('admin_ubah_pekerja',{p_pekerja:x,p_jatah:n,p_aktif:null})));return true}
   if(a==='aktif'){guarded(async()=>need(await sb.rpc('admin_ubah_pekerja',{p_pekerja:x,p_jatah:null,p_aktif:y==='1'})));return true}
   if(a==='resetpin'&&store&&store.demo){const p=cloud.people[x];cloud.newCode={nama:p.nama,nomor:'a'+String(Object.keys(cloud.people).indexOf(x)+1).padStart(2,'0'),kode:'7F3A9C21'};cloud.lupa=cloud.lupa.filter(l=>l.pekerja_id!==x);render();window.scrollTo(0,0);return true}
