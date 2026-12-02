@@ -504,6 +504,7 @@ function startDemo(role){
     {id:'n4',judul:'Order bantuan ke Shift C',isi:'Shift A kurang 1 Operator. Hubungi SPV Shift C, lalu catat nama penggantinya.',dibaca:true,dibuat_at:ago(90)}];
   cloud.jenis=['Istirahat Tahunan','Libur Pilkada','Sidang/kwjban keanggt','Panggilan Pihak Berwajib','Perkawinan Anak Pekerja','Perkawinan Sdr Kandung','Perkawinan Sdr Ipar','Istri Melahirkan Anak','Istri/Suami/Anak Wafat','Orang Tua/Mertua Wafat','Org tggn di rmh pkj wafat','Sdr kandung pekerja wafat','Sdr ipar pekerja wafat','Pengkhitanan Anak','Ibadah Haji Pertama','Ujian Akhir D3/Sarjana','Dispensasi Perusahaan','Mendampingi I/S/A Opname','Manasik Haji','Mengahadiri Wisuda I/S/A','Istri Pekerja Keguguran','Aqiqah Anak pekerja','Mengurus Dokumen','Dispensasi non Kedinasan','Sakit dengan Surat Dokter','Kecelakaan Kerja'].map((n,i)=>({nama:n,urut:i+1,potong_jatah:i===0,kategori:'cuti',batas_hari:{'Istri Melahirkan Anak':5,'Istri/Suami/Anak Wafat':3,'Orang Tua/Mertua Wafat':3,'Org tggn di rmh pkj wafat':2,'Sdr kandung pekerja wafat':2,'Sdr ipar pekerja wafat':2,'Perkawinan Anak Pekerja':3,'Perkawinan Sdr Kandung':2,'Perkawinan Sdr Ipar':2,'Pengkhitanan Anak':2,'Mengahadiri Wisuda I/S/A':1,'Istri Pekerja Keguguran':3,'Aqiqah Anak pekerja':2,'Mengurus Dokumen':1}[n]||null})).concat([{nama:'Dinas Luar',urut:90,potong_jatah:false,kategori:'dinas'},{nama:'Pelatihan',urut:91,potong_jatah:false,kategori:'dinas'}]);
   [['b7','Ikwan Anggar Pamuji','B'],['b8','Dimas Chindica Putra','B'],['c7','Afif Sulkhan Hakim','C'],['d7','Cahya Setiadi','D']].forEach(([id,n,s])=>cloud.people[id]={...P(id,n,'op'),shift:s,user_id:id==='b7'?'x':null});
+  /* Kabar mode contoh: masuk ke kotak SPV shift tujuan (ganti ke SPV shift itu untuk melihatnya) */
   {let d=t+1;while(!(duty('A',d)!=='-'&&canCover('B',d)))d++;let hb=d+1;while(!(duty('B',hb)!=='-'&&canCover('A',hb)))hb++;
    cloud.tukar=[{id:'t1',pemohon_id:'o7',mitra_id:'b7',hari:d,hari_balas:hb,status:'spv'}];}
   {const sibuk=d=>cloud.bantuan.some(b=>b.pengganti_id==='s1'&&Math.abs(b.hari-d)<=2);
@@ -524,6 +525,13 @@ function startDemo(role){
     db.leaves=[];cloud.bantuan=[];cloud.hist=[];cloud.riwayat=[];cloud.notif=[];cloud.tukar=[];
     const aw={4:{o11:2,o12:0},8:{o11:2,o10:0,o13:0,o14:0}};
     cloud.antrian.forEach(a=>{const v=aw[a.jenis][a.pekerja_id];a.awal=v===undefined?1:v});
+    /* Regu rekaan Shift B, C, D (dianggap sudah pakai Beregu) supaya kabar antarshift bisa dicoba */
+    const RG={B:[['Hendra Wijaya','Rudi Santoso','Agus Prasetyo'],['Fajar Nugraha','Rizki Maulana','Dani Saputra'],['Adi Kurnia','Bima Pratama','Candra Putra','Dedi Irawan','Eko Wahyudi','Faisal Akbar','Galih Saputro','Hadi Susanto']],
+      C:[['Imam Santosa','Joko Purnomo','Kurniawan Adi'],['Lukman Hakim','Miftah Fauzi','Nanda Pratama'],['Oki Setiawan','Panji Utomo','Qomar Hidayat','Rahmat Hidayah','Sigit Wibowo','Taufik Rahman','Untung Wijaya','Wawan Setiadi']],
+      D:[['Yoga Pratama','Zainal Arifin','Bagus Hermawan'],['Dimas Saputra','Eka Prasetya','Ferry Gunawan'],['Gilang Ramadhan','Hari Purnomo','Indra Kusuma','Jefri Nugroho','Krisna Aji','Lutfi Hakim','Mulyadi Putra','Nur Cahyo']]};
+    Object.entries(RG).forEach(([s,[sp,pm,op]])=>{[['spv',sp],['pm',pm],['op',op]].forEach(([j,ns])=>ns.forEach((n,i)=>{const id=s+j+i;cloud.people[id]={...P(id,n,j),shift:s}}));
+      [4,8].forEach(j=>op.forEach((n,i)=>cloud.antrian.push({shift:s,jenis:j,urutan:i+1,pekerja_id:s+'op'+i,awal:0})))});
+    ['b7','b8','c7','d7'].forEach(id=>delete cloud.people[id]);
   }
   cloud.lupa=[];cloud.newCode=null;
   /* Foto contoh: siluet berwarna, supaya tampilan foto terlihat */
@@ -559,6 +567,13 @@ function startDemo(role){
      {id:'x7',tanggal:'2026-10-29',arah:'masuk',pos:'kas',kategori:'saldo_awal',nominal:444000,keterangan:'Saldo akhir September'}];
    cloud.kas={anggota,tagihan,transaksi,putaran:[],sum:{kas:1428500,titipan:0,masuk_bulan:2025000,keluar_bulan:380000,saldo_awal:true}};
    cloud.kasImg={};cloud.kf.lapor=null;cloud.kf.tolak=null;cloud.kf.tarif=null;cloud.kasMsg='';}
+  cloud.nbox={A:cloud.me.jabatan==='spv'?cloud.notif:[],B:[],C:[],D:[]};if(cloud.me.jabatan!=='spv')cloud.nbox[cloud.me.id]=cloud.notif;
+  /* Contoh kabar lama (sudah dibaca, >24 jam) supaya terlihat cara kerja "Kabar lama" */
+  {const jam=h=>new Date(Date.now()-h*36e5).toISOString();
+   cloud.notif.push({id:'dl1',judul:'Cuti disetujui',isi:'Cuti Istirahat Tahunan kamu 28 Nov 2026 disetujui SPV.',dibaca:true,dibuat_at:jam(30)},
+     {id:'dl2',judul:'Lembur diterima',isi:'Rudi Santoso siap lembur Sab, 28 Nov 2026, 16.00–00.00 membantu Shift A.',dibaca:true,dibuat_at:jam(52)},
+     {id:'dl3',judul:'Pengajuan cuti baru',isi:'Seorang Operator mengajukan Istirahat Tahunan 27 Nov 2026.',dibaca:true,dibuat_at:jam(75)});
+   cloud.notif.unshift({id:'dl0',judul:'Lembur diterima',isi:'Contoh kabar yang sudah dibaca tapi belum 24 jam: tetap tampil.',dibaca:true,dibuat_at:jam(3)})}
   Object.assign(ui,{view:'A',last:'A'});Object.assign(ui.f,{sh:'A',role:cloud.me.jabatan,name:cloud.me.nama});
   loadAll=async()=>render();
   markRead=()=>{cloud.notif.forEach(n=>n.dibaca=true);render()};
@@ -643,10 +658,25 @@ function demoSync(){
 function demoBentrok(pid,b){return cloud.bantuan.some(x=>x.id!==b.id&&x.status==='terisi'&&x.pengganti_id===pid&&new Date(x.mulai_at)<new Date(new Date(b.mulai_at).getTime()+b.lama*36e5)&&new Date(b.mulai_at)<new Date(new Date(x.mulai_at).getTime()+x.lama*36e5))}
 function demoAuto(b){
   demoSync();
+  if(b.hari>ui.today+JARAK_TUNJUK){Object.assign(b,{status:'buka',pengganti_id:null});return}
   const id=orderFor(b.shift_tujuan,b.lama).find(pid=>{const p=cloud.people[pid];return p&&roleFits(p,b.jabatan)&&!(b.ditolak||[]).includes(pid)&&!onLeave(pid,b.hari)&&!demoBentrok(pid,b)});
   Object.assign(b,id?{status:'terisi',pengganti_id:id,otomatis:true,diterima_at:null}:{status:'buka',pengganti_id:null});
 }
 const demoErr=m=>({error:{message:m}});
+function demoKabar(sh,judul,isi){if(!cloud.nbox)return;(cloud.nbox[sh]=cloud.nbox[sh]||[]).unshift({id:'dn'+Date.now()+Math.random().toString(36).slice(2,6),judul,isi,dibaca:false,dibuat_at:new Date().toISOString()})}
+const demoTgl=(d,j)=>`${fmt(d)}, ${j}`;
+function demoKabarOrang(b){if(b.pengganti_id)demoKabar(b.pengganti_id,b.otomatis?'Anda ditunjuk lembur sesuai urutan':'Anda ditunjuk lembur oleh SPV',`${demoTgl(b.hari,b.jam)} (${b.lama} jam) membantu Shift ${b.shift_asal} sebagai ${jabLabel(b.jabatan)}. Berhalangan? Tekan Tolak di aplikasi.`)}
+function demoTunjuk(b){demoAuto(b);if(b.pengganti_id){demoKabar(b.shift_tujuan,'Lembur ditunjuk sesuai urutan',`${nameOf(b.pengganti_id)} lembur ${demoTgl(b.hari,b.jam)} membantu Shift ${b.shift_asal}.`);demoKabarOrang(b)}}
+/* Cuti disetujui: lembur orang itu di tanggal cuti dilepas lalu dialihkan sesuai urutan */
+function demoLepasCuti(l){
+  if(l.st!=='ok')return;
+  cloud.bantuan.filter(b=>b.pengganti_id===l.owner&&b.status==='terisi'&&!b.langsung&&b.hari>=l.a&&b.hari<=l.b&&b.hari>=ui.today).forEach(b=>{
+    const lama=nameOf(b.pengganti_id);
+    demoKabar(l.owner,'Lembur dilepas karena cuti',`Lembur kamu ${demoTgl(b.hari,b.jam)} membantu Shift ${b.shift_asal} dialihkan karena kamu cuti.`);
+    Object.assign(b,{status:'buka',pengganti_id:null,diterima_at:null,dialihkan_dari:null});demoAuto(b);
+    demoKabar(b.shift_tujuan,'Lembur dialihkan',b.pengganti_id?`${lama} cuti. Lembur ${demoTgl(b.hari,b.jam)} membantu Shift ${b.shift_asal} dialihkan ke ${nameOf(b.pengganti_id)} sesuai urutan.`:`${lama} cuti. Lembur ${demoTgl(b.hari,b.jam)} membantu Shift ${b.shift_asal} belum ada pengganti${tunda(b)?`, sistem menunjuk pada ${fmtS(b.hari-JARAK_TUNJUK)}`:''}.`);
+    demoKabarOrang(b)});
+}
 /* Cuti disetujui di mode contoh: kalau shift jadi kurang orang, buat permintaan bantuan ke shift lain sesuai aturan */
 function demoKurang(l){
   if(l.st!=='ok')return;
@@ -656,7 +686,9 @@ function demoKurang(l){
     helpers(l.sh,d).forEach(h=>{const j=DJ[h.jam];if(!j)return;
       if(cloud.bantuan.some(b=>b.hari===d&&b.shift_asal===l.sh&&b.jam===h.jam&&b.jabatan===jab&&b.status!=='batal'))return;
       const b={id:'dk'+Date.now()+Math.random().toString(36).slice(2,5),hari:d,shift_asal:l.sh,shift_tujuan:h.sh,jabatan:jab,jam:h.jam,ket:h.ket,lama:j[1],mulai_at:new Date(2027,0,1+d,j[0]).toISOString(),status:'buka',pengganti_id:null,pengganti_nama:null,manual:false,otomatis:false,ditolak:[],dikirim_at:null};
-      cloud.bantuan.push(b)})
+      cloud.bantuan.push(b);
+      if(shiftOnApp(h.sh)){demoKabar(h.sh,'Permintaan bantuan man power',`Shift ${l.sh} butuh 1 ${jabLabel(jab)} pada ${demoTgl(d,h.jam)}. ${d>ui.today+JARAK_TUNJUK?`Sistem menunjuk sesuai urutan pada ${fmtS(d-JARAK_TUNJUK)}.`:'Sistem menunjuk sesuai urutan.'}`);demoTunjuk(b)}
+      else demoKabar(l.sh,'Order bantuan ke Shift '+h.sh,`Shift ${l.sh} kurang 1 ${jabLabel(jab)} pada ${fmt(d)}. Hubungi SPV Shift ${h.sh} untuk ${h.jam}, lalu catat nama penggantinya.`)})
   }
 }
 const demoSb={
@@ -665,28 +697,32 @@ const demoSb={
       const j=DJ[a.p_jam],at=new Date(2027,0,1+a.p_hari,j[0]);
       if(at<=new Date())return demoErr('Jam lembur ini sudah lewat. Periksa lagi tanggalnya.');
       const isi={hari:a.p_hari,shift_asal:a.p_shift_asal,jam:a.p_jam,jabatan:a.p_jabatan,lama:j[1],mulai_at:at.toISOString(),diterima_at:null,ditolak:[]};
-      if(n==='catat_permintaan_masuk'){const b={id:'d'+Date.now()+Math.random().toString(36).slice(2,5),shift_tujuan:me.shift,manual:true,status:'buka',...isi};cloud.bantuan.push(b);demoAuto(b);return {data:b.id}}
+      if(n==='catat_permintaan_masuk'){const b={id:'d'+Date.now()+Math.random().toString(36).slice(2,5),shift_tujuan:me.shift,manual:true,status:'buka',...isi};cloud.bantuan.push(b);demoAuto(b);demoKabarOrang(b);return {data:b.id}}
       const b=B(a.p_id);if(!b)return demoErr('Permintaan tidak ditemukan');
       const lama=b.lama,pid=b.pengganti_id;Object.assign(b,isi);
       const p=pid&&cloud.people[pid];
       if(p&&lama===b.lama&&roleFits(p,b.jabatan)&&!onLeave(pid,b.hari)&&!demoBentrok(pid,b))b.status='terisi';else{b.status='buka';b.pengganti_id=null;demoAuto(b)}
       return {data:null}}
-    if(n==='tunjuk_pengganti'){const b=B(a.p_id);if(b)Object.assign(b,{status:'terisi',pengganti_id:a.p_pekerja,pengganti_nama:null,otomatis:false,diterima_at:null});return {data:null}}
+    if(n==='tunjuk_pengganti'){const b=B(a.p_id);if(b){Object.assign(b,{status:'terisi',pengganti_id:a.p_pekerja,pengganti_nama:null,otomatis:false,diterima_at:null});demoKabar(b.shift_tujuan,'Lembur ditunjuk',`${nameOf(b.pengganti_id)} lembur ${demoTgl(b.hari,b.jam)} membantu Shift ${b.shift_asal} (ditunjuk SPV).`);demoKabarOrang(b)}return {data:null}}
     if(n==='catat_lembur_langsung'){const p=cloud.people[a.p_pekerja],j=DJ[a.p_jam];if(!p)return demoErr('Pilih anggota dulu.');
       const b={id:'dl'+Date.now(),hari:a.p_hari,shift_asal:a.p_shift_asal,shift_tujuan:me.shift,jabatan:p.jabatan,jam:a.p_jam,lama:j[1],mulai_at:new Date(2027,0,1+a.p_hari,j[0]).toISOString(),status:'terisi',pengganti_id:p.id,manual:true,langsung:true,otomatis:false,diterima_at:new Date().toISOString(),ditolak:[]};
-      if(demoBentrok(p.id,b))return demoErr(p.nama+' sudah tercatat lembur pada jam itu');cloud.bantuan.push(b);return {data:b.id}}
-    if(n==='batal_permintaan_masuk'){const b=B(a.p_id);if(b)b.status='batal';return {data:null}}
-    if(n==='terima_lembur'){const b=B(a.p_id);if(b)b.diterima_at=new Date().toISOString();return {data:null}}
-    if(n==='tolak_lembur'){const b=B(a.p_id);if(b){b.ditolak=[...(b.ditolak||[]),me.id];b.status='buka';b.pengganti_id=null;demoAuto(b)}return {data:null}}
-    if(n==='putuskan_cuti'){const l=db.leaves.find(x=>String(x.id)===String(a.p_id));if(l){l.st=a.p_status;demoKurang(l)}return {data:null}}
+      if(demoBentrok(p.id,b))return demoErr(p.nama+' sudah tercatat lembur pada jam itu');cloud.bantuan.push(b);demoKabar(me.shift,'Lembur dicatat langsung',`${p.nama} lembur ${demoTgl(b.hari,b.jam)} membantu Shift ${b.shift_asal} (dicatat SPV).`);return {data:b.id}}
+    if(n==='batal_permintaan_masuk'){const b=B(a.p_id);if(b){b.status='batal';if(b.pengganti_id)demoKabar(b.shift_tujuan,'Lembur dibatalkan',`${nameOf(b.pengganti_id)} tidak jadi lembur ${demoTgl(b.hari,b.jam)} membantu Shift ${b.shift_asal} (dibatalkan SPV).`);if(b.pengganti_id&&!b.langsung)demoKabar(b.pengganti_id,'Lembur dibatalkan',`Lembur kamu ${demoTgl(b.hari,b.jam)} membantu Shift ${b.shift_asal} dibatalkan SPV.`)}return {data:null}}
+    if(n==='terima_lembur'){const b=B(a.p_id);if(b){b.diterima_at=new Date().toISOString();demoKabar(b.shift_tujuan,'Lembur diterima',`${me.nama} siap lembur ${demoTgl(b.hari,b.jam)} membantu Shift ${b.shift_asal}.`)}return {data:null}}
+    if(n==='tolak_lembur'){const b=B(a.p_id);if(b){b.ditolak=[...(b.ditolak||[]),me.id];b.status='buka';b.pengganti_id=null;demoKabar(b.shift_tujuan,'Lembur ditolak',`${me.nama} berhalangan lembur ${demoTgl(b.hari,b.jam)}. Sistem lanjut ke urutan berikutnya.`);demoTunjuk(b)}return {data:null}}
+    if(n==='putuskan_cuti'){const l=db.leaves.find(x=>String(x.id)===String(a.p_id));if(l){l.st=a.p_status;demoLepasCuti(l);demoKurang(l)}return {data:null}}
     if(n==='admin_catat_cuti'){const p=cloud.people[a.p_pekerja];if(!p)return demoErr('Pilih orangnya dulu.');
       if(a.p_mulai==null)return demoErr('Pilih tanggal mulai.');
       const l={id:'dc'+Date.now(),name:p.nama,sh:p.shift,role:p.jabatan,a:a.p_mulai,b:Math.max(a.p_mulai,a.p_selesai??a.p_mulai),st:'ok',owner:p.id,jenis:a.p_jenis||'Istirahat Tahunan'};
-      db.leaves.push(l);demoKurang(l);return {data:null}}
-    if(n==='batalkan_cuti'){db.leaves=db.leaves.filter(x=>String(x.id)!==String(a.p_id));return {data:null}}
+      db.leaves.push(l);demoLepasCuti(l);demoKurang(l);return {data:null}}
+    if(n==='batalkan_cuti'){const l=db.leaves.find(x=>String(x.id)===String(a.p_id));db.leaves=db.leaves.filter(x=>String(x.id)!==String(a.p_id));
+      if(l&&l.st==='ok')for(let d=l.a;d<=l.b;d++){if(shortage(strength(l.sh,d)).total)continue;
+        cloud.bantuan.filter(b=>b.shift_asal===l.sh&&b.hari===d&&!b.manual&&b.status!=='batal').forEach(b=>{const was=b.status==='terisi'&&b.pengganti_id;b.status='batal';if(was)demoKabar(b.pengganti_id,'Lembur dibatalkan',`Lembur kamu ${demoTgl(d,b.jam)} membantu Shift ${l.sh} batal. Shift ${l.sh} sudah tidak kurang orang.`);
+          demoKabar(shiftOnApp(b.shift_tujuan)?b.shift_tujuan:l.sh,was?'Lembur dibatalkan':'Permintaan bantuan berkurang',was?`${nameOf(b.pengganti_id)} tidak jadi lembur ${demoTgl(d,b.jam)} membantu Shift ${l.sh}. Shift ${l.sh} tidak lagi butuh ${jabLabel(b.jabatan)}.`:`Shift ${l.sh} tidak lagi butuh ${jabLabel(b.jabatan)} dari Shift ${b.shift_tujuan} pada ${demoTgl(d,b.jam)}.`)})}
+      return {data:null}}
     return demoErr('Mode contoh: bagian ini belum bisa dicoba.')},
   from(t){return {
-    insert:async row=>{if(t==='cuti'){const me=cloud.me;db.leaves.push({id:'dc'+Date.now(),name:me.nama,sh:me.shift,role:me.jabatan,a:row.hari_mulai,b:row.hari_selesai,st:'wait',owner:me.id,jenis:row.jenis});return {data:null}}return demoErr('Mode contoh: bagian ini belum bisa dicoba.')},
+    insert:async row=>{if(t==='cuti'){const me=cloud.me;db.leaves.push({id:'dc'+Date.now(),name:me.nama,sh:me.shift,role:me.jabatan,a:row.hari_mulai,b:row.hari_selesai,st:'wait',owner:me.id,jenis:row.jenis});demoKabar(me.shift,'Pengajuan cuti baru',`${me.nama} (${ROLE[me.jabatan]}) mengajukan ${row.jenis||'cuti'} ${fmt(row.hari_mulai)}.`);return {data:null}}return demoErr('Mode contoh: bagian ini belum bisa dicoba.')},
     delete:()=>({eq:async(k,v)=>{if(t==='cuti')db.leaves=db.leaves.filter(x=>String(x.id)!==String(v));return {data:null}}})}}
 };
 async function guarded(job){
@@ -749,7 +785,7 @@ async function signOut(){
   if(cloud.me)await onSession(null);
 }
 function syncBadge(){
-  if(store&&store.demo)return `<p class="sub" role="status">Mode contoh. Data rekaan, tidak ada yang disimpan.</p><div class="seg" role="group" style="margin-top:8px;max-width:360px"><button data-act="demorole" data-v="spv" aria-pressed="${cloud.me.jabatan==='spv'}">Lihat sebagai SPV</button><button data-act="demorole" data-v="op" aria-pressed="${cloud.me.jabatan!=='spv'&&cloud.uid!=='o14'}">Operator</button><button data-act="demorole" data-v="bend" aria-pressed="${cloud.uid==='o14'}">Bendahara</button></div>${cloud.msg?`<div class="note bad" role="alert">${esc(cloud.msg)}</div>`:''}`;
+  if(store&&store.demo)return `<p class="sub" role="status">Mode contoh. Data rekaan, tidak ada yang disimpan.</p><div class="seg" role="group" style="margin-top:8px;max-width:360px"><button data-act="demorole" data-v="spv" aria-pressed="${cloud.me.jabatan==='spv'}">Lihat sebagai SPV</button><button data-act="demorole" data-v="op" aria-pressed="${cloud.me.jabatan!=='spv'&&cloud.uid!=='o14'}">Operator</button><button data-act="demorole" data-v="bend" aria-pressed="${cloud.uid==='o14'}">Bendahara</button></div>${cloud.nbox&&Object.values(cloud.people).some(p=>p.shift==='B'&&p.jabatan==='spv')?`<div class="seg" role="group" style="margin-top:6px;max-width:360px">${SHIFTS.map(s=>{const n=(cloud.nbox[s]||[]).filter(x=>!x.dibaca).length;return `<button data-act="demoshift" data-v="${s}" aria-pressed="${cloud.me.jabatan==='spv'&&cloud.me.shift===s}">SPV ${s}${n?` (${n})`:''}</button>`}).join('')}</div><div class="seg" role="group" style="margin-top:6px;max-width:360px">${SHIFTS.map(s=>{const n=Object.values(cloud.people).filter(p=>p.shift===s&&p.jabatan==='op').reduce((t,p)=>t+(cloud.nbox[p.id]||[]).filter(x=>!x.dibaca).length,0);return `<button data-act="demoshift" data-v="op${s}" aria-pressed="${cloud.me.jabatan==='op'&&cloud.me.shift===s}">Op ${s}${n?` (${n})`:''}</button>`}).join('')}</div>`:''}${cloud.msg?`<div class="note bad" role="alert">${esc(cloud.msg)}</div>`:''}`;
   const jam=cloud.cacheT?new Date(cloud.cacheT).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
   const t={local:'Mode contoh. Data hanya ada di perangkat ini.',loading:'Memuat data tim…',live:'Tersinkron dengan tim',offline:`Tanpa sinyal. Menampilkan data terakhir (${jam}). Perubahan belum bisa dikirim.`,error:'Data tim belum terjangkau. Periksa koneksi lalu muat ulang.'}[cloud.state];
   return `<p class="sub" role="status">${t}</p>${cloud.msg?`<div class="note bad" role="alert">${esc(cloud.msg)}</div>`:''}`;
@@ -808,20 +844,29 @@ function pushCard(){
 const unread=()=>cloud.notif.filter(n=>!n.dibaca).length;
 function tabBadge(k){
   if(!cloud.me)return '';
-  const n=k==='kabar'?unread():k==='lembur'?openForMe().length+cloud.bantuan.filter(b=>b.pengganti_id===cloud.me.id&&b.status==='terisi'&&!b.diterima_at&&b.hari>=ui.today).length+(isSpvOf(cloud.me.shift)?orderGroups(cloud.bantuan.filter(b=>b.shift_asal===cloud.me.shift&&b.shift_tujuan!==cloud.me.shift&&!shiftOnApp(b.shift_tujuan)&&b.hari>=ui.today)).filter(g=>g.state<2).length+cloud.batal.length:0):k==='cuti'?db.leaves.filter(l=>l.st==='wait'&&canDecide(l)).length+tukarAsk():0;
+  const n=k==='kabar'?unread():k==='lembur'?openForMe().filter(b=>!tunda(b)).length+cloud.bantuan.filter(b=>b.pengganti_id===cloud.me.id&&b.status==='terisi'&&!b.diterima_at&&b.hari>=ui.today).length+(isSpvOf(cloud.me.shift)?orderGroups(cloud.bantuan.filter(b=>b.shift_asal===cloud.me.shift&&b.shift_tujuan!==cloud.me.shift&&!shiftOnApp(b.shift_tujuan)&&b.hari>=ui.today)).filter(g=>g.state<2).length+cloud.batal.length:0):k==='cuti'?db.leaves.filter(l=>l.st==='wait'&&canDecide(l)).length+tukarAsk():0;
   return n?`<span class="badge" aria-label="${n} perlu dilihat">${n}</span>`:'';
 }
 function markRead(){
   if(!store||!unread())return;
   const ids=cloud.notif.filter(n=>!n.dibaca).map(n=>n.id);
+  ids.forEach(id=>cloud.barusan.add(id));
   cloud.notif.forEach(n=>n.dibaca=true);
   sb.from('notifikasi').update({dibaca:true}).in('id',ids).then(()=>{});
 }
 const when=t=>{try{return new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
+/* Kabar yang sudah dibaca dan lebih dari 24 jam disembunyikan (tetap bisa dibuka lewat "Kabar lama").
+   Yang baru dibaca di sesi ini tidak langsung hilang. */
+cloud.barusan=new Set();
+document.addEventListener('toggle',e=>{if(e.target.matches&&e.target.matches('details[data-lama]'))cloud.lamaOpen=e.target.open},true);
+const kabarLama=n=>n.dibaca&&!cloud.barusan.has(n.id)&&Date.now()-new Date(n.dibuat_at).getTime()>864e5;
 function kabarCard(max){
-  const list=cloud.notif.slice(0,max||6);
+  const all=cloud.notif.slice(0,30),lama=all.filter(kabarLama),baru=all.filter(n=>!kabarLama(n));
+  const list=baru.slice(0,max||6);
+  const item=n=>`<div class="item notif ${n.dibaca?'':'baru'}"><div class="grow"><b>${esc(n.judul)}</b><div class="small">${esc(n.isi)}</div><div class="small">${when(n.dibuat_at)}</div></div></div>`;
   return `<section class="card"><div class="row"><h2>Kabar</h2>${unread()?`<span class="tag bad">${unread()} baru</span>`:''}</div>
-  ${list.length?`<div class="list">${list.map(n=>`<div class="item notif ${n.dibaca?'':'baru'}"><div class="grow"><b>${esc(n.judul)}</b><div class="small">${esc(n.isi)}</div><div class="small">${when(n.dibuat_at)}</div></div></div>`).join('')}</div>`:'<div class="small">Belum ada kabar.</div>'}</section>`;
+  ${list.length?`<div class="list">${list.map(item).join('')}</div>`:`<div class="small">${lama.length?'Tidak ada kabar baru dalam 24 jam.':'Belum ada kabar.'}</div>`}
+  ${lama.length?`<details class="ordmsg" data-lama${cloud.lamaOpen?' open':''}><summary>Kabar lama (${lama.length})</summary><div class="list" style="opacity:.75">${lama.map(item).join('')}</div></details>`:''}</section>`;
 }
 const yearOf=d=>d<0?2026:2027;
 function usedDays(owner,year){
@@ -840,6 +885,9 @@ const onLeave=(pid,d)=>db.leaves.some(l=>l.owner===pid&&l.st!=='no'&&d>=l.a&&d<=
 function candidates(b){
   return Object.values(cloud.people).filter(p=>p.aktif!==false&&p.shift===b.shift_tujuan&&roleFits(p,b.jabatan)&&!onLeave(p.id,b.hari)).sort((x,y)=>x.nama.localeCompare(y.nama));
 }
+/* Penunjukan otomatis baru dilakukan maksimal 5 hari sebelum hari-H (jadwal jauh masih bisa berubah) */
+const JARAK_TUNJUK=5;
+const tunda=b=>b.status==='buka'&&b.hari>ui.today+JARAK_TUNJUK;
 const openForMe=()=>cloud.me&&cloud.me.jabatan==='spv'?cloud.bantuan.filter(b=>b.shift_tujuan===cloud.me.shift&&b.status==='buka'&&b.hari>=ui.today):[];
 const nameOf=id=>cloud.people[id]?cloud.people[id].nama:'—';
 const helperName=b=>b.pengganti_nama||nameOf(b.pengganti_id);
@@ -945,6 +993,8 @@ function redaksi(beri,minta,d,jam,ket){
   const pb=jam==='00.00–08.00'&&/^nerus/.test(ket)?(cyc(beri,d)+11)%12:cyc(beri,d);
   return `Shift ${beri} ${fasaLabel(pb)}, ${jenisLembur(ket)} ke Shift ${minta} ${fasaLabel(cyc(minta,d))}`;
 }
+/* Cara orang ini ditunjuk lembur: hasil tukar, dicatat langsung SPV, sesuai urutan sistem, atau dipilih SPV */
+const caraTunjuk=b=>b.dialihkan_dari&&cloud.people[b.dialihkan_dari]?'Tukaran dari '+cloud.people[b.dialihkan_dari].nama:b.langsung?'Dicatat SPV':b.otomatis?'Sesuai urutan':'Ditunjuk SPV';
 const ruleNote=b=>`<div class="small">Shift ${b.shift_asal} ${phaseName(cyc(b.shift_asal,b.hari))} kurang orang. Shift ${b.shift_tujuan} ${esc(ruleKet(b))}.</div>`;
 /* Status untuk kedua SPV: Menunggu (belum ada orang), Belum konfirmasi (sudah ditunjuk, belum Terima), Terkonfirmasi */
 const konfTag=b=>b.status!=='terisi'?'<span class="tag warn">Menunggu</span>':(!b.pengganti_id||b.diterima_at)?'<span class="tag ok">Terkonfirmasi</span>':'<span class="tag warn">Belum konfirmasi</span>';
@@ -1012,14 +1062,14 @@ function bantuanRow(b,assign){
   const head=`<span class="dur j${b.lama}">${b.lama} jam</span><b>${fmt(b.hari).replace(/ \d{4}$/,'')} · ${esc(b.jam)}</b><div><b>${redaksi(b.shift_tujuan,b.shift_asal,b.hari,b.jam,ruleKet(b))}</b> · ${jabLabel(b.jabatan)}</div>`;
   if(!assign){
     if(!shiftOnApp(b.shift_tujuan)&&isSpvOf(b.shift_asal))return orderRow(b);
-    return `<div class="item"><div class="grow">${headFull.replace('untuk Shift '+b.shift_asal,'dari Shift '+b.shift_tujuan)}<div class="small">${b.status==='terisi'?'Pengganti: '+esc(helperName(b))+(b.pengganti_id?(b.diterima_at?' · sudah konfirmasi':' · belum konfirmasi'):''):'Shift '+b.shift_tujuan+' belum menunjuk pengganti'}</div></div>${konfTag(b)}</div>`;
+    return `<div class="item"><div class="grow">${headFull.replace('untuk Shift '+b.shift_asal,'dari Shift '+b.shift_tujuan)}<div class="small">${b.status==='terisi'?'Pengganti: '+esc(helperName(b))+(b.pengganti_id?' · '+esc(caraTunjuk(b))+(b.diterima_at?' · sudah konfirmasi':' · belum konfirmasi'):''):tunda(b)?'Ditunjuk sesuai urutan pada '+fmtS(b.hari-JARAK_TUNJUK):'Shift '+b.shift_tujuan+' belum menunjuk pengganti'}</div></div>${konfTag(b)}</div>`;
   }
   const bisaBatal=b.manual&&new Date(b.mulai_at).getTime()+864e5>Date.now();
   const batalBtn=!bisaBatal?'':cloud.askBb===b.id?`<div class="row" style="width:100%"><span class="small" style="align-self:center">Batalkan catatan ini? ${b.pengganti_id?'Pengganti akan dikabari.':''}</span><button class="mini danger" data-act="bbya" data-v="${b.id}" ${cloud.busy?'disabled':''}>Ya, batalkan</button><button class="mini" data-act="bbtidak">Tidak</button></div>`:`<button class="mini" data-act="bubah" data-v="${b.id}">Ubah tanggal</button><button class="mini danger" data-act="bbatal" data-v="${b.id}">Batalkan</button>`;
   const tolak=(b.ditolak||[]).length?`<div class="small">Berhalangan: ${b.ditolak.map(id=>esc(nameOf(id))).join(', ')}</div>`:'';
-  if(b.status==='terisi'&&!cloud.edit[b.id])return `<div class="item"><div class="grow">${head}<div class="small">Pengganti: <b>${esc(helperName(b))}</b></div>${tolak}<div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap;align-items:center">${konfTag(b)}<span style="flex:1"></span>${batalBtn}</div></div></div>`;
+  if(b.status==='terisi'&&!cloud.edit[b.id])return `<div class="item"><div class="grow">${head}<div class="small">Pengganti: <b>${esc(helperName(b))}</b>${b.pengganti_id?' · '+esc(caraTunjuk(b)):''}</div>${tolak}<div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap;align-items:center">${konfTag(b)}<span style="flex:1"></span>${batalBtn}</div></div></div>`;
   const opts=candidates(b),turn=b.status==='buka'?nextTurn(b,opts):null,cur=cloud.pick[b.id]||b.pengganti_id||turn||'';
-  return `<div class="item"><div class="grow">${head}${b.status==='terisi'?`<div class="small">Sekarang: ${esc(helperName(b))}</div>`:'<div class="small">Belum ada urutan yang tersedia. Pilih pengganti.</div>'}${tolak}
+  return `<div class="item"><div class="grow">${head}${b.status==='terisi'?`<div class="small">Sekarang: ${esc(helperName(b))}</div>`:tunda(b)?`<div class="small">Sistem menunjuk sesuai urutan pada <b>${fmtS(b.hari-JARAK_TUNJUK)}</b>. Boleh pilih manual sekarang.</div>`:'<div class="small">Belum ada urutan yang tersedia. Pilih pengganti.</div>'}${tolak}
   ${turn?`<div class="small hint">Giliran lembur ${b.lama} jam: ${esc(nameOf(turn))}</div>`:''}
   <label class="field">Pengganti<select data-pick="${b.id}"><option value="">Pilih ${jabLabel(b.jabatan)}</option>${opts.map(p=>`<option value="${p.id}" ${p.id===cur?'selected':''}>${esc(p.nama)} (${ROLE[p.jabatan]})${p.id===turn?' · giliran':''}</option>`).join('')}</select></label>${batalBtn?`<div class="row" style="margin-top:6px">${batalBtn}</div>`:''}</div>
   <button class="mini" data-act="tunjuk" data-v="${b.id}" ${cloud.busy?'disabled':''}>${b.status==='terisi'?'Ganti':'Tunjuk'}</button></div>`;
@@ -1352,19 +1402,31 @@ function kapan(a,b,kata){
   return d<=0?'<span class="cd now">Hari ini</span>':d===1?'<span class="cd soon">Besok</span>':`<span class="cd${d<=3?' soon':''}">${d} hari lagi</span>`;
 }
 const fmtS=d=>fmt(d).replace(/ \d{4}$/,'');
+const PENGINGAT_HARI=5;
+/* Peringatan di form cuti: orang ini sudah ditunjuk lembur pada tanggal yang dipilih */
+function lemburBentrokCuti(f){
+  if(!store||!cloud.me||f.a===null)return '';
+  const end=f.b===null?f.a:f.b;
+  const L=cloud.bantuan.filter(b=>b.pengganti_id===cloud.me.id&&b.status==='terisi'&&!b.langsung&&b.hari>=f.a&&b.hari<=end&&b.hari>=ui.today);
+  if(!L.length)return '';
+  return `<div class="note" role="alert"><b>Kamu ada lembur ${L.map(b=>`${fmtS(b.hari)} ${esc(b.jam)}`).join(', ')}.</b> Kalau cuti ini disetujui, lembur itu pindah ke urutan berikutnya.</div>`;
+}
 function extraKalTop(){
   if(!store||!cloud.me)return '';
   const L=myLembur(),C=myCuti(),q4=queueInfo(4),q8=queueInfo(8);
   const qt=n=>n===null?'Tidak masuk urutan':n===0?'Giliran Anda berikutnya':`${n} orang lagi`;
-  const rows=[
-    ...L.map(b=>({d:b.hari,h:`<div class="rrow"><div class="grow"><div class="rtop">${durChip(b)}${kapan(b.hari)}</div><b>Lembur ${fmtS(b.hari)} · <span style="white-space:nowrap">${esc(b.jam)}</span></b><div class="small">Bantu Shift ${b.shift_asal} · ${b.diterima_at?'sudah diterima':'belum dijawab, buka tab Lembur'}</div></div><span class="tag ${b.diterima_at?'ok':'warn'}">${b.diterima_at?'Siap':'Jawab'}</span></div>`})),
+  const allRows=[
+    ...L.map(b=>({d:b.hari,perlu:!b.diterima_at,h:`<div class="rrow"><div class="grow"><div class="rtop"><span class="dur j${b.lama}">${b.lama} jam</span>${kapan(b.hari)}</div><b>${fmtS(b.hari)} · <span style="white-space:nowrap">${esc(b.jam)}</span></b><div><b>${redaksi(b.shift_tujuan,b.shift_asal,b.hari,b.jam,ruleKet(b))}</b> · ${jabLabel(b.jabatan)}</div><div class="small">${esc(caraTunjuk(b))} · ${b.diterima_at?'sudah diterima':'belum dijawab, buka tab Lembur'}</div></div><span class="tag ${b.diterima_at?'ok':'warn'}">${b.diterima_at?'Siap':'Jawab'}</span></div>`})),
     ...myTukar().flatMap(t=>{const iAm=t.pemohon_id===cloud.me.id,o=cloud.people[iAm?t.mitra_id:t.pemohon_id]||{},r=[];
       const tag=`<span class="tag ${t.status==='ok'?'ok':'warn'}">${t.status==='ok'?'Disetujui':'Menunggu'}</span>`;
       if(t.hari>=ui.today)r.push({d:t.hari,h:`<div class="rrow"><div class="grow"><div class="rtop"><span class="dur" style="background:#0A84FF">Tukar</span>${kapan(t.hari)}</div><b>${fmtS(t.hari)}</b><div class="small">${iAm?`Libur, digantikan ${esc(o.nama)}`:`Masuk Shift ${o.shift} menggantikan ${esc(o.nama)}`}</div></div>${tag}</div>`});
       if(t.hari_balas!=null&&t.hari_balas>=ui.today)r.push({d:t.hari_balas,h:`<div class="rrow"><div class="grow"><div class="rtop"><span class="dur" style="background:#0A84FF">Tukar</span>${kapan(t.hari_balas)}</div><b>${fmtS(t.hari_balas)}</b><div class="small">${iAm?`Masuk Shift ${o.shift} menggantikan ${esc(o.nama)}`:`Libur, digantikan ${esc(o.nama)}`}</div></div>${tag}</div>`});
       return r}),
-    ...C.map(l=>({d:l.a,h:`<div class="rrow"><div class="grow"><div class="rtop"><span class="dur" style="background:${isDinas(l.jenis)?'#5E4BB6':'#1E8E3E'}">${isDinas(l.jenis)?esc(l.jenis):potong(l.jenis)?'Cuti':esc((l.jenis||'Cuti').split(' ')[0])}</span>${kapan(l.a,l.b,leaveWord(l).toLowerCase())}</div><b>${fmtS(l.a)}${l.b!==l.a?' – '+fmtS(l.b):''}</b><div class="small">${l.st==='ok'?'Disetujui SPV':'Menunggu persetujuan SPV'}</div></div><span class="tag ${l.st==='ok'?'ok':'warn'}">${l.st==='ok'?'Disetujui':'Menunggu'}</span></div>`}))
-  ].sort((a,b)=>a.d-b.d).map(r=>r.h).join('');
+    ...C.map(l=>({d:l.a,perlu:l.st!=='ok',h:`<div class="rrow"><div class="grow"><div class="rtop"><span class="dur" style="background:${isDinas(l.jenis)?'#5E4BB6':'#1E8E3E'}">${isDinas(l.jenis)?esc(l.jenis):potong(l.jenis)?'Cuti':esc((l.jenis||'Cuti').split(' ')[0])}</span>${kapan(l.a,l.b,leaveWord(l).toLowerCase())}</div><b>${fmtS(l.a)}${l.b!==l.a?' – '+fmtS(l.b):''}</b><div class="small">${l.st==='ok'?'Disetujui SPV':'Menunggu persetujuan SPV'}</div></div><span class="tag ${l.st==='ok'?'ok':'warn'}">${l.st==='ok'?'Disetujui':'Menunggu'}</span></div>`}))
+  ].sort((a,b)=>a.d-b.d);
+  /* Pengingat hanya 5 hari ke depan; yang masih perlu dijawab/menunggu tetap tampil */
+  const dekat=allRows.filter(r=>r.perlu||r.d<=ui.today+PENGINGAT_HARI),jauh=allRows.length-dekat.length;
+  const rows=dekat.map(r=>r.h).join('')+(jauh?`<div class="small" style="margin-top:6px">${jauh} jadwal lain lebih dari ${PENGINGAT_HARI} hari lagi, lihat di tab Lembur atau Cuti.</div>`:'');
   const queue=(q4!==null||q8!==null)?`<div class="queue"><div class="j4"><b>Urutan 4 jam</b><span>${qt(q4)}</span></div><div class="j8"><b>Urutan 8 jam</b><span>${qt(q8)}</span></div></div>`:'';
   return `${menuGrid()}<section class="card"><div class="row"><h2>Pengingat saya</h2><span class="small">${esc(cloud.me.nama)}</span></div>
   ${rows?`<div class="remind">${rows}</div>`:'<div class="small">Belum ada jadwal lembur atau cuti.</div>'}${queue}</section>`;
@@ -1432,7 +1494,7 @@ function myRow(b){
       <div class="row">${opts.length?`<button class="mini" data-act="tklya" data-v="${b.id}" ${sel?'':'disabled'} ${dis}>Tukar</button>`:''}<button class="mini ghost" data-act="tklbatal">Batal</button></div></div>`;
   }
   else act=`${b.diterima_at?'':`<button class="mini" data-act="terima" data-v="${b.id}" ${dis}>Terima</button>`}<button class="mini" data-act="tkl" data-v="${b.id}" ${dis}>Tukar</button><button class="mini danger" data-act="tolak" data-v="${b.id}" ${dis}>Tolak</button>`;
-  return `<div class="item lmy"><div class="grow">${durChip(b)}<b>${fmt(b.hari)} · ${esc(b.jam)}</b><div class="small">Membantu Shift ${b.shift_asal} sebagai ${jabLabel(b.jabatan)} · ${b.lama} jam</div>${dari}${ruleNote(b)}${b.diterima_at?'<span class="tag ok">Sudah diterima</span>':'<span class="tag warn">Belum dijawab</span>'}</div>
+  return `<div class="item lmy"><div class="grow"><span class="dur j${b.lama}">${b.lama} jam</span><b>${fmt(b.hari).replace(/ \d{4}$/,'')} · ${esc(b.jam)}</b><div><b>${redaksi(b.shift_tujuan,b.shift_asal,b.hari,b.jam,ruleKet(b))}</b> · ${jabLabel(b.jabatan)}</div><div class="small">${esc(caraTunjuk(b))}</div>${b.diterima_at?'<span class="tag ok">Sudah diterima</span>':'<span class="tag warn">Belum dijawab</span>'}</div>
   <div class="acts">${act}</div></div>`;
 }
 document.addEventListener('change',e=>{const t=e.target.closest('[data-tkl]');if(t&&cloud.tkl){cloud.tkl.teman=t.value;render()}});
@@ -1478,7 +1540,7 @@ function lemburParts(){
   const mineHtml=mine.length?`<section class="card"><h2>Jadwal lembur saya</h2><div class="small">Tekan Terima kalau siap. Berhalangan? Tekan Tolak, sistem menunjuk orang berikutnya.</div><div class="list">${mine.map(myRow).join('')}</div></section>`:'';
   if(me.jabatan!=='spv')return {mineHtml};
   const toMe=cloud.bantuan.filter(b=>b.shift_tujuan===me.shift&&(!b.langsung&&(b.hari>=ui.today||(b.manual&&isSpvOf(me.shift)&&new Date(b.mulai_at).getTime()+864e5>Date.now()))));
-  const beriOpen=openForMe().length;
+  const beriOpen=openForMe().filter(b=>!tunda(b)).length;
   const fromMe=cloud.bantuan.filter(b=>b.shift_asal===me.shift&&b.shift_tujuan!==me.shift&&b.hari>=ui.today).sort((a,b)=>a.hari-b.hari||a.jam.localeCompare(b.jam));
   const viaApp=fromMe.filter(b=>shiftOnApp(b.shift_tujuan)),groups=orderGroups(fromMe.filter(b=>!shiftOnApp(b.shift_tujuan)));
   const need=groups.filter(g=>g.state===0).length,wait=groups.filter(g=>g.state===1).length;
@@ -1953,6 +2015,13 @@ function extraAct(a,v){
   if(a==='rotsemua'){cloud.rotSemua=!cloud.rotSemua;render();return true}
   if(a==='ganti'){cloud.edit[v]=true;render();return true}
   if(a==='demorole'&&store&&store.demo){cloud.msg='';startDemo(v);return true}
+  if(a==='demoshift'&&store&&store.demo){const op=v.startsWith('op');v=op?v.slice(2):v;let p;
+    if(op){const ops=Object.values(cloud.people).filter(x=>x.shift===v&&x.jabatan==='op'),urut=orderFor(v,8);ops.sort((x,y)=>urut.indexOf(x.id)-urut.indexOf(y.id));
+      p=ops.find(x=>cloud.bantuan.some(b=>b.status==='terisi'&&b.pengganti_id===x.id&&!b.diterima_at&&!b.langsung))||ops.find(x=>(cloud.nbox[x.id]||[]).some(n=>!n.dibaca))||ops[0]}
+    else p=Object.values(cloud.people).find(x=>x.shift===v&&x.jabatan==='spv');
+    if(!p)return true;
+    cloud.me=p;cloud.uid=p.id;cloud.notif=op?(cloud.nbox[p.id]=cloud.nbox[p.id]||[]):cloud.nbox[v];cloud.msg='';cloud.formOpen=false;cloud.ll.open=false;cloud.cc&&(cloud.cc.open=false);
+    Object.assign(ui,{view:v,last:v});Object.assign(ui.f,{sh:v,role:p.jabatan,name:p.nama});demoSync();render();return true}
   if(a==='cutibatal'){cloud.askCuti=v;render();return true}
   if(a==='cutibataltidak'){cloud.askCuti=null;render();return true}
   if(a==='cutibatalya'){cloud.askCuti=null;guarded(async()=>need(await sb.rpc('batalkan_cuti',{p_id:v})));return true}
@@ -2250,7 +2319,7 @@ function renderCuti(){
   ${identityCard()}
   <section class="card">${jenisField()}${monthNav('fmonth',m)}<div class="small">Ketuk tanggal mulai, lalu tanggal selesai.</div><div class="grid">${dowRow()}${blanks(m)}${cells}</div>
   <div class="legend"><span><i class="av av-ok lg">✓</i>Aman cuti</span><span><i class="av av-warn lg">!</i>Butuh pengganti</span><span><i class="av av-bad lg">✕</i>Sudah kurang</span><span><i class="dot" style="background:var(--p-bg)"></i>Pagi</span><span><i class="dot" style="background:var(--s-bg)"></i>Sore</span><span><i class="dot" style="background:var(--m-bg)"></i>Malam</span><span><i class="dot" style="background:var(--o-bg);box-shadow:inset 0 0 0 1px var(--mute)"></i>Libur shift</span></div></section>
-  <section class="card"><h2>Hasil cek</h2>${f.a===null?'<div class="small">Pilih tanggal dulu.</div>':verdict}
+  <section class="card"><h2>Hasil cek</h2>${f.a===null?'<div class="small">Pilih tanggal dulu.</div>':verdict}${typeof lemburBentrokCuti==='function'?lemburBentrokCuti(f):''}
   ${rows.length?`<div class="list">${rows.map(r=>`<div class="item"><span class="tag ${cls(r.x)}">${r.x}</span><div class="grow"><b>${fmt(r.d)}</b>${holidays[r.d]?` <span class="small">· ${esc(holidays[r.d].n)}</span>`:''}${r.s.total?coverHtml(f.sh,r.d,r.s):''}</div><span class="tag ${r.s.total?'warn':'ok'}">${r.s.total?'Pengganti':'Aman'}</span></div>`).join('')}</div>`:''}
   ${(()=>{const word=(typeof isDinas==='function'&&isDinas(f.jenis))?'dinas':'cuti',end=f.b===null?f.a:f.b;
     if(f.ask&&rows.length)return `<div class="note" role="alert"><b>Ajukan ${word} ${rows.length} hari kerja</b>, ${fmt(f.a)}${end!==f.a?' s/d '+fmt(end):''}${f.jenis?' · '+esc(f.jenis):''}? Pengajuan masih bisa dibatalkan selama belum disetujui SPV.</div>
