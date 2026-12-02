@@ -646,7 +646,7 @@ async function submitAuth(){
 }
 document.addEventListener('submit',e=>{if(e.target.id==='authform'){e.preventDefault();submitAuth()}});
 const need=r=>{if(r&&r.error)throw r.error;return r};
-const errText=e=>e&&e.message&&/Hanya SPV|sudah diputuskan|Jatah cuti|hari libur shift|Pengganti|Jabatan|dibatalkan|Isi nama|Shift peminta|Jam tidak|Tanggal di luar|bukan atas nama|sudah dimulai|Lembur ini|Menurut aturan|Isi nama|Jatah cuti harus|Tidak bisa menonaktifkan|Urutan berisi|Reset PIN sendiri|Cuti Anda|Pengajuan tidak ditemukan|Mitra|tukar|Tukar|Tanggal|Pada tanggal|Sudah ada|paling lama|Foto|Hanya bendahara|Hanya SPV|Tagihan ini|Unggah foto|Isi nominal|Isi keterangan|Saldo awal|Laporan ini|Bukan anggota|Catatan ini|sudah tercatat lembur|Hanya bisa mencatat|Anggota tidak|Shift yang dibantu|Catatan lembur|Tunggu 30 detik|Akun tidak ditemukan|Hanya admin/.test(e.message)?e.message+'.':'Belum tersimpan. Periksa koneksi lalu coba lagi.';
+const errText=e=>e&&e.message&&/Hanya SPV|sudah diputuskan|Jatah cuti|hari libur shift|Pengganti|Jabatan|dibatalkan|Isi nama|Shift peminta|Jam tidak|Tanggal di luar|bukan atas nama|sudah dimulai|Lembur ini|Menurut aturan|Isi nama|Jatah cuti harus|Tidak bisa menonaktifkan|Urutan berisi|Reset PIN sendiri|Cuti Anda|Pengajuan tidak ditemukan|Mitra|tukar|Tukar|Tanggal|Pada tanggal|Sudah ada|paling lama|Foto|Hanya bendahara|Hanya SPV|Tagihan ini|Unggah foto|Isi nominal|Isi keterangan|Saldo awal|Laporan ini|Bukan anggota|Catatan ini|sudah tercatat lembur|Hanya bisa mencatat|Anggota tidak|Shift yang dibantu|Catatan lembur|Tunggu 30 detik|Tanggal ini sudah kamu ajukan|Akun tidak ditemukan|Hanya admin/.test(e.message)?e.message+'.':'Belum tersimpan. Periksa koneksi lalu coba lagi.';
 /* Mode contoh: server tiruan di HP supaya alur utama bisa dicoba tanpa menyimpan apa pun */
 const DJ={'08.00–16.00':[8,8],'16.00–00.00':[16,8],'00.00–08.00':[0,8],'16.00–20.00':[16,4],'20.00–00.00':[20,4]};
 function demoSync(){
@@ -737,6 +737,7 @@ async function guarded(job){
 }
 async function submitLeave(){
   const f=ui.f,a=f.a,b=f.b===null?f.a:f.b;
+  if(a===null||myOver(a,b).length){f.ask=false;render();return}
   if(store&&!f.ask){f.ask=true;render();return}
   f.ask=false;
   if(!store){db.leaves.push({id:`${Date.now()}-${Math.random().toString(36).slice(2,8)}`,name:f.name.trim().slice(0,60),sh:f.sh,role:f.role,a,b,st:'wait'});f.name='';f.a=null;f.b=null;save();render();return}
@@ -2248,6 +2249,7 @@ function waText(sh,d,s){
   const x=duty(sh,d);
   return `Permintaan bantuan man power\nShift ${sh} kurang ${shortText(s)}\n${fmt(d)} · ${DUTY[x]} ${JAM[x]}\n\nMohon siapkan pengganti sejabatan:\n${helpers(sh,d).map(h=>`• Shift ${h.sh}: ${h.jam}`).join('\n')}`;
 }
+const myOver=(a,b)=>(typeof store!=='undefined'&&store&&typeof cloud!=='undefined'&&cloud.me)?db.leaves.filter(l=>l.owner===cloud.me.id&&l.st!=='no'&&l.b>=a&&l.a<=b):[];
 function coverHtml(sh,d,s){
   /* Akun operator/panelman: cukup tahu kurang orang; shift tujuan dan pesan WA hanya untuk SPV */
   if(typeof cloud!=='undefined'&&cloud.me&&cloud.me.jabatan!=='spv')return `<div class="small">Kurang ${shortText(s)}. Pengganti diatur sistem dan SPV setelah cuti disetujui.</div>`;
@@ -2330,7 +2332,8 @@ function renderCuti(){
   const rows=[];
   if(f.a!==null){const end=f.b===null?f.a:f.b;for(let d=f.a;d<=end;d++){const x=duty(f.sh,d);if(x==='-')continue;const s=shortage(strength(f.sh,d,f.role));rows.push({d,x,s})}}
   const bad=rows.filter(r=>r.s.total);
-  const verdict=!rows.length?`<div class="note">Tanggal terpilih jatuh pada hari libur shift. Tidak perlu cuti.</div>`:bad.length?`<div class="note">${rows.length} hari cuti, ${bad.length} hari butuh pengganti lembur.</div>`:`<div class="note ok">${rows.length} hari cuti. Man power tetap memenuhi minimum.</div>`;
+  const dobel=f.a===null?[]:myOver(f.a,f.b===null?f.a:f.b);
+  const verdict=dobel.length?`<div class="note" role="alert"><b>Tanggal ini sudah kamu ajukan.</b> ${dobel.map(l=>`${esc(l.jenis||'Cuti')} ${fmt(l.a)}${l.b!==l.a?' s/d '+fmt(l.b):''} (${l.st==='ok'?'disetujui':'menunggu persetujuan'})`).join(', ')}. Pilih tanggal lain, atau batalkan pengajuan itu dulu di Daftar pengajuan.</div>`:!rows.length?`<div class="note">Tanggal terpilih jatuh pada hari libur shift. Tidak perlu cuti.</div>`:bad.length?`<div class="note">${rows.length} hari cuti, ${bad.length} hari butuh pengganti lembur.</div>`:`<div class="note ok">${rows.length} hari cuti. Man power tetap memenuhi minimum.</div>`;
   const load=overtimeLoad(),mx=Math.max(1,...Object.values(load));
   const lv=[...db.leaves].filter(l=>!(typeof store!=='undefined'&&store&&typeof cloud!=='undefined'&&cloud.me)||l.sh===cloud.me.shift).sort((a,b)=>a.a-b.a);
   return `<header><h1>Input Cuti</h1>${syncBadge()}</header>${extraCuti()}
@@ -2340,6 +2343,7 @@ function renderCuti(){
   <section class="card"><h2>Hasil cek</h2>${f.a===null?'<div class="small">Pilih tanggal dulu.</div>':verdict}${typeof lemburBentrokCuti==='function'?lemburBentrokCuti(f):''}
   ${rows.length?`<div class="list">${rows.map(r=>`<div class="item"><span class="tag ${cls(r.x)}">${r.x}</span><div class="grow"><b>${fmt(r.d)}</b>${holidays[r.d]?` <span class="small">· ${esc(holidays[r.d].n)}</span>`:''}${r.s.total?coverHtml(f.sh,r.d,r.s):''}</div><span class="tag ${r.s.total?'warn':'ok'}">${r.s.total?'Pengganti':'Aman'}</span></div>`).join('')}</div>`:''}
   ${(()=>{const word=(typeof isDinas==='function'&&isDinas(f.jenis))?'dinas':'cuti',end=f.b===null?f.a:f.b;
+    if(dobel.length)return `<button class="btn" id="submit" disabled>Sudah diajukan</button><button class="mini" style="align-self:center" data-act="subhapus">Hapus pilihan tanggal</button>`;
     if(f.ask&&rows.length)return `<div class="note" role="alert"><b>Ajukan ${word} ${rows.length} hari kerja</b>, ${fmt(f.a)}${end!==f.a?' s/d '+fmt(end):''}${f.jenis?' · '+esc(f.jenis):''}? Pengajuan masih bisa dibatalkan selama belum disetujui SPV.</div>
     <div class="row" style="gap:8px"><button class="btn ghost" style="flex:1" data-act="subbatal">Batal</button><button class="btn" style="flex:2" data-act="submit" ${cloud.busy?'disabled':''}>${cloud.busy?'Menyimpan…':'Ya, ajukan'}</button></div>`;
     return `<button class="btn" id="submit" data-act="submit" ${(!f.name.trim()||!rows.length||cloud.busy)?'disabled':''}>${cloud.busy?'Menyimpan…':'Ajukan '+word}</button>${f.a!==null?'<button class="mini" style="align-self:center" data-act="subhapus">Hapus pilihan tanggal</button>':''}`})()}</section>
