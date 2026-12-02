@@ -1138,8 +1138,9 @@ function waCard(){
   const hasil=!h?'':h.rows.length?`<div class="list">${h.rows.map(row).join('')}</div>${h.lain.length?`<div class="small">Baris untuk Shift ${h.lain.join(', ')} dilewati.</div>`:''}
     <button class="btn" data-act="wacatat" ${cloud.busy||!tot?'disabled':''}>${tot?`Catat ${tot} permintaan dan tunjuk otomatis`:'Tidak ada yang perlu dicatat'}</button>`
     :`<div class="note">Tidak ada baris untuk Shift ${me.shift} di pesan ini.${h.lain.length?` Pesan ini untuk Shift ${h.lain.join(', ')}.`:''}</div>`;
-  return `<section class="card" style="outline:2px solid var(--blue)"><h2>Tempel pesan WA</h2><div class="small">Salin pesan permintaan lembur dari grup, tempel di sini, lalu Baca. Hanya baris untuk Shift ${me.shift} yang diambil dan dicocokkan dengan aturan.</div>
-  <textarea id="waTeks" rows="6" placeholder="Tgl 4/12/2026 B2S&#10;• 1 operator shift ${me.shift}1P (Nerus pukul 16.00 - 20.00)" style="width:100%;font:inherit;border-radius:14px;padding:12px">${esc(w.teks)}</textarea>
+  if(!w.buka)return `<section class="card"><button class="btn ghost" style="width:100%" data-act="wabuka">Tempel pesan WA</button><div class="small" style="margin-top:6px">Catat permintaan lembur langsung dari pesan grup WA.</div></section>`;
+  return `<section class="card" style="outline:2px solid var(--blue)"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Tempel pesan WA</h2><button class="mini" data-act="watutup">Tutup</button></div><div class="small">Salin pesan permintaan lembur dari grup, tempel di sini, lalu Baca. Hanya baris untuk Shift ${me.shift} yang diambil dan dicocokkan dengan aturan.</div>
+  <textarea id="waTeks" rows="6" placeholder="Tempel pesan di sini" style="width:100%;font:inherit;border-radius:14px;padding:12px">${esc(w.teks)}</textarea>
   <div class="row" style="gap:10px">${navigator.clipboard&&navigator.clipboard.readText?'<button class="mini" data-act="watempel">Tempel</button>':''}<button class="mini" data-act="wabersih">Kosongkan</button><button class="btn" style="flex:1" data-act="wabaca">Baca pesan</button></div>
   ${hasil}</section>`;
 }
@@ -2194,6 +2195,7 @@ function extraAct(a,v){
     guarded(async()=>{for(let i=0;i<n;i++)need(await sb.rpc('catat_permintaan_masuk',{p_hari:d,p_shift_asal:o.asal,p_jam:o.jam,p_jabatan:f.jab}))}).then(ok=>{if(ok){cloud.formOpen=false;f.n=1;render()}});
     return true;
   }
+  if(a==='wabuka'||a==='watutup'){const w=cloud.wa||(cloud.wa={teks:'',hasil:null}),ta=document.getElementById('waTeks');if(ta){w.teks=ta.value;ta.blur()}w.buka=a==='wabuka';render();if(w.buka)setTimeout(()=>{const t=document.getElementById('waTeks');t&&t.scrollIntoView({block:'center',behavior:'smooth'})},50);return true}
   if(a==='wabaca'||a==='wabersih'||a==='watempel'){
     const w=cloud.wa||(cloud.wa={teks:'',hasil:null}),ta=document.getElementById('waTeks');if(ta)w.teks=ta.value;
     if(a==='wabersih'){w.teks='';w.hasil=null;render();return true}
