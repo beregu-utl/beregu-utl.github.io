@@ -1138,8 +1138,7 @@ function waCard(){
   const hasil=!h?'':h.rows.length?`<div class="list">${h.rows.map(row).join('')}</div>${h.lain.length?`<div class="small">Baris untuk Shift ${h.lain.join(', ')} dilewati.</div>`:''}
     <button class="btn" data-act="wacatat" ${cloud.busy||!tot?'disabled':''}>${tot?`Catat ${tot} permintaan dan tunjuk otomatis`:'Tidak ada yang perlu dicatat'}</button>`
     :`<div class="note">Tidak ada baris untuk Shift ${me.shift} di pesan ini.${h.lain.length?` Pesan ini untuk Shift ${h.lain.join(', ')}.`:''}</div>`;
-  if(!w.buka)return `<section class="card"><button class="btn ghost" style="width:100%" data-act="wabuka">Tempel pesan WA</button><div class="small" style="margin-top:6px">Catat permintaan lembur langsung dari pesan grup WA.</div></section>`;
-  return `<section class="card" style="outline:2px solid var(--blue)"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Tempel pesan WA</h2><button class="mini" data-act="watutup">Tutup</button></div><div class="small">Salin pesan permintaan lembur dari grup, tempel di sini, lalu Baca. Hanya baris untuk Shift ${me.shift} yang diambil dan dicocokkan dengan aturan.</div>
+  return `<section class="card" style="outline:2px solid var(--blue)"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Tempel pesan WA</h2><button class="mini" data-act="formtutup">Tutup</button></div><div class="small">Salin pesan permintaan lembur dari grup, tempel di sini, lalu Baca. Hanya baris untuk Shift ${me.shift} yang diambil dan dicocokkan dengan aturan.</div>
   <textarea id="waTeks" rows="6" placeholder="Tempel pesan di sini" style="width:100%;font:inherit;border-radius:14px;padding:12px">${esc(w.teks)}</textarea>
   <div class="row" style="gap:10px">${navigator.clipboard&&navigator.clipboard.readText?'<button class="mini" data-act="watempel">Tempel</button>':''}<button class="mini" data-act="wabersih">Kosongkan</button><button class="btn" style="flex:1" data-act="wabaca">Baca pesan</button></div>
   ${hasil}</section>`;
@@ -1155,6 +1154,7 @@ function incomingCard(){
     :`<div class="note">${d===null?'Pilih tanggal.':lewat?`Jam bantuan pada ${fmt(d)} sudah lewat. Pilih tanggal berikutnya.`:`Menurut aturan, pada ${fmt(d)} Shift ${me.shift} tidak dijadwalkan membantu shift lain.`}</div>`;
   const judul=ed?`<h2>Ubah tanggal</h2><div class="small">Sekarang: ${fmt(ed.hari).replace(/ \d{4}$/,'')} · ${esc(ed.jam)} · Shift ${ed.shift_asal}${ed.pengganti_id?`. ${esc(helperName(ed))} tetap ditunjuk kalau masih bisa, kalau tidak sistem menunjuk ulang.`:''}</div>`
     :`<h2>Catat permintaan dari WA</h2><div class="small">Pilih tanggal; shift peminta dan jam muncul sesuai aturan. Sistem langsung menunjuk sesuai urutan lembur.</div>`;
+  if(!ed&&!f.manual)return `${waCard()}<section class="card"><button class="btn ghost" style="width:100%" data-act="formmanual">Atau catat manual (pilih tanggal)</button></section>`;
   return `${ed?'':waCard()}<section class="card" style="outline:2px solid var(--blue)">${ed?judul:judul.replace('Catat permintaan dari WA','Atau catat manual')}
   <label class="field">Tanggal<input type="date" data-form="tgl" min="${isoOf(Math.max(todayIdx,FIRST))}" max="${isoOf(LAST)}" value="${f.tgl}"></label>
   ${list}
@@ -2208,7 +2208,8 @@ function extraAct(a,v){
     guarded(async()=>{for(const r of siap)for(let i=0;i<r.n;i++)need(await sb.rpc('catat_permintaan_masuk',{p_hari:r.hari,p_shift_asal:r.o.asal,p_jam:r.o.jam,p_jabatan:r.jab}))})
       .then(ok=>{if(ok){w.hasil=bacaWa(w.teks,cloud.me.shift);cloud.msg=`${siap.reduce((s,r)=>s+r.n,0)} permintaan dicatat. Sistem menunjuk sesuai urutan lembur.`;render()}});
     return true}
-  if(a==='formbuka'||a==='formtutup'){cloud.formOpen=a==='formbuka';cloud.form.editId=null;cloud.msg='';render();if(cloud.formOpen)window.scrollTo(0,0);return true;
+  if(a==='formmanual'){cloud.form.manual=true;const ta=document.getElementById('waTeks');if(ta&&cloud.wa)cloud.wa.teks=ta.value;render();setTimeout(()=>{const s=document.querySelector('[data-form=tgl]');s&&s.scrollIntoView({block:'center',behavior:'smooth'})},50);return true}
+  if(a==='formbuka'||a==='formtutup'){const ta=document.getElementById('waTeks');if(ta){ta.blur();if(cloud.wa)cloud.wa.teks=ta.value}cloud.formOpen=a==='formbuka';cloud.form.editId=null;cloud.form.manual=false;cloud.msg='';render();if(cloud.formOpen)setTimeout(()=>{const t=document.getElementById('waTeks');t&&t.scrollIntoView({block:'center',behavior:'smooth'})},50);return true;
   }
   if(a==='bubah'){const b=cloud.bantuan.find(x=>x.id===v);if(!b)return true;const f=cloud.form;
     f.editId=v;f.jab=b.jabatan;f.n=1;f.tgl=isoOf(Math.max(b.hari,todayReal()));
