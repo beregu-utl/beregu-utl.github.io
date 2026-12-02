@@ -429,7 +429,7 @@ async function onSession(session){
   let {data,error}=await sb.from('pekerja').select('id,nama,shift,jabatan,aktif,jatah_cuti,jatah_2026').eq('user_id',id).maybeSingle().then(x=>x,()=>({data:null,error:{offline:true}}));
   if(error){
     const x=readCache(),mine=x&&x.d.p.find(p=>p.user_id===id);
-    if(!mine){cloud.authMsg='Tidak bisa terhubung. Periksa koneksi lalu coba lagi.';cloud.ready=true;render();return}
+    if(!mine){cloud.authMsg='Tidak bisa terhubung. Periksa koneksi lalu coba lagi.';cloud.userId=null;cloud.ready=true;render();return}
     data=mine;
   }else if(!data){cloud.authMsg='Akun belum terhubung ke data pekerja atau sudah dinonaktifkan. Hubungi SPV.';await sb.auth.signOut();return}
   cloud.me=data;cloud.uid=data.id;store=sb;cloud.state='loading';cloud.outAsk=false;cloud.pinOpen=false;cloud.pinMsg='';
