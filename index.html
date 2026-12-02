@@ -1092,6 +1092,55 @@ function incomingOptions(d,mine){
 const MULAI={'08.00–16.00':8,'16.00–00.00':16,'00.00–08.00':0,'16.00–20.00':16,'20.00–00.00':20};
 const todayReal=()=>{const n=new Date();return Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(2027,0,1))/864e5)};
 const incomingOpen=(d,mine)=>incomingOptions(d,mine).filter(o=>new Date(2027,0,1+d,MULAI[o.jam]||0)>new Date());
+/* Tempel pesan WA permintaan lembur: baca tanggal, shift peminta (kode B1S), baris "1 operator shift A1P (16.00 - 20.00)".
+   Hanya baris untuk shift saya yang diambil; dicocokkan dengan aturan (incomingOptions). */
+const JAB_WA=[[/operator|\bop\b/i,'op'],[/panel(?:man)?|\bpm\b/i,'pm'],[/supervisor|\bspv\b|\bsupv\b/i,'spv']];
+function jamWa(s){const m=s.match(/(\d{1,2})[.:](\d{2})\s*(?:-|–|—|s\/?d|sampai|hingga)\s*(\d{1,2})[.:](\d{2})/i);if(!m)return null;
+  const h=x=>String(+x%24).padStart(2,'0');return `${h(m[1])}.${m[2]}–${h(m[3])}.${m[4]}`}
+function bacaWa(teks,mine){
+  const out=[],lain=new Set();let tgl=null,asal=null,blok=null;
+  const baris=String(teks||'').replace(/\r/g,'').replace(/[*_~]/g,'').split('\n');
+  for(let i=0;i<baris.length;i++){
+    const l=baris[i].trim();if(!l)continue;
+    const dm_=l.match(/\b(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})\b/)||l.match(/\b(\d{1,2})-(\d{1,2})-(\d{4})\b/);
+    if(dm_&&!/shift\s*[A-D]\s*\d?\s*[PSM]?\b/i.test(l)){
+      const y=+dm_[3]<100?2000+ +dm_[3]:+dm_[3];tgl=dayOfIso(`${y}-${String(+dm_[2]).padStart(2,'0')}-${String(+dm_[1]).padStart(2,'0')}`);
+      const k=l.slice(l.indexOf(dm_[0])+dm_[0].length).match(/\b([A-D])\s*\d\s*[PSM]\b/i);asal=k?k[1].toUpperCase():null;blok=null;continue}
+    const sh=l.match(/shift\s*([A-D])\s*(\d)?\s*([PSM])?\b/i);
+    let isi=l;
+    if(sh&&!/\d/.test(l.slice(0,l.search(/shift/i))))continue;   /* "Ttd Supv. Shift B" bukan permintaan */
+    if(sh){blok={tuju:sh[1].toUpperCase(),teks:l};
+      /* jam bisa terpotong ke baris berikutnya */
+      if(!jamWa(l)&&baris[i+1]&&!/shift|tgl|\d{1,2}\/\d{1,2}\/\d{2,4}/i.test(baris[i+1]))isi=l+' '+baris[i+1];
+    }else continue;
+    if(tgl===null)continue;
+    if(blok.tuju!==mine){lain.add(blok.tuju);continue}
+    const jam=jamWa(isi),depan=isi.slice(0,isi.search(/shift/i));
+    const jab=[];depan.replace(/(\d+)\s*([a-z]+)/gi,(_,n,w)=>{const j=JAB_WA.find(([r])=>r.test(w));if(j)jab.push([j[1],Math.min(5,+n)]);return _});
+    if(!jab.length)jab.push(['op',1]);
+    jab.forEach(([j,n])=>out.push({hari:tgl,asal,jam,jab:j,n,teks:isi}));
+  }
+  /* cocokkan aturan */
+  return {rows:out.map(r=>{
+    const semua=r.hari===null?[]:incomingOptions(r.hari,mine),buka=r.hari===null?[]:incomingOpen(r.hari,mine);
+    const cocok=o=>(!r.asal||o.asal===r.asal)&&(!r.jam||o.jam===r.jam);
+    const o=buka.find(cocok)||null,ada=semua.find(cocok);
+    const sudah=o?cloud.bantuan.filter(b=>b.shift_tujuan===mine&&b.hari===r.hari&&b.shift_asal===o.asal&&b.jam===o.jam&&b.jabatan===r.jab&&b.status!=='batal').length:0;
+    const n=Math.max(0,r.n-sudah);
+    return {...r,o,n,sudah,ket:r.hari===null?'Tanggal tidak terbaca':o?(n?'':'Sudah dicatat'):ada?'Jamnya sudah lewat':'Tidak sesuai aturan'}}),lain:[...lain]};
+}
+function waCard(){
+  const me=cloud.me,w=cloud.wa||(cloud.wa={teks:'',hasil:null});
+  const h=w.hasil,siap=h?h.rows.filter(r=>r.o&&r.n):[],tot=siap.reduce((s,r)=>s+r.n,0);
+  const row=r=>`<div class="item"><div class="grow"><b>${r.hari===null?'?':fmt(r.hari).replace(/ \d{4}$/,'')} · ${esc(r.o?r.o.jam:(r.jam||'jam ?'))}</b><div class="small">${r.o?`Shift ${r.o.asal} · ${r.o.lama} jam`:`Shift ${r.asal||'?'}`} · ${r.n||r.sudah} ${jabLabel(r.jab)}${r.sudah&&r.n?` (${r.sudah} sudah dicatat)`:''}</div></div>${r.ket?`<span class="tag warn">${r.ket}</span>`:'<span class="tag ok">Siap</span>'}</div>`;
+  const hasil=!h?'':h.rows.length?`<div class="list">${h.rows.map(row).join('')}</div>${h.lain.length?`<div class="small">Baris untuk Shift ${h.lain.join(', ')} dilewati.</div>`:''}
+    <button class="btn" data-act="wacatat" ${cloud.busy||!tot?'disabled':''}>${tot?`Catat ${tot} permintaan dan tunjuk otomatis`:'Tidak ada yang perlu dicatat'}</button>`
+    :`<div class="note">Tidak ada baris untuk Shift ${me.shift} di pesan ini.${h.lain.length?` Pesan ini untuk Shift ${h.lain.join(', ')}.`:''}</div>`;
+  return `<section class="card" style="outline:2px solid var(--blue)"><h2>Tempel pesan WA</h2><div class="small">Salin pesan permintaan lembur dari grup, tempel di sini, lalu Baca. Hanya baris untuk Shift ${me.shift} yang diambil dan dicocokkan dengan aturan.</div>
+  <textarea id="waTeks" rows="6" placeholder="Tgl 4/12/2026 B2S&#10;• 1 operator shift ${me.shift}1P (Nerus pukul 16.00 - 20.00)" style="width:100%;font:inherit;border-radius:14px;padding:12px">${esc(w.teks)}</textarea>
+  <div class="row" style="gap:10px">${navigator.clipboard&&navigator.clipboard.readText?'<button class="mini" data-act="watempel">Tempel</button>':''}<button class="mini" data-act="wabersih">Kosongkan</button><button class="btn" style="flex:1" data-act="wabaca">Baca pesan</button></div>
+  ${hasil}</section>`;
+}
 function incomingCard(){
   const me=cloud.me,f=cloud.form,ed=f.editId?cloud.bantuan.find(b=>b.id===f.editId):null;
   const todayIdx=todayReal();
@@ -1103,7 +1152,7 @@ function incomingCard(){
     :`<div class="note">${d===null?'Pilih tanggal.':lewat?`Jam bantuan pada ${fmt(d)} sudah lewat. Pilih tanggal berikutnya.`:`Menurut aturan, pada ${fmt(d)} Shift ${me.shift} tidak dijadwalkan membantu shift lain.`}</div>`;
   const judul=ed?`<h2>Ubah tanggal</h2><div class="small">Sekarang: ${fmt(ed.hari).replace(/ \d{4}$/,'')} · ${esc(ed.jam)} · Shift ${ed.shift_asal}${ed.pengganti_id?`. ${esc(helperName(ed))} tetap ditunjuk kalau masih bisa, kalau tidak sistem menunjuk ulang.`:''}</div>`
     :`<h2>Catat permintaan dari WA</h2><div class="small">Pilih tanggal; shift peminta dan jam muncul sesuai aturan. Sistem langsung menunjuk sesuai urutan lembur.</div>`;
-  return `<section class="card" style="outline:2px solid var(--blue)">${judul}
+  return `${ed?'':waCard()}<section class="card" style="outline:2px solid var(--blue)">${ed?judul:judul.replace('Catat permintaan dari WA','Atau catat manual')}
   <label class="field">Tanggal<input type="date" data-form="tgl" min="${isoOf(Math.max(todayIdx,FIRST))}" max="${isoOf(LAST)}" value="${f.tgl}"></label>
   ${list}
   ${opts.length&&!ed?`<div class="row" style="gap:10px"><label class="field" style="flex:2">Jabatan${sel('jab',[['op','Operator'],['pm','Panelman'],['spv','SPV'],['any','SPV/Panelman']],f.jab)}</label>${ed?'':`<label class="field" style="flex:1">Jumlah${sel('n',[[1,'1 orang'],[2,'2 orang'],[3,'3 orang']],f.n||1)}</label>`}</div>`:''}
@@ -2123,6 +2172,18 @@ function extraAct(a,v){
     guarded(async()=>{for(let i=0;i<n;i++)need(await sb.rpc('catat_permintaan_masuk',{p_hari:d,p_shift_asal:o.asal,p_jam:o.jam,p_jabatan:f.jab}))}).then(ok=>{if(ok){cloud.formOpen=false;f.n=1;render()}});
     return true;
   }
+  if(a==='wabaca'||a==='wabersih'||a==='watempel'){
+    const w=cloud.wa||(cloud.wa={teks:'',hasil:null}),ta=document.getElementById('waTeks');if(ta)w.teks=ta.value;
+    if(a==='wabersih'){w.teks='';w.hasil=null;render();return true}
+    const baca=()=>{w.hasil=w.teks.trim()?bacaWa(w.teks,cloud.me.shift):null;render()};
+    if(a==='watempel'){navigator.clipboard.readText().then(t=>{w.teks=t||'';baca()}).catch(()=>{cloud.msg='Tidak bisa membaca papan klip. Tekan lama kotaknya lalu Tempel.';render()});return true}
+    baca();return true}
+  if(a==='wacatat'){
+    const w=cloud.wa;if(!w||!w.hasil)return true;
+    const siap=w.hasil.rows.filter(r=>r.o&&r.n);if(!siap.length)return true;
+    guarded(async()=>{for(const r of siap)for(let i=0;i<r.n;i++)need(await sb.rpc('catat_permintaan_masuk',{p_hari:r.hari,p_shift_asal:r.o.asal,p_jam:r.o.jam,p_jabatan:r.jab}))})
+      .then(ok=>{if(ok){w.hasil=bacaWa(w.teks,cloud.me.shift);cloud.msg=`${siap.reduce((s,r)=>s+r.n,0)} permintaan dicatat. Sistem menunjuk sesuai urutan lembur.`;render()}});
+    return true}
   if(a==='formbuka'||a==='formtutup'){cloud.formOpen=a==='formbuka';cloud.form.editId=null;cloud.msg='';render();if(cloud.formOpen)window.scrollTo(0,0);return true;
   }
   if(a==='bubah'){const b=cloud.bantuan.find(x=>x.id===v);if(!b)return true;const f=cloud.form;
