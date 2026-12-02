@@ -646,7 +646,7 @@ async function submitAuth(){
 }
 document.addEventListener('submit',e=>{if(e.target.id==='authform'){e.preventDefault();submitAuth()}});
 const need=r=>{if(r&&r.error)throw r.error;return r};
-const errText=e=>e&&e.message&&/Hanya SPV|sudah diputuskan|Jatah cuti|hari libur shift|Pengganti|Jabatan|dibatalkan|Isi nama|Shift peminta|Jam tidak|Tanggal di luar|bukan atas nama|sudah dimulai|Lembur ini|Menurut aturan|Isi nama|Jatah cuti harus|Tidak bisa menonaktifkan|Urutan berisi|Reset PIN sendiri|Cuti Anda|Pengajuan tidak ditemukan|Mitra|tukar|Tukar|Tanggal|Pada tanggal|Sudah ada|paling lama|Foto|Hanya bendahara|Hanya SPV|Tagihan ini|Unggah foto|Isi nominal|Isi keterangan|Saldo awal|Laporan ini|Bukan anggota|Catatan ini|sudah tercatat lembur|Hanya bisa mencatat|Anggota tidak|Shift yang dibantu|Catatan lembur/.test(e.message)?e.message+'.':'Belum tersimpan. Periksa koneksi lalu coba lagi.';
+const errText=e=>e&&e.message&&/Hanya SPV|sudah diputuskan|Jatah cuti|hari libur shift|Pengganti|Jabatan|dibatalkan|Isi nama|Shift peminta|Jam tidak|Tanggal di luar|bukan atas nama|sudah dimulai|Lembur ini|Menurut aturan|Isi nama|Jatah cuti harus|Tidak bisa menonaktifkan|Urutan berisi|Reset PIN sendiri|Cuti Anda|Pengajuan tidak ditemukan|Mitra|tukar|Tukar|Tanggal|Pada tanggal|Sudah ada|paling lama|Foto|Hanya bendahara|Hanya SPV|Tagihan ini|Unggah foto|Isi nominal|Isi keterangan|Saldo awal|Laporan ini|Bukan anggota|Catatan ini|sudah tercatat lembur|Hanya bisa mencatat|Anggota tidak|Shift yang dibantu|Catatan lembur|Tunggu 30 detik|Akun tidak ditemukan|Hanya admin/.test(e.message)?e.message+'.':'Belum tersimpan. Periksa koneksi lalu coba lagi.';
 /* Mode contoh: server tiruan di HP supaya alur utama bisa dicoba tanpa menyimpan apa pun */
 const DJ={'08.00–16.00':[8,8],'16.00–00.00':[16,8],'00.00–08.00':[0,8],'16.00–20.00':[16,4],'20.00–00.00':[20,4]};
 function demoSync(){
@@ -1658,11 +1658,21 @@ function profileCard(){
   ${cloud.fotoMsg?`<div class="small" role="status">${esc(cloud.fotoMsg)}</div>`:''}
   <div class="quota">${years.map(y=>`<div><small>Sisa cuti ${y}</small><b>${Math.max(0,(me.jatah_cuti??17)-usedDays(me.id,y))} hari</b></div>`).join('')}</div></section>`;
 }
+/* Khusus admin: kirim tes notifikasi HP ke satu orang yang dipilih */
+cloud.tes={who:'',busy:false,msg:''};
+function tesNotifAdmin(){
+  if(!cloud.admin)return '';
+  const f=cloud.tes,ppl=[...(cloud.allAkun||[])].filter(p=>p.aktif!==false&&p.sudah_aktif).sort((a,b)=>a.shift.localeCompare(b.shift)||a.nama.localeCompare(b.nama));
+  return `<div class="subh" style="margin-top:12px">Tes notifikasi (admin)</div>
+  <div class="row" style="gap:6px"><select data-tes style="flex:1;min-width:0" aria-label="Pilih nama untuk tes notifikasi"><option value="">Pilih nama</option>${ppl.map(p=>`<option value="${p.pekerja_id}" ${p.pekerja_id===f.who?'selected':''}>Shift ${esc(p.shift)} · ${esc(p.nama)}</option>`).join('')}</select><button class="mini" data-act="pushtes" ${f.busy||!f.who?'disabled':''}>${f.busy?'Mengirim…':'Kirim tes'}</button></div>
+  ${f.msg?`<div class="small" role="status">${esc(f.msg)}</div>`:''}`;
+}
+document.addEventListener('change',e=>{const t=e.target.closest('[data-tes]');if(t){cloud.tes.who=t.value;cloud.tes.msg='';render()}});
 function akunCard(){
   const push=cloud.push==='on'?'<span class="tag ok">Aktif</span>':cloud.push==='off'?'<button class="mini" data-act="push">Aktifkan</button>':`<span class="tag warn">${cloud.push==='blocked'?'Diblokir':'Belum bisa'}</span>`;
   const t=getTheme();
   return `<section class="card"><h2>Akun</h2>
-  <div class="row"><span>Notifikasi HP</span>${push}</div>
+  <div class="row"><span>Notifikasi HP</span>${push}</div>${tesNotifAdmin()}
   <div class="row"><span>PIN masuk</span><button class="mini" data-act="pinbuka">${cloud.pinOpen?'Batal':'Ganti PIN'}</button></div>
   ${cloud.pinOpen?`<label class="field">PIN baru (6 angka)<input type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" data-pin="a" value="${esc(cloud.pin.a)}"></label><label class="field">Ulangi PIN baru<input type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" data-pin="b" value="${esc(cloud.pin.b)}"></label><button class="btn" data-act="pinsimpan" ${cloud.busy?'disabled':''}>Simpan PIN</button>`:''}
   ${cloud.pinMsg?`<div class="note ${cloud.pinMsg.startsWith('PIN sudah')?'ok':''}" role="status">${esc(cloud.pinMsg)}</div>`:''}
@@ -2013,6 +2023,10 @@ function extraPage(t){
 function extraAct(a,v){
   if(a==='tab'&&v==='kabar')setTimeout(markRead,1500);
   if(a==='push'){enablePush();return true}
+  if(a==='pushtes'){const f=cloud.tes;if(f.busy||!f.who)return true;f.busy=true;f.msg='';render();
+    const nm=((cloud.allAkun||[]).find(p=>p.pekerja_id===f.who)||{}).nama||'orang ini';
+    (async()=>{try{if(store&&store.demo){f.msg=`Mode contoh: di aplikasi asli, tes dikirim ke HP ${nm}.`}else{const r=await sb.rpc('admin_tes_notifikasi',{p_pekerja:f.who});
+      f.msg=r.error?errText(r.error):r.data>0?`Terkirim ke ${r.data} HP milik ${nm}. Tanyakan apakah muncul.`:`${nm} belum mengaktifkan notifikasi HP (Profil, Aktifkan).`}}catch(e){f.msg='Tes gagal dikirim. Periksa koneksi.'}f.busy=false;render()})();return true}
   if(a==='fotohapus'){saveFoto(null);return true}
   if(a==='rotsemua'){cloud.rotSemua=!cloud.rotSemua;render();return true}
   if(a==='ganti'){cloud.edit[v]=true;render();return true}
