@@ -923,15 +923,18 @@ async function markSent(id){
 }
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.walink[data-v]');if(a)setTimeout(()=>markSent(a.dataset.v),300)});
 function bantuanRow(b,assign){
-  const head=`${durChip(b)}<b>${fmt(b.hari)} · ${esc(b.jam)}</b><div class="small">${jabLabel(b.jabatan)} untuk Shift ${b.shift_asal} · ${b.lama} jam${b.manual?' · dicatat SPV':''}</div>${ruleNote(b)}`;
+  const headFull=`${durChip(b)}<b>${fmt(b.hari)} · ${esc(b.jam)}</b><div class="small">${jabLabel(b.jabatan)} untuk Shift ${b.shift_asal} · ${b.lama} jam${b.manual?' · dicatat SPV':''}</div>${ruleNote(b)}`;
+  /* Kartu Beri bantuan dibuat ringkas: "Lembur Nerus ke Shift C · Operator" */
+  const rt=ruleTag(b);
+  const head=`<span class="dur j${b.lama}">${b.lama} jam</span><b>${fmt(b.hari).replace(/ \d{4}$/,'')} ·${esc(b.jam)}</b><div><b>Lembur ${rt?rt+' ':''}ke Shift ${b.shift_asal}</b> · ${jabLabel(b.jabatan)}</div>`;
   if(!assign){
     if(!shiftOnApp(b.shift_tujuan)&&isSpvOf(b.shift_asal))return orderRow(b);
-    return `<div class="item"><div class="grow">${head.replace('untuk Shift '+b.shift_asal,'dari Shift '+b.shift_tujuan)}<div class="small">${b.status==='terisi'?'Pengganti: '+esc(helperName(b))+(b.pengganti_id?(b.diterima_at?' · sudah konfirmasi':' · belum konfirmasi'):''):'Shift '+b.shift_tujuan+' belum menunjuk pengganti'}</div></div>${konfTag(b)}</div>`;
+    return `<div class="item"><div class="grow">${headFull.replace('untuk Shift '+b.shift_asal,'dari Shift '+b.shift_tujuan)}<div class="small">${b.status==='terisi'?'Pengganti: '+esc(helperName(b))+(b.pengganti_id?(b.diterima_at?' · sudah konfirmasi':' · belum konfirmasi'):''):'Shift '+b.shift_tujuan+' belum menunjuk pengganti'}</div></div>${konfTag(b)}</div>`;
   }
-  const bisaBatal=b.manual&&new Date(b.mulai_at)>new Date();
+  const bisaBatal=b.manual&&new Date(b.mulai_at).getTime()+864e5>Date.now();
   const batalBtn=!bisaBatal?'':cloud.askBb===b.id?`<div class="row" style="width:100%"><span class="small" style="align-self:center">Batalkan catatan ini? ${b.pengganti_id?'Pengganti akan dikabari.':''}</span><button class="mini danger" data-act="bbya" data-v="${b.id}" ${cloud.busy?'disabled':''}>Ya, batalkan</button><button class="mini" data-act="bbtidak">Tidak</button></div>`:`<button class="mini danger" data-act="bbatal" data-v="${b.id}">Batalkan</button>`;
   const tolak=(b.ditolak||[]).length?`<div class="small">Berhalangan: ${b.ditolak.map(id=>esc(nameOf(id))).join(', ')}</div>`:'';
-  if(b.status==='terisi'&&!cloud.edit[b.id])return `<div class="item"><div class="grow">${head}<div class="small">${b.otomatis?'Ditunjuk sistem sesuai urutan':'Ditunjuk SPV'}: <b>${esc(helperName(b))}</b>${b.pengganti_id?(b.diterima_at?' · sudah konfirmasi':' · belum konfirmasi'):''}</div>${tolak}${batalBtn?`<div class="row" style="margin-top:6px">${batalBtn}</div>`:''}</div>${konfTag(b)}<button class="mini" data-act="ganti" data-v="${b.id}">Ganti</button></div>`;
+  if(b.status==='terisi'&&!cloud.edit[b.id])return `<div class="item"><div class="grow">${head}<div class="small">Pengganti: <b>${esc(helperName(b))}</b></div>${tolak}${batalBtn?`<div class="row" style="margin-top:6px">${batalBtn}</div>`:''}</div>${konfTag(b)}<button class="mini" data-act="ganti" data-v="${b.id}">Ganti</button></div>`;
   const opts=candidates(b),turn=b.status==='buka'?nextTurn(b,opts):null,cur=cloud.pick[b.id]||b.pengganti_id||turn||'';
   return `<div class="item"><div class="grow">${head}${b.status==='terisi'?`<div class="small">Sekarang: ${esc(helperName(b))}</div>`:'<div class="small">Belum ada urutan yang tersedia. Pilih pengganti.</div>'}${tolak}
   ${turn?`<div class="small hint">Giliran lembur ${b.lama} jam: ${esc(nameOf(turn))}</div>`:''}
@@ -951,14 +954,17 @@ function incomingOptions(d,mine){
 }
 function incomingCard(){
   const me=cloud.me,f=cloud.form;
-  if(!f.tgl)f.tgl=isoOf(ui.today);
-  const d=dayOfIso(f.tgl),opts=d===null?[]:incomingOptions(d,me.shift);
+  const now=new Date(),todayIdx=Math.round((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(2027,0,1))/864e5);
+  if(!f.tgl||dayOfIso(f.tgl)<todayIdx)f.tgl=isoOf(Math.max(todayIdx,FIRST));
+  const MULAI={'08.00–16.00':8,'16.00–00.00':16,'00.00–08.00':0,'16.00–20.00':16,'20.00–00.00':20};
+  const belumMulai=o=>new Date(2027,0,1+d,MULAI[o.jam]||0)>now;
+  const d=dayOfIso(f.tgl),semua=d===null?[]:incomingOptions(d,me.shift),opts=semua.filter(belumMulai),lewat=semua.length-opts.length;
   if(f.opt==null||f.opt>=opts.length)f.opt=opts.length?0:null;
   const sel=(k,list,cur)=>`<select data-form="${k}">${list.map(([v,l])=>`<option value="${v}" ${String(v)===String(cur)?'selected':''}>${l}</option>`).join('')}</select>`;
   const list=opts.length?`<div class="field">Permintaan sesuai aturan<div class="list">${opts.map((o,i)=>`<label class="item opt${f.opt===i?' on':''}"><input type="radio" name="iopt" data-opt="${i}" ${f.opt===i?'checked':''}><div class="grow"><b>Shift ${o.asal} · ${o.jam}</b><div class="small">Shift ${o.asal} ${o.kurang} kurang orang. Shift ${me.shift} ${o.bantu} · ${o.lama} jam</div></div></label>`).join('')}</div></div>`
-    :`<div class="note">${d===null?'Pilih tanggal.':`Menurut aturan, pada ${fmt(d)} Shift ${me.shift} tidak dijadwalkan membantu shift lain.`}</div>`;
+    :`<div class="note">${d===null?'Pilih tanggal.':lewat?`Jam bantuan pada ${fmt(d)} sudah lewat. Pilih tanggal berikutnya.`:`Menurut aturan, pada ${fmt(d)} Shift ${me.shift} tidak dijadwalkan membantu shift lain.`}</div>`;
   return `<section class="card" style="outline:2px solid var(--blue)"><h2>Catat permintaan dari WA</h2><div class="small">Untuk shift peminta yang belum memakai Beregu. Pilih tanggal yang diminta; shift peminta dan jam muncul otomatis sesuai aturan. Setelah dicatat, sistem langsung menunjuk orang Shift ${me.shift} sesuai urutan lembur.</div>
-  <label class="field">Tanggal<input type="date" data-form="tgl" min="${isoOf(FIRST)}" max="${isoOf(LAST)}" value="${f.tgl}"></label>
+  <label class="field">Tanggal<input type="date" data-form="tgl" min="${isoOf(Math.max(todayIdx,FIRST))}" max="${isoOf(LAST)}" value="${f.tgl}"></label>
   ${list}
   ${opts.length?`<div class="row" style="gap:10px"><label class="field" style="flex:2">Jabatan${sel('jab',[['op','Operator'],['pm','Panelman'],['spv','SPV'],['any','SPV/Panelman']],f.jab)}</label><label class="field" style="flex:1">Jumlah${sel('n',[[1,'1 orang'],[2,'2 orang'],[3,'3 orang']],f.n||1)}</label></div>`:''}
   <div class="row"><button class="mini" data-act="formtutup">Batal</button><button class="btn" style="flex:1" data-act="masuk" ${cloud.busy||!opts.length?'disabled':''}>Catat dan tunjuk otomatis</button></div></section>`;
@@ -1332,12 +1338,12 @@ function lemburParts(){
   const mine=cloud.bantuan.filter(b=>b.pengganti_id===me.id&&b.status==='terisi'&&b.hari>=ui.today);
   const mineHtml=mine.length?`<section class="card"><h2>Jadwal lembur saya</h2><div class="small">Tekan Terima kalau siap. Berhalangan? Tekan Tolak, sistem menunjuk orang berikutnya.</div><div class="list">${mine.map(myRow).join('')}</div></section>`:'';
   if(me.jabatan!=='spv')return {mineHtml};
-  const toMe=cloud.bantuan.filter(b=>b.shift_tujuan===me.shift&&b.hari>=ui.today);
+  const toMe=cloud.bantuan.filter(b=>b.shift_tujuan===me.shift&&(b.hari>=ui.today||(b.manual&&isSpvOf(me.shift)&&new Date(b.mulai_at).getTime()+864e5>Date.now())));
   const beriOpen=openForMe().length;
   const fromMe=cloud.bantuan.filter(b=>b.shift_asal===me.shift&&b.shift_tujuan!==me.shift&&b.hari>=ui.today).sort((a,b)=>a.hari-b.hari||a.jam.localeCompare(b.jam));
   const viaApp=fromMe.filter(b=>shiftOnApp(b.shift_tujuan)),groups=orderGroups(fromMe.filter(b=>!shiftOnApp(b.shift_tujuan)));
   const need=groups.filter(g=>g.state===0).length,wait=groups.filter(g=>g.state===1).length;
-  const beri=`<section class="card lexp"><div class="lexph">${IC.team}<div><b>Shift lain minta bantuan ke Shift ${me.shift}</b><div class="small">Shift lain kekurangan orang, dan sesuai aturan Shift ${me.shift} wajib mengirim pengganti sejabatan. Sistem menunjuk otomatis sesuai urutan lembur. Tunjuk manual paling lambat 8 jam sebelum jam mulai kalau urutan habis.</div></div></div></section>
+  const beri=`<section class="card lexp"><div class="lexph">${IC.team}<div><b>Shift lain minta bantuan ke Shift ${me.shift}</b><div class="small">Sistem menunjuk otomatis sesuai urutan lembur.</div></div></div></section>
   <section class="card"><div class="row"><h2>Permintaan masuk</h2>${beriOpen?`<span class="tag warn">${beriOpen} belum terisi</span>`:''}</div>
   ${toMe.length?`<div class="list">${toMe.map(b=>bantuanRow(b,true)).join('')}</div>`:`<div class="small">Belum ada shift lain yang minta bantuan ke Shift ${me.shift}.</div>`}</section>
   ${cloud.formOpen?incomingCard():`<section class="card"><div class="small">Shift peminta belum memakai Beregu dan memintanya lewat WA atau telepon? Catat di sini supaya sistem langsung menunjuk orang Shift ${me.shift} sesuai urutan.</div><button class="btn" data-act="formbuka">+ Catat permintaan dari WA</button></section>`}`;
