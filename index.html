@@ -132,7 +132,7 @@ table.urut .when{font-size:11px;color:var(--mute);margin-top:2px;white-space:now
 .item.kitem{flex-wrap:wrap}.item.kitem>.grow{display:flex;flex-direction:column;gap:6px;min-width:0}.knom{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
 .krinci summary{font-size:13px;color:var(--blue);cursor:pointer;font-weight:600}.krow{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);padding:2px 0;font-variant-numeric:tabular-nums}
 .kform{display:flex;flex-direction:column;gap:8px;padding-top:4px}.kform .row .mini,.kacts .mini{flex:1;justify-content:center;min-height:40px}.mini.ok{background:var(--green);color:#fff}
-.kbukti{display:block;max-width:100%;max-height:320px;border-radius:12px;border:1px solid var(--line)}.kbukti.demo{height:120px;display:flex;align-items:center;justify-content:center;background:var(--fill);color:var(--muted);font-size:13px}
+.kbuktiw{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:6px}.kbukti{display:block;max-width:100%;max-height:320px;border-radius:12px;border:1px solid var(--line)}.kbukti.demo{height:120px;display:flex;align-items:center;justify-content:center;background:var(--fill);color:var(--muted);font-size:13px}
 .ktx .kamt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.ktx .kamt.masuk{color:var(--green)}.ktx .kamt.keluar{color:var(--red)}
 .kgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.kgrid .field{font-size:12px}.kgrid input{min-width:0}
 .kcek{outline:2px solid var(--amber)}
@@ -1844,8 +1844,10 @@ async function lihatBukti(path){
 const buktiView=path=>{const u=cloud.kasImg[path];if(!path)return '';if(path==='tunai')return '<div class="note">Bayar tunai. Pastikan uangnya sudah Anda terima.</div>';if(!u)return `<button class="mini" data-act="kbukti" data-v="${esc(path)}">Lihat bukti</button>`;
   if(u==='gagal')return '<span class="small">Bukti tidak bisa dibuka.</span>';
   if(path==='tunai')return '<span class="small">Dibayar tunai ke bendahara.</span>';
-  if(u==='demo')return '<div class="kbukti demo">Contoh foto bukti transfer</div>';
-  return `<a href="${esc(u)}" target="_blank" rel="noopener"><img class="kbukti" src="${esc(u)}" alt="Foto bukti"></a>`};
+  /* 2 Des 2026: bukti yang sudah dibuka bisa ditutup lagi */
+  const tutup=`<button class="mini" data-act="kbuktitutup" data-v="${esc(path)}">Tutup bukti</button>`;
+  if(u==='demo')return `<div class="kbuktiw"><div class="kbukti demo">Contoh foto bukti transfer</div>${tutup}</div>`;
+  return `<div class="kbuktiw"><a href="${esc(u)}" target="_blank" rel="noopener"><img class="kbukti" src="${esc(u)}" alt="Foto bukti"></a>${tutup}</div>`};
 const stTag=s=>({belum:'<span class="tag warn">Belum lapor</span>',lapor:'<span class="tag">Menunggu cek</span>',lunas:'<span class="tag ok">Lunas</span>',tolak:'<span class="tag bad">Ditolak</span>',batal:'<span class="tag gray">Batal</span>'}[s]||'');
 const tagJudul=t=>t.jenis==='topup'?'Top up kas':'Iuran '+blnKas(t.bulan);
 function rincianHtml(r){if(!r)return '';const rows=POS_KAS.filter(([k])=>r[k]).map(([k,l])=>`<div class="krow"><span>${l}</span><span>${rp(r[k])}</span></div>`).join('');return rows?`<details class="krinci"><summary>Rincian</summary>${rows}</details>`:''}
@@ -1979,6 +1981,7 @@ function kasKabar(){
 function kasAct(a,v){
   const K=cloud.kas,demo=store&&store.demo;
   if(a==='kbukti'){lihatBukti(v);return true}
+  if(a==='kbuktitutup'){delete cloud.kasImg[v];render();return true}
   if(a==='klapor'){const t=K.tagihan.find(x=>x.id===v);cloud.kf.lapor={id:v,nom:String(t?t.nominal:''),file:null,fname:''};render();return true}
   if(a==='ktunaisaya'){const t=K.tagihan.find(x=>x.id===v);cloud.kf.lapor={id:v,mode:'tunai',nom:String(t?t.nominal:''),file:null,fname:''};render();return true}
   if(a==='klaporbatal'){cloud.kf.lapor=null;render();return true}
