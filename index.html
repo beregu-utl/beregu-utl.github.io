@@ -207,6 +207,22 @@ html.nf .tabs{bottom:calc(70px + env(safe-area-inset-bottom,0px))}html.nf body{p
 .dayrow .dns{flex:none;margin-left:8px}.dayrow .dns .dn{display:inline-block;margin:0;padding:3px 8px;border-radius:999px;background:color-mix(in srgb,currentColor 14%,transparent);font-size:11.5px}
 .small.mp{display:flex;align-items:center;gap:5px}.small.mp svg{width:14px;height:14px;flex:none;opacity:.8}
 .seg.lseg{position:sticky;top:8px;z-index:5;box-shadow:var(--shadow)}.seg.lseg button{min-height:42px;font-size:13.5px;white-space:nowrap}.seg.lseg .badge{margin-left:4px}
+.ccsel>summary{list-style:none;background:var(--fill);border-radius:11px;min-height:40px;padding:0 34px 0 10px;display:flex;align-items:center;font-size:15px;font-weight:400;color:var(--fg);cursor:pointer;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ccsel>summary::-webkit-details-marker{display:none}
+.ccsel>summary::after{content:'';position:absolute;right:13px;top:50%;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-70%) rotate(45deg)}
+.ccsel[open]>summary::after{transform:translateY(-20%) rotate(225deg)}
+.ccsel>summary.kosong{color:var(--mute)}
+.ccpanel{display:flex;flex-direction:column;background:var(--fill);border-radius:11px;margin-top:6px;padding:6px 10px 10px;max-height:320px;overflow:auto}
+.ccgh{font-size:12px;font-weight:700;color:var(--mute);margin:8px 0 2px}
+.ccrow{display:flex;align-items:center;gap:10px;min-height:38px;font-size:15px;font-weight:400;cursor:pointer;border-bottom:1px solid var(--line)}
+.ccrow input{width:18px;height:18px;margin:0;accent-color:var(--blue);flex:none}
+.mgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px 4px}
+.mitem{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;color:var(--fg);font:inherit;cursor:pointer;min-width:0}
+.mico{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.mico svg{width:26px;height:26px}
+.mlbl{font-size:12px;line-height:1.2;text-align:center;font-weight:600}
+.mitem:active .mico{transform:scale(.94)}
+@media (max-width:340px){.mico{width:44px;height:44px;border-radius:14px}.mlbl{font-size:11px}}
 .lexp{background:color-mix(in srgb,var(--blue) 14%,var(--card))}.lexph{display:flex;gap:12px;align-items:flex-start}.lexph>svg{width:26px;height:26px;flex:none;color:var(--blue);margin-top:2px}.lexph b{font-size:16px}
 .subh{font-weight:700;font-size:14px;color:var(--mute);margin:4px 0 6px}
 .av{position:absolute;top:4px;right:4px;z-index:2;width:17px;height:17px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;font-style:normal;color:#FFFFFF;box-shadow:0 0 0 1.5px #FFFFFF}
@@ -215,7 +231,7 @@ html.nf .tabs{bottom:calc(70px + env(safe-area-inset-bottom,0px))}html.nf body{p
 .cell .mk.cuti{background:#1E8E3E}.cell .mk.cuti.dinas{background:#5E4BB6}
 .cell.mycuti{opacity:.75;outline:2px dashed #1E8E3E;outline-offset:-2px}
 .dayrow .dn{display:block;font-size:11.5px;font-weight:800;margin-top:2px}
-.remind{display:grid;gap:8px}.remind .rrow{display:flex;gap:10px;align-items:center;background:var(--fill);border-radius:12px;padding:9px 11px}.remind .rrow .grow{min-width:0}
+.remind{display:grid;gap:8px}.remind .rrow{display:flex;gap:10px;align-items:center;background:var(--fill);border-radius:12px;padding:9px 11px}.remind .rrow .grow{min-width:0;flex:1;text-align:left}.remind .rtop{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:3px}.remind .rtop .dur{margin:0}.remind .rrow>.tag{flex:none}
 .queue{display:flex;gap:8px}.queue>div{flex:1;border-radius:12px;padding:8px 10px;background:var(--jb);border-left:4px solid var(--jc)}.queue b{display:block;font-size:14px}.queue span{font-size:12px}
 .dur{white-space:nowrap;flex:none;display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:800;color:#FFFFFF;background:var(--jc);margin-right:6px;vertical-align:1px}
 h3.grp{font-size:14px;margin:6px 0 0;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
@@ -240,15 +256,9 @@ body[data-sky="S"]{--bg:#FFECE2;--fill:#FADBCB;--line:#F2CBB8}
 body[data-sky="M"]{--bg:#E8E7F8;--fill:#DAD8F1;--line:#CBC8EA}
 body[data-sky="O"]{--bg:#EEEEF3;--fill:#E1E1EA;--line:#D3D3DF}
 @media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]) body[data-sky="P"]{--bg:#0C2A45;--card:#143A5C;--fill:#1D4B72;--line:#285C88}
-  :root:not([data-theme="light"]) body[data-sky="S"]{--bg:#0E2A30;--card:#163C44;--fill:#1F4D57;--line:#2A5C66}
-  :root:not([data-theme="light"]) body[data-sky="M"]{--bg:#10122B;--card:#1C1F45;--fill:#2A2E5E;--line:#33376A}
-  :root:not([data-theme="light"]) body[data-sky="O"]{--bg:#1A1C29;--card:#262938;--fill:#33364A;--line:#40445C}
+  :root:not([data-theme="light"]) body[data-sky]{--bg:#10122B;--card:#1C1F45;--fill:#2A2E5E;--line:#33376A}
 }
-:root[data-theme="dark"] body[data-sky="P"]{--bg:#0C2A45;--card:#143A5C;--fill:#1D4B72;--line:#285C88}
-:root[data-theme="dark"] body[data-sky="S"]{--bg:#0E2A30;--card:#163C44;--fill:#1F4D57;--line:#2A5C66}
-:root[data-theme="dark"] body[data-sky="M"]{--bg:#10122B;--card:#1C1F45;--fill:#2A2E5E;--line:#33376A}
-:root[data-theme="dark"] body[data-sky="O"]{--bg:#1A1C29;--card:#262938;--fill:#33364A;--line:#40445C}
+:root[data-theme="dark"] body[data-sky]{--bg:#10122B;--card:#1C1F45;--fill:#2A2E5E;--line:#33376A}
 .sky-P{--sky:#8FD3FF;--sky-fg:#082B45;--ground:#0F5C6E;--ground-fg:#FFFFFF}
 .sky-S{--sky:#FF8A5C;--sky-fg:#2B1005;--ground:#245A63;--ground-fg:#FFFFFF}
 .sky-M{--sky:#1D2360;--sky-fg:#FFFFFF;--ground:#0E1033;--ground-fg:#FFFFFF}
@@ -545,7 +555,6 @@ function startDemo(role){
    cloud.kasImg={};cloud.kf.lapor=null;cloud.kf.tolak=null;cloud.kf.tarif=null;cloud.kasMsg='';}
   Object.assign(ui,{view:'A',last:'A'});Object.assign(ui.f,{sh:'A',role:cloud.me.jabatan,name:cloud.me.nama});
   loadAll=async()=>render();
-  guarded=async()=>{cloud.msg='Mode contoh: tidak ada yang disimpan.';render();return false};
   markRead=()=>{cloud.notif.forEach(n=>n.dibaca=true);render()};
   enablePush=()=>{cloud.pushMsg='Mode contoh: notifikasi HP tidak diaktifkan.';render()};
   signOut=()=>{location.href=location.pathname};
@@ -617,11 +626,67 @@ async function submitAuth(){
 document.addEventListener('submit',e=>{if(e.target.id==='authform'){e.preventDefault();submitAuth()}});
 const need=r=>{if(r&&r.error)throw r.error;return r};
 const errText=e=>e&&e.message&&/Hanya SPV|sudah diputuskan|Jatah cuti|hari libur shift|Pengganti|Jabatan|dibatalkan|Isi nama|Shift peminta|Jam tidak|Tanggal di luar|bukan atas nama|sudah dimulai|Lembur ini|Menurut aturan|Isi nama|Jatah cuti harus|Tidak bisa menonaktifkan|Urutan berisi|Reset PIN sendiri|Cuti Anda|Pengajuan tidak ditemukan|Mitra|tukar|Tukar|Tanggal|Pada tanggal|Sudah ada|paling lama|Foto|Hanya bendahara|Hanya SPV|Tagihan ini|Unggah foto|Isi nominal|Isi keterangan|Saldo awal|Laporan ini|Bukan anggota|Catatan ini/.test(e.message)?e.message+'.':'Belum tersimpan. Periksa koneksi lalu coba lagi.';
+/* Mode contoh: server tiruan di HP supaya alur utama bisa dicoba tanpa menyimpan apa pun */
+const DJ={'08.00–16.00':[8,8],'16.00–00.00':[16,8],'00.00–08.00':[0,8],'16.00–20.00':[16,4],'20.00–00.00':[20,4]};
+function demoSync(){
+  const me=cloud.me;
+  cloud.hist=[...cloud.hist.filter(h=>!cloud.bantuan.some(b=>b.id===h.id)),...cloud.bantuan.filter(b=>b.shift_tujuan===me.shift)];
+  cloud.riwayat=cloud.hist.filter(h=>h.status==='terisi'&&h.pengganti_id).map(h=>({pengganti_id:h.pengganti_id,lama:h.lama}));
+  cloud.bantuan=cloud.bantuan.filter(b=>b.status!=='batal');
+}
+function demoBentrok(pid,b){return cloud.bantuan.some(x=>x.id!==b.id&&x.status==='terisi'&&x.pengganti_id===pid&&new Date(x.mulai_at)<new Date(new Date(b.mulai_at).getTime()+b.lama*36e5)&&new Date(b.mulai_at)<new Date(new Date(x.mulai_at).getTime()+x.lama*36e5))}
+function demoAuto(b){
+  demoSync();
+  const id=orderFor(b.shift_tujuan,b.lama).find(pid=>{const p=cloud.people[pid];return p&&roleFits(p,b.jabatan)&&!(b.ditolak||[]).includes(pid)&&!onLeave(pid,b.hari)&&!demoBentrok(pid,b)});
+  Object.assign(b,id?{status:'terisi',pengganti_id:id,otomatis:true,diterima_at:null}:{status:'buka',pengganti_id:null});
+}
+const demoErr=m=>({error:{message:m}});
+/* Cuti disetujui di mode contoh: kalau shift jadi kurang orang, buat permintaan bantuan ke shift lain sesuai aturan */
+function demoKurang(l){
+  if(l.st!=='ok')return;
+  for(let d=l.a;d<=l.b;d++){
+    if(duty(l.sh,d)==='-'||!shortage(strength(l.sh,d)).total)continue;
+    const jab=l.role==='op'?'op':'any';
+    helpers(l.sh,d).forEach(h=>{const j=DJ[h.jam];if(!j)return;
+      if(cloud.bantuan.some(b=>b.hari===d&&b.shift_asal===l.sh&&b.jam===h.jam&&b.jabatan===jab&&b.status!=='batal'))return;
+      const b={id:'dk'+Date.now()+Math.random().toString(36).slice(2,5),hari:d,shift_asal:l.sh,shift_tujuan:h.sh,jabatan:jab,jam:h.jam,ket:h.ket,lama:j[1],mulai_at:new Date(2027,0,1+d,j[0]).toISOString(),status:'buka',pengganti_id:null,pengganti_nama:null,manual:false,otomatis:false,ditolak:[],dikirim_at:null};
+      cloud.bantuan.push(b)})
+  }
+}
+const demoSb={
+  async rpc(n,a){const me=cloud.me,B=id=>cloud.bantuan.find(x=>x.id===id);
+    if(n==='catat_permintaan_masuk'||n==='ubah_permintaan_masuk'){
+      const j=DJ[a.p_jam],at=new Date(2027,0,1+a.p_hari,j[0]);
+      if(at<=new Date())return demoErr('Jam lembur ini sudah lewat. Periksa lagi tanggalnya.');
+      const isi={hari:a.p_hari,shift_asal:a.p_shift_asal,jam:a.p_jam,jabatan:a.p_jabatan,lama:j[1],mulai_at:at.toISOString(),diterima_at:null,ditolak:[]};
+      if(n==='catat_permintaan_masuk'){const b={id:'d'+Date.now()+Math.random().toString(36).slice(2,5),shift_tujuan:me.shift,manual:true,status:'buka',...isi};cloud.bantuan.push(b);demoAuto(b);return {data:b.id}}
+      const b=B(a.p_id);if(!b)return demoErr('Permintaan tidak ditemukan');
+      const lama=b.lama,pid=b.pengganti_id;Object.assign(b,isi);
+      const p=pid&&cloud.people[pid];
+      if(p&&lama===b.lama&&roleFits(p,b.jabatan)&&!onLeave(pid,b.hari)&&!demoBentrok(pid,b))b.status='terisi';else{b.status='buka';b.pengganti_id=null;demoAuto(b)}
+      return {data:null}}
+    if(n==='tunjuk_pengganti'){const b=B(a.p_id);if(b)Object.assign(b,{status:'terisi',pengganti_id:a.p_pekerja,pengganti_nama:null,otomatis:false,diterima_at:null});return {data:null}}
+    if(n==='batal_permintaan_masuk'){const b=B(a.p_id);if(b)b.status='batal';return {data:null}}
+    if(n==='terima_lembur'){const b=B(a.p_id);if(b)b.diterima_at=new Date().toISOString();return {data:null}}
+    if(n==='tolak_lembur'){const b=B(a.p_id);if(b){b.ditolak=[...(b.ditolak||[]),me.id];b.status='buka';b.pengganti_id=null;demoAuto(b)}return {data:null}}
+    if(n==='putuskan_cuti'){const l=db.leaves.find(x=>String(x.id)===String(a.p_id));if(l){l.st=a.p_status;demoKurang(l)}return {data:null}}
+    if(n==='admin_catat_cuti'){const p=cloud.people[a.p_pekerja];if(!p)return demoErr('Pilih orangnya dulu.');
+      if(a.p_mulai==null)return demoErr('Pilih tanggal mulai.');
+      const l={id:'dc'+Date.now(),name:p.nama,sh:p.shift,role:p.jabatan,a:a.p_mulai,b:Math.max(a.p_mulai,a.p_selesai??a.p_mulai),st:'ok',owner:p.id,jenis:a.p_jenis||'Istirahat Tahunan'};
+      db.leaves.push(l);demoKurang(l);return {data:null}}
+    if(n==='batalkan_cuti'){db.leaves=db.leaves.filter(x=>String(x.id)!==String(a.p_id));return {data:null}}
+    return demoErr('Mode contoh: bagian ini belum bisa dicoba.')},
+  from(t){return {
+    insert:async row=>{if(t==='cuti'){const me=cloud.me;db.leaves.push({id:'dc'+Date.now(),name:me.nama,sh:me.shift,role:me.jabatan,a:row.hari_mulai,b:row.hari_selesai,st:'wait',owner:me.id,jenis:row.jenis});return {data:null}}return demoErr('Mode contoh: bagian ini belum bisa dicoba.')},
+    delete:()=>({eq:async(k,v)=>{if(t==='cuti')db.leaves=db.leaves.filter(x=>String(x.id)!==String(v));return {data:null}}})}}
+};
 async function guarded(job){
   if(cloud.busy)return false;
   cloud.busy=true;cloud.msg='';render();
   let ok=true;
-  try{await job();await loadAll()}catch(e){ok=false;cloud.msg=errText(e)}
+  const demo=store&&store.demo,asli=sb;if(demo)sb=demoSb;
+  try{await job();if(demo)demoSync();else await loadAll()}catch(e){ok=false;cloud.msg=errText(e)}
+  if(demo)sb=asli;
   cloud.busy=false;render();
   return ok;
 }
@@ -813,7 +878,7 @@ function riwayatLembur(){
   inM.forEach(h=>{if(!ppl.some(p=>p.id===h.pengganti_id)&&cloud.people[h.pengganti_id])ppl.push(cloud.people[h.pengganti_id])});
   ppl.sort((a,b)=>(tot[b.id]||0)-(tot[a.id]||0)||O[a.jabatan]-O[b.jabatan]||a.nama.localeCompare(b.nama));
   const person=p=>{const hs=inM.filter(h=>h.pengganti_id===p.id).sort((a,b)=>a.hari-b.hari),j=tot[p.id]||0,c4=hs.filter(h=>h.lama===4).length,c8=hs.length-c4;
-    const head=`<span class="rwname">${avatar(p.id,p.nama,28)}<span><b>${esc(p.nama)}</b>${p.id===me.id?' <span class="small">(Anda)</span>':''}<span class="small rwsub">${hs.length?`${hs.length}× lembur`+(c4&&c8?` (${c4}× 4 jam, ${c8}× 8 jam)`:''):'Belum lembur'}</span></span></span><span class="rwjam${j?'':' nol'}">${j} jam</span>`;
+    const head=`<span class="rwname"><span><b>${esc(p.nama)}</b>${p.id===me.id?' <span class="small">(Anda)</span>':''}<span class="small rwsub">${hs.length?`${hs.length}× lembur`+(c4&&c8?` (${c4}× 4 jam, ${c8}× 8 jam)`:''):'Belum lembur'}</span></span></span><span class="rwjam${j?'':' nol'}">${j} jam</span>`;
     if(!hs.length)return `<div class="rwp kosong">${head}</div>`;
     return `<details class="rwp${p.id===me.id?' me':''}" data-fold="rwp-${p.id}" ${foldOpen('rwp-'+p.id,false)?'open':''}><summary>${head}</summary><div class="rwlist">${hs.map(h=>{const d=dOf(h);
       return `<div class="rwline"><span class="rwd">${d.toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short'})}</span><span class="grow">${esc(h.jam)} · bantu Shift ${h.shift_asal||'-'}</span><span class="tag ${h.lama===8?'':'ok'}">${h.lama} j</span></div>`}).join('')}</div></details>`};
@@ -833,7 +898,7 @@ function urutanCard(){
     const kali=ada?`<div class="when">${turnCount(p.id,lama)}× giliran</div>`:'';
     return `<td class="jc j${lama}${turn?' turn':''}">${turn?`<div class="gil">▶ Giliran</div>`:''}${s?`<span class="tag ${s.c}">${s.t}</span><div class="when">${s.when}</div>`:''}${kali||(s||turn?'':'<span class="dash">—</span>')}</td>`;
   };
-  const row=(p,no)=>`<tr${p.id===me.id?' class="me"':''}><td>${no}</td><td><div class="pn">${avatar(p.id,p.nama,28)}<div><b>${esc(p.nama)}</b>${onLeave(p.id,ui.today)?`<div class="small">${leaveWord(db.leaves.find(l=>l.owner===p.id&&l.st!=='no'&&ui.today>=l.a&&ui.today<=l.b))} hari ini</div>`:''}</div></div></td>${cell(p,4,n4)}${cell(p,8,n8)}<td class="num">${monthHours(p.id)}</td></tr>`;
+  const row=(p,no)=>`<tr${p.id===me.id?' class="me"':''}><td>${no}</td><td><div class="pn"><div><b>${esc(p.nama)}</b>${onLeave(p.id,ui.today)?`<div class="small">${leaveWord(db.leaves.find(l=>l.owner===p.id&&l.st!=='no'&&ui.today>=l.a&&ui.today<=l.b))} hari ini</div>`:''}</div></div></td>${cell(p,4,n4)}${cell(p,8,n8)}<td class="num">${monthHours(p.id)}</td></tr>`;
   const group=(jab,label)=>{
     const ppl=team.filter(p=>p.jabatan===jab);if(!ppl.length)return '';
     const inQ=q4.map(id=>ppl.find(p=>p.id===id)).filter(Boolean),out=ppl.filter(p=>!q4.includes(p.id)).sort((a,b)=>a.nama.localeCompare(b.nama));
@@ -862,6 +927,14 @@ const durChip=b=>`<span class="dur j${b.lama}">${ruleTag(b)?ruleTag(b)+' · ':''
 /* Keterangan aturan: istilah kantor "nerus" (lanjut setelah dinas sendiri) dan "ngawali" (sebelum dinas sendiri) */
 const ruleKet=b=>{const h=(HELP[cyc(b.shift_asal,b.hari)]||[]).find(x=>x[1]===b.jam);return h?h[3]:(b.ket||'membantu')};
 const ruleTag=b=>{const k=ruleKet(b);return /^nerus/.test(k)?'Nerus':/^ngawali/.test(k)?'Ngawali':/^masuk saat libur/.test(k)?'Masuk saat libur':''};
+/* Redaksi kantor: "Shift A Sore 2, Nerus ke Shift C Malam 1". Off = libur sehabis 3 hari kerja (Off Pagi/Malam/Sore).
+   Nerus 00.00–08.00: kondisi shift pemberi diambil dari sore semalam. */
+const fasaLabel=p=>CYCLE[p]==='-'?'Off '+({0:'Sore',4:'Pagi',8:'Malam'}[p]||''):`${DUTY[CYCLE[p]]} ${(p-1)%4+1}`;
+const jenisLembur=ket=>/^nerus/.test(ket)?'Nerus':/^ngawali/.test(ket)?'Ngawali':'Lembur';
+function redaksi(beri,minta,d,jam,ket){
+  const pb=jam==='00.00–08.00'&&/^nerus/.test(ket)?(cyc(beri,d)+11)%12:cyc(beri,d);
+  return `Shift ${beri} ${fasaLabel(pb)}, ${jenisLembur(ket)} ke Shift ${minta} ${fasaLabel(cyc(minta,d))}`;
+}
 const ruleNote=b=>`<div class="small">Shift ${b.shift_asal} ${phaseName(cyc(b.shift_asal,b.hari))} kurang orang. Shift ${b.shift_tujuan} ${esc(ruleKet(b))}.</div>`;
 /* Status untuk kedua SPV: Menunggu (belum ada orang), Belum konfirmasi (sudah ditunjuk, belum Terima), Terkonfirmasi */
 const konfTag=b=>b.status!=='terisi'?'<span class="tag warn">Menunggu</span>':(!b.pengganti_id||b.diterima_at)?'<span class="tag ok">Terkonfirmasi</span>':'<span class="tag warn">Belum konfirmasi</span>';
@@ -926,15 +999,15 @@ function bantuanRow(b,assign){
   const headFull=`${durChip(b)}<b>${fmt(b.hari)} · ${esc(b.jam)}</b><div class="small">${jabLabel(b.jabatan)} untuk Shift ${b.shift_asal} · ${b.lama} jam${b.manual?' · dicatat SPV':''}</div>${ruleNote(b)}`;
   /* Kartu Beri bantuan dibuat ringkas: "Lembur Nerus ke Shift C · Operator" */
   const rt=ruleTag(b);
-  const head=`<span class="dur j${b.lama}">${b.lama} jam</span><b>${fmt(b.hari).replace(/ \d{4}$/,'')} ·${esc(b.jam)}</b><div><b>Lembur ${rt?rt+' ':''}ke Shift ${b.shift_asal}</b> · ${jabLabel(b.jabatan)}</div>`;
+  const head=`<span class="dur j${b.lama}">${b.lama} jam</span><b>${fmt(b.hari).replace(/ \d{4}$/,'')} · ${esc(b.jam)}</b><div><b>${redaksi(b.shift_tujuan,b.shift_asal,b.hari,b.jam,ruleKet(b))}</b> · ${jabLabel(b.jabatan)}</div>`;
   if(!assign){
     if(!shiftOnApp(b.shift_tujuan)&&isSpvOf(b.shift_asal))return orderRow(b);
     return `<div class="item"><div class="grow">${headFull.replace('untuk Shift '+b.shift_asal,'dari Shift '+b.shift_tujuan)}<div class="small">${b.status==='terisi'?'Pengganti: '+esc(helperName(b))+(b.pengganti_id?(b.diterima_at?' · sudah konfirmasi':' · belum konfirmasi'):''):'Shift '+b.shift_tujuan+' belum menunjuk pengganti'}</div></div>${konfTag(b)}</div>`;
   }
   const bisaBatal=b.manual&&new Date(b.mulai_at).getTime()+864e5>Date.now();
-  const batalBtn=!bisaBatal?'':cloud.askBb===b.id?`<div class="row" style="width:100%"><span class="small" style="align-self:center">Batalkan catatan ini? ${b.pengganti_id?'Pengganti akan dikabari.':''}</span><button class="mini danger" data-act="bbya" data-v="${b.id}" ${cloud.busy?'disabled':''}>Ya, batalkan</button><button class="mini" data-act="bbtidak">Tidak</button></div>`:`<button class="mini danger" data-act="bbatal" data-v="${b.id}">Batalkan</button>`;
+  const batalBtn=!bisaBatal?'':cloud.askBb===b.id?`<div class="row" style="width:100%"><span class="small" style="align-self:center">Batalkan catatan ini? ${b.pengganti_id?'Pengganti akan dikabari.':''}</span><button class="mini danger" data-act="bbya" data-v="${b.id}" ${cloud.busy?'disabled':''}>Ya, batalkan</button><button class="mini" data-act="bbtidak">Tidak</button></div>`:`<button class="mini" data-act="bubah" data-v="${b.id}">Ubah tanggal</button><button class="mini danger" data-act="bbatal" data-v="${b.id}">Batalkan</button>`;
   const tolak=(b.ditolak||[]).length?`<div class="small">Berhalangan: ${b.ditolak.map(id=>esc(nameOf(id))).join(', ')}</div>`:'';
-  if(b.status==='terisi'&&!cloud.edit[b.id])return `<div class="item"><div class="grow">${head}<div class="small">Pengganti: <b>${esc(helperName(b))}</b></div>${tolak}${batalBtn?`<div class="row" style="margin-top:6px">${batalBtn}</div>`:''}</div>${konfTag(b)}<button class="mini" data-act="ganti" data-v="${b.id}">Ganti</button></div>`;
+  if(b.status==='terisi'&&!cloud.edit[b.id])return `<div class="item"><div class="grow">${head}<div class="small">Pengganti: <b>${esc(helperName(b))}</b></div>${tolak}<div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap;align-items:center">${konfTag(b)}<span style="flex:1"></span>${batalBtn}</div></div></div>`;
   const opts=candidates(b),turn=b.status==='buka'?nextTurn(b,opts):null,cur=cloud.pick[b.id]||b.pengganti_id||turn||'';
   return `<div class="item"><div class="grow">${head}${b.status==='terisi'?`<div class="small">Sekarang: ${esc(helperName(b))}</div>`:'<div class="small">Belum ada urutan yang tersedia. Pilih pengganti.</div>'}${tolak}
   ${turn?`<div class="small hint">Giliran lembur ${b.lama} jam: ${esc(nameOf(turn))}</div>`:''}
@@ -952,22 +1025,26 @@ function incomingOptions(d,mine){
   SHIFTS.filter(s=>s!==mine).forEach(s=>{const p=cyc(s,d);(HELP[p]||[]).forEach(([hp,jam,h,ket])=>{if(atPhase(d,hp)===mine)out.push({asal:s,jam,lama:h,kurang:phaseName(p),bantu:ket})})});
   return out.sort((a,b)=>JAMS.findIndex(j=>j[0]===a.jam)-JAMS.findIndex(j=>j[0]===b.jam));
 }
+/* Pilihan yang jamnya belum mulai; dipakai kartu dan aksi simpan supaya indeksnya sama */
+const MULAI={'08.00–16.00':8,'16.00–00.00':16,'00.00–08.00':0,'16.00–20.00':16,'20.00–00.00':20};
+const todayReal=()=>{const n=new Date();return Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(2027,0,1))/864e5)};
+const incomingOpen=(d,mine)=>incomingOptions(d,mine).filter(o=>new Date(2027,0,1+d,MULAI[o.jam]||0)>new Date());
 function incomingCard(){
-  const me=cloud.me,f=cloud.form;
-  const now=new Date(),todayIdx=Math.round((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(2027,0,1))/864e5);
+  const me=cloud.me,f=cloud.form,ed=f.editId?cloud.bantuan.find(b=>b.id===f.editId):null;
+  const todayIdx=todayReal();
   if(!f.tgl||dayOfIso(f.tgl)<todayIdx)f.tgl=isoOf(Math.max(todayIdx,FIRST));
-  const MULAI={'08.00–16.00':8,'16.00–00.00':16,'00.00–08.00':0,'16.00–20.00':16,'20.00–00.00':20};
-  const belumMulai=o=>new Date(2027,0,1+d,MULAI[o.jam]||0)>now;
-  const d=dayOfIso(f.tgl),semua=d===null?[]:incomingOptions(d,me.shift),opts=semua.filter(belumMulai),lewat=semua.length-opts.length;
+  const d=dayOfIso(f.tgl),semua=d===null?[]:incomingOptions(d,me.shift),opts=d===null?[]:incomingOpen(d,me.shift),lewat=semua.length-opts.length;
   if(f.opt==null||f.opt>=opts.length)f.opt=opts.length?0:null;
   const sel=(k,list,cur)=>`<select data-form="${k}">${list.map(([v,l])=>`<option value="${v}" ${String(v)===String(cur)?'selected':''}>${l}</option>`).join('')}</select>`;
-  const list=opts.length?`<div class="field">Permintaan sesuai aturan<div class="list">${opts.map((o,i)=>`<label class="item opt${f.opt===i?' on':''}"><input type="radio" name="iopt" data-opt="${i}" ${f.opt===i?'checked':''}><div class="grow"><b>Shift ${o.asal} · ${o.jam}</b><div class="small">Shift ${o.asal} ${o.kurang} kurang orang. Shift ${me.shift} ${o.bantu} · ${o.lama} jam</div></div></label>`).join('')}</div></div>`
+  const list=opts.length?`<div class="field">Permintaan sesuai aturan<div class="list">${opts.map((o,i)=>`<label class="item opt${f.opt===i?' on':''}"><input type="radio" name="iopt" data-opt="${i}" ${f.opt===i?'checked':''}><div class="grow"><b>Shift ${o.asal} · ${o.jam}</b><div class="small">${redaksi(me.shift,o.asal,d,o.jam,o.bantu)} · ${o.lama} jam</div></div></label>`).join('')}</div></div>`
     :`<div class="note">${d===null?'Pilih tanggal.':lewat?`Jam bantuan pada ${fmt(d)} sudah lewat. Pilih tanggal berikutnya.`:`Menurut aturan, pada ${fmt(d)} Shift ${me.shift} tidak dijadwalkan membantu shift lain.`}</div>`;
-  return `<section class="card" style="outline:2px solid var(--blue)"><h2>Catat permintaan dari WA</h2><div class="small">Untuk shift peminta yang belum memakai Beregu. Pilih tanggal yang diminta; shift peminta dan jam muncul otomatis sesuai aturan. Setelah dicatat, sistem langsung menunjuk orang Shift ${me.shift} sesuai urutan lembur.</div>
+  const judul=ed?`<h2>Ubah tanggal</h2><div class="small">Sekarang: ${fmt(ed.hari).replace(/ \d{4}$/,'')} · ${esc(ed.jam)} · Shift ${ed.shift_asal}${ed.pengganti_id?`. ${esc(helperName(ed))} tetap ditunjuk kalau masih bisa, kalau tidak sistem menunjuk ulang.`:''}</div>`
+    :`<h2>Catat permintaan dari WA</h2><div class="small">Pilih tanggal; shift peminta dan jam muncul sesuai aturan. Sistem langsung menunjuk sesuai urutan lembur.</div>`;
+  return `<section class="card" style="outline:2px solid var(--blue)">${judul}
   <label class="field">Tanggal<input type="date" data-form="tgl" min="${isoOf(Math.max(todayIdx,FIRST))}" max="${isoOf(LAST)}" value="${f.tgl}"></label>
   ${list}
-  ${opts.length?`<div class="row" style="gap:10px"><label class="field" style="flex:2">Jabatan${sel('jab',[['op','Operator'],['pm','Panelman'],['spv','SPV'],['any','SPV/Panelman']],f.jab)}</label><label class="field" style="flex:1">Jumlah${sel('n',[[1,'1 orang'],[2,'2 orang'],[3,'3 orang']],f.n||1)}</label></div>`:''}
-  <div class="row"><button class="mini" data-act="formtutup">Batal</button><button class="btn" style="flex:1" data-act="masuk" ${cloud.busy||!opts.length?'disabled':''}>Catat dan tunjuk otomatis</button></div></section>`;
+  ${opts.length&&!ed?`<div class="row" style="gap:10px"><label class="field" style="flex:2">Jabatan${sel('jab',[['op','Operator'],['pm','Panelman'],['spv','SPV'],['any','SPV/Panelman']],f.jab)}</label>${ed?'':`<label class="field" style="flex:1">Jumlah${sel('n',[[1,'1 orang'],[2,'2 orang'],[3,'3 orang']],f.n||1)}</label>`}</div>`:''}
+  <div class="row"><button class="mini" data-act="formtutup">Batal</button><button class="btn" style="flex:1" data-act="masuk" ${cloud.busy||!opts.length?'disabled':''}>${ed?'Simpan tanggal':'Catat dan tunjuk otomatis'}</button></div></section>`;
 }
 /* Kelola tim (khusus SPV): anggota, kode aktivasi, jatah, urutan lembur, rekap */
 cloud.akun={};cloud.newCode=null;cloud.qedit={};cloud.folds={};cloud.add={nama:'',jab:'op'};
@@ -1264,22 +1341,53 @@ function kapan(a,b,kata){
   const d=a-t;
   return d<=0?'<span class="cd now">Hari ini</span>':d===1?'<span class="cd soon">Besok</span>':`<span class="cd${d<=3?' soon':''}">${d} hari lagi</span>`;
 }
+const fmtS=d=>fmt(d).replace(/ \d{4}$/,'');
 function extraKalTop(){
   if(!store||!cloud.me)return '';
   const L=myLembur(),C=myCuti(),q4=queueInfo(4),q8=queueInfo(8);
   const qt=n=>n===null?'Tidak masuk urutan':n===0?'Giliran Anda berikutnya':`${n} orang lagi`;
   const rows=[
-    ...L.map(b=>({d:b.hari,h:`<div class="rrow">${durChip(b)}<div class="grow"><b>Lembur ${fmt(b.hari)} · ${esc(b.jam)}</b><div>${kapan(b.hari)}</div><div class="small">Bantu Shift ${b.shift_asal} · ${b.diterima_at?'sudah diterima':'belum dijawab, buka tab Lembur'}</div></div><span class="tag ${b.diterima_at?'ok':'warn'}">${b.diterima_at?'Siap':'Jawab'}</span></div>`})),
+    ...L.map(b=>({d:b.hari,h:`<div class="rrow"><div class="grow"><div class="rtop">${durChip(b)}${kapan(b.hari)}</div><b>Lembur ${fmtS(b.hari)} · <span style="white-space:nowrap">${esc(b.jam)}</span></b><div class="small">Bantu Shift ${b.shift_asal} · ${b.diterima_at?'sudah diterima':'belum dijawab, buka tab Lembur'}</div></div><span class="tag ${b.diterima_at?'ok':'warn'}">${b.diterima_at?'Siap':'Jawab'}</span></div>`})),
     ...myTukar().flatMap(t=>{const iAm=t.pemohon_id===cloud.me.id,o=cloud.people[iAm?t.mitra_id:t.pemohon_id]||{},r=[];
       const tag=`<span class="tag ${t.status==='ok'?'ok':'warn'}">${t.status==='ok'?'Disetujui':'Menunggu'}</span>`;
-      if(t.hari>=ui.today)r.push({d:t.hari,h:`<div class="rrow"><span class="dur" style="background:#0A84FF">Tukar</span><div class="grow"><b>${fmt(t.hari)}</b><div class="small">${iAm?`Libur, digantikan ${esc(o.nama)}`:`Masuk Shift ${o.shift} menggantikan ${esc(o.nama)}`}</div></div>${tag}</div>`});
-      if(t.hari_balas!=null&&t.hari_balas>=ui.today)r.push({d:t.hari_balas,h:`<div class="rrow"><span class="dur" style="background:#0A84FF">Tukar</span><div class="grow"><b>${fmt(t.hari_balas)}</b><div class="small">${iAm?`Masuk Shift ${o.shift} menggantikan ${esc(o.nama)}`:`Libur, digantikan ${esc(o.nama)}`}</div></div>${tag}</div>`});
+      if(t.hari>=ui.today)r.push({d:t.hari,h:`<div class="rrow"><div class="grow"><div class="rtop"><span class="dur" style="background:#0A84FF">Tukar</span>${kapan(t.hari)}</div><b>${fmtS(t.hari)}</b><div class="small">${iAm?`Libur, digantikan ${esc(o.nama)}`:`Masuk Shift ${o.shift} menggantikan ${esc(o.nama)}`}</div></div>${tag}</div>`});
+      if(t.hari_balas!=null&&t.hari_balas>=ui.today)r.push({d:t.hari_balas,h:`<div class="rrow"><div class="grow"><div class="rtop"><span class="dur" style="background:#0A84FF">Tukar</span>${kapan(t.hari_balas)}</div><b>${fmtS(t.hari_balas)}</b><div class="small">${iAm?`Masuk Shift ${o.shift} menggantikan ${esc(o.nama)}`:`Libur, digantikan ${esc(o.nama)}`}</div></div>${tag}</div>`});
       return r}),
-    ...C.map(l=>({d:l.a,h:`<div class="rrow"><span class="dur" style="background:${isDinas(l.jenis)?'#5E4BB6':'#1E8E3E'}">${isDinas(l.jenis)?esc(l.jenis):potong(l.jenis)?'Cuti':esc((l.jenis||'Cuti').split(' ')[0])}</span><div class="grow"><b>${fmt(l.a)}${l.b!==l.a?' s/d '+fmt(l.b):''}</b><div>${kapan(l.a,l.b,leaveWord(l).toLowerCase())}</div><div class="small">${l.st==='ok'?'Disetujui SPV':'Menunggu persetujuan SPV'}</div></div><span class="tag ${l.st==='ok'?'ok':'warn'}">${l.st==='ok'?'Disetujui':'Menunggu'}</span></div>`}))
+    ...C.map(l=>({d:l.a,h:`<div class="rrow"><div class="grow"><div class="rtop"><span class="dur" style="background:${isDinas(l.jenis)?'#5E4BB6':'#1E8E3E'}">${isDinas(l.jenis)?esc(l.jenis):potong(l.jenis)?'Cuti':esc((l.jenis||'Cuti').split(' ')[0])}</span>${kapan(l.a,l.b,leaveWord(l).toLowerCase())}</div><b>${fmtS(l.a)}${l.b!==l.a?' – '+fmtS(l.b):''}</b><div class="small">${l.st==='ok'?'Disetujui SPV':'Menunggu persetujuan SPV'}</div></div><span class="tag ${l.st==='ok'?'ok':'warn'}">${l.st==='ok'?'Disetujui':'Menunggu'}</span></div>`}))
   ].sort((a,b)=>a.d-b.d).map(r=>r.h).join('');
   const queue=(q4!==null||q8!==null)?`<div class="queue"><div class="j4"><b>Urutan 4 jam</b><span>${qt(q4)}</span></div><div class="j8"><b>Urutan 8 jam</b><span>${qt(q8)}</span></div></div>`:'';
-  return `<section class="card"><div class="row"><h2>Pengingat saya</h2><span class="small">${esc(cloud.me.nama)}</span></div>
+  return `${menuGrid()}<section class="card"><div class="row"><h2>Pengingat saya</h2><span class="small">${esc(cloud.me.nama)}</span></div>
   ${rows?`<div class="remind">${rows}</div>`:'<div class="small">Belum ada jadwal lembur atau cuti.</div>'}${queue}</section>`;
+}
+/* Menu ikon di beranda (gaya kotak ikon 5 kolom): jalan pintas ke bagian yang sering dipakai */
+const MNI=p=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const MIC={
+  cuti:MNI('<path d="M10.5 13.5 3 11l1.5-2 8 1 4-4.5c1-1 2.6-1.1 3.2-.5s.5 2.2-.5 3.2l-4.5 4 1 8-2 1.5-2.5-7.5-3 3v2.3L7 21l-1-3-3-1 1.2-1.3h2.3z"/>'),
+  tukar:MNI('<path d="M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/>'),
+  lembur:MNI('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+  urut:MNI('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.5"/><circle cx="4.5" cy="12" r="1.5"/><circle cx="4.5" cy="18" r="1.5"/>'),
+  riwayat:MNI('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 8v4l3 2"/>'),
+  kas:MNI('<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 15h2"/>'),
+  rotasi:MNI('<path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>'),
+  kabar:MNI('<path d="M3 10v4a1 1 0 0 0 1 1h2l5 4V5L6 9H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'),
+  catat:MNI('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'),
+  profil:MNI('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>')
+};
+function menuGrid(){
+  const me=cloud.me,spv=isSpvOf(me.shift);
+  const it=[
+    ['cuti','Ajukan Cuti','#1E8E3E','cuti'],
+    ['tukar','Tukar Shift','#0A84FF','cuti:tukar'],
+    ['lembur','Lembur','#FF8A1F','lembur:'+(spv?'beri':'minta')],
+    ['urut','Urutan','#7A5AF8','lembur:urutan'],
+    ['riwayat','Riwayat Lembur','#00A3A3','lembur:urutan:rwl'],
+    ['kas','Kas','#E8A400','atur::kas'],
+    ...(me.shift==='A'?[['rotasi','Rotasi Unit','#E5484D','atur::rotasi']]:[]),
+    ['kabar','Kabar','#D6409F','kabar'],
+    ...(spv?[['catat','Catat dari WA','#25A55F','lembur:beri:wa']]:[]),
+    ['profil','Profil','#5B6478','atur']
+  ];
+  return `<section class="card mgrid-card"><h2>Menu</h2><div class="mgrid">${it.map(([k,l,c,go])=>`<button class="mitem" data-act="menu" data-v="${go}"><span class="mico" style="color:${c};background:color-mix(in srgb,${c} 15%,var(--card))">${MIC[k]}</span><span class="mlbl">${l}</span></button>`).join('')}</div></section>`;
 }
 function dayMark(d,v){
   if(!store||!cloud.me||v!==cloud.me.shift)return '';
@@ -1355,12 +1463,14 @@ function lemburParts(){
 }
 function bantuanCards(){const p=lemburParts();return p.mineHtml+(p.beri||'')+(p.minta||'')}
 /* SPV mencatat cuti anggota yang tidak memakai aplikasi: langsung disetujui, bantuan dan penunjukan otomatis */
-cloud.cc={open:false,who:'',jenis:'Istirahat Tahunan',a:'',b:'',done:''};
-function catatPreview(p,a,b){
-  const out=[];
+cloud.cc={open:false,who:[],jenis:'Istirahat Tahunan',a:'',b:'',done:''};
+/* Kekuatan shift kalau beberapa orang sekaligus cuti */
+function strengthMulti(sh,d,ppl){const c=strength(sh,d);ppl.forEach(p=>{if(!onLeave(p.id,d))c[p.jabatan]--});return c}
+function catatPreview(ppl,a,b){
+  const out=[],p=ppl[0];
   for(let d=a;d<=b&&out.length<12;d++){
     if(duty(p.shift,d)==='-')continue;
-    const s=shortage(strength(p.shift,d,p.jabatan));
+    const s=shortage(strengthMulti(p.shift,d,ppl));
     if(!s.total){out.push(`<div class="item"><div class="grow"><b>${fmt(d)}</b><div class="small">Man power tetap cukup.</div></div><span class="tag ok">Aman</span></div>`);continue}
     const list=helpers(p.shift,d).map(h=>`Shift ${h.sh} ${h.jam} (${shiftOnApp(h.sh)?'ditunjuk otomatis':'belum pakai aplikasi, kirim WA'})`).join('; ');
     out.push(`<div class="item"><div class="grow"><b>${fmt(d)}</b><div class="small">Kurang ${shortText(s)}. Sistem minta ${list}.</div></div><span class="tag warn">Bantuan</span></div>`);
@@ -1371,27 +1481,36 @@ function catatCard(){
   const me=cloud.me;if(!me||me.jabatan!=='spv')return '';
   const f=cloud.cc;
   if(!f.open)return `${f.done?`<div class="note ok" role="status">${esc(f.done)}</div>`:''}<button class="btn" data-act="ccbuka">+ Catat cuti atau dinas anggota</button>`;
-  const team=teamOf().filter(p=>p.aktif!==false&&p.id!==me.id),p=cloud.people[f.who];
-  const a=dayOfIso(f.a),b=f.b?dayOfIso(f.b):a,valid=p&&a!==null&&b!==null&&b>=a&&a>=FIRST&&b<=LAST;
+  if(!Array.isArray(f.who))f.who=f.who?[f.who]:[];
+  const team=teamOf().filter(p=>p.aktif!==false&&p.id!==me.id),ppl=f.who.map(id=>cloud.people[id]).filter(Boolean),p=ppl[0];
+  const a=dayOfIso(f.a),b=f.b?dayOfIso(f.b):a,valid=ppl.length&&a!==null&&b!==null&&b>=a&&a>=FIRST&&b<=LAST;
   const kerja=valid?[...Array(b-a+1).keys()].some(i=>duty(p.shift,a+i)!=='-'):false;
-  return `<section class="card" style="outline:2px solid var(--blue)"><h2>Catat cuti atau dinas anggota</h2><div class="small">Untuk cuti, dinas luar, atau pelatihan yang disampaikan lewat WA atau lisan. Langsung tercatat disetujui; kalau shift kurang orang, sistem otomatis meminta bantuan dan menunjuk sesuai urutan.</div>
-  <label class="field">Anggota<select data-cc="who"><option value="">Pilih anggota</option>${team.map(x=>`<option value="${x.id}" ${x.id===f.who?'selected':''}>${esc(x.nama)} (${ROLE[x.jabatan]})</option>`).join('')}</select></label>
+  const grp=['spv','pm','op'].map(j=>{const g=team.filter(x=>x.jabatan===j).sort((x,y)=>x.nama.localeCompare(y.nama));
+    return g.length?`<div class="ccgh">${ROLE[j]}</div>${g.map(x=>`<label class="ccrow"><input type="checkbox" data-ccwho="${x.id}" ${f.who.includes(x.id)?'checked':''}><span>${esc(x.nama)}</span></label>`).join('')}`:''}).join('');
+  const ringkas=!ppl.length?'Pilih anggota':ppl.length<=2?ppl.map(x=>esc(x.nama)).join(', '):`${ppl.slice(0,2).map(x=>esc(x.nama.split(' ')[0])).join(', ')} +${ppl.length-2} lainnya`;
+  const pilih=`<details class="ccsel" data-ccsel ${f.pickOpen?'open':''}><summary${ppl.length?'':' class="kosong"'}>${ringkas}</summary><div class="ccpanel">${grp}<button class="mini" data-act="ccpilihok" style="align-self:flex-end;margin-top:6px">Selesai</button></div></details>`;
+  return `<section class="card" style="outline:2px solid var(--blue)"><h2>Catat cuti atau dinas anggota</h2><div class="small">Bisa pilih beberapa orang sekaligus untuk tanggal yang sama. Langsung tercatat disetujui.</div>
+  <div class="field">Anggota${ppl.length>1?` (${ppl.length} orang)`:''}${pilih}</div>
   ${cloud.jenis.length?`<label class="field">Jenis cuti atau dinas<select data-cc="jenis">${jenisOpts(f.jenis||'Istirahat Tahunan')}</select></label>`:''}
   <div class="row" style="gap:10px"><label class="field" style="flex:1">Mulai<input type="date" data-cc="a" min="${isoOf(ui.today)}" max="${isoOf(LAST)}" value="${f.a}"></label><label class="field" style="flex:1">Selesai<input type="date" data-cc="b" min="${f.a||isoOf(ui.today)}" max="${isoOf(LAST)}" value="${f.b}"></label></div>
   ${batasHtml(f.jenis||'Istirahat Tahunan',p?p.shift:me.shift,valid?a:null,valid?b:null,!!f.jalan,'data-cc="jalan"')}
-  ${valid?catatPreview(p,a,b):''}
-  <div class="row"><button class="mini" data-act="cctutup">Batal</button><button class="btn" style="flex:1" data-act="ccsimpan" ${cloud.busy||!valid||!kerja?'disabled':''}>Catat dan setujui</button></div></section>`;
+  ${valid?catatPreview(ppl,a,b):''}
+  <div class="row"><button class="mini" data-act="cctutup">Batal</button><button class="btn" style="flex:1" data-act="ccsimpan" ${cloud.busy||!valid||!kerja?'disabled':''}>${ppl.length>1?`Catat ${ppl.length} orang dan setujui`:'Catat dan setujui'}</button></div></section>`;
 }
 function catatAct(a){
   const f=cloud.cc;
-  if(a==='ccbuka'||a==='cctutup'){f.open=a==='ccbuka';f.done='';cloud.msg='';render();return true}
+  if(a==='ccbuka'||a==='cctutup'){f.open=a==='ccbuka';f.pickOpen=false;f.done='';cloud.msg='';render();return true}
+  if(a==='ccpilihok'){f.pickOpen=false;render();return true}
   if(a==='ccsimpan'){
-    const m=dayOfIso(f.a),s=f.b?dayOfIso(f.b):m,nama=nameOf(f.who);
-    guarded(async()=>need(await sb.rpc('admin_catat_cuti',{p_pekerja:f.who,p_mulai:m,p_selesai:s,p_jenis:f.jenis,p_perjalanan:!!(f.jalan&&batasOf(f.jenis))}))).then(ok=>{if(ok){Object.assign(f,{open:false,who:'',a:'',b:'',jalan:false,done:`${isDinas(f.jenis)?'Dinas':'Cuti'} ${nama} sudah dicatat. Bantuan, kalau perlu, sedang diproses otomatis di tab Lembur.`});render()}});
+    const m=dayOfIso(f.a),s=f.b?dayOfIso(f.b):m,ids=[...f.who],nama=ids.map(id=>nameOf(id).split(' ')[0]).join(', ');
+    guarded(async()=>{for(const id of ids)need(await sb.rpc('admin_catat_cuti',{p_pekerja:id,p_mulai:m,p_selesai:s,p_jenis:f.jenis,p_perjalanan:!!(f.jalan&&batasOf(f.jenis))}))}).then(ok=>{if(ok){Object.assign(f,{open:false,who:[],a:'',b:'',jalan:false,done:`${isDinas(f.jenis)?'Dinas':'Cuti'} ${nama} sudah dicatat. Bantuan, kalau perlu, sedang diproses otomatis di tab Lembur.`});render()}});
     return true;
   }
   return false;
 }
+document.addEventListener('toggle',e=>{if(e.target.matches&&e.target.matches('details[data-ccsel]'))cloud.cc.pickOpen=e.target.open},true);
+document.addEventListener('change',e=>{const w=e.target.closest('[data-ccwho]');if(w){const f=cloud.cc,id=w.dataset.ccwho;if(!Array.isArray(f.who))f.who=[];f.who=w.checked?[...new Set([...f.who,id])]:f.who.filter(x=>x!==id);
+    const pn=document.querySelector('.ccpanel'),st=pn?pn.scrollTop:0;f.pickOpen=true;render();const p2=document.querySelector('.ccpanel');if(p2)p2.scrollTop=st;return}});
 document.addEventListener('change',e=>{const t=e.target.closest('[data-cc]');if(t){cloud.cc[t.dataset.cc]=t.type==='checkbox'?t.checked:t.value;if(t.dataset.cc==='a'&&(!cloud.cc.b||cloud.cc.b<t.value))cloud.cc.b=t.value;render()}});
 function extraCuti(){return store?catatCard()+quotaCard():''}
 function tabList(){return store?[['kal','Kalender'],['cuti','Cuti'],['lembur','Lembur'],['kabar','Kabar'],['atur','Profil']]:[['kal','Kalender'],['cuti','Cuti'],['atur','Aturan']]}
@@ -1848,6 +1967,13 @@ function extraAct(a,v){
     return true;
   }
   if(a==='lseg'){cloud.lseg=v;render();return true}
+  if(a==='menu'){const [tab,seg,fold]=(v||'').split(':');ui.tab=tab;
+    if(tab==='lembur'&&seg)cloud.lseg=seg;
+    if(fold==='wa'){cloud.formOpen=true;cloud.form.editId=null}
+    const fk=tab==='cuti'?seg:fold;if(fk&&fk!=='wa')cloud.folds[fk]=true;
+    render();window.scrollTo(0,0);
+    if(fk&&fk!=='wa')setTimeout(()=>{const el=document.querySelector(`[data-fold="${fk}"]`);if(el){el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'})}},60);
+    return true}
   if(a==='bsalin'){
     const ids=v.split(','),rows=cloud.batal.filter(b=>ids.includes(b.id));if(!rows.length)return true;
     copyText(batalText(rows[0].shift_tujuan,rows)).then(ok=>{if(!ok){cloud.msg='Tidak bisa menyalin otomatis. Buka "Lihat isi pesan", tekan lama teksnya, lalu salin.';render();return}markBatal(ids)});
@@ -1857,20 +1983,26 @@ function extraAct(a,v){
   if(a==='bbatal'){cloud.askBb=v;render();return true}
   if(a==='bbtidak'){cloud.askBb=null;render();return true}
   if(a==='bbya'){cloud.askBb=null;
-    if(store&&store.demo){const b=cloud.bantuan.find(x=>x.id===v);if(b)b.status='batal';cloud.bantuan=cloud.bantuan.filter(x=>x.id!==v);cloud.hist=cloud.hist.filter(x=>x.id!==v);cloud.riwayat=cloud.hist.filter(h=>h.status==='terisi'&&h.pengganti_id).map(h=>({pengganti_id:h.pengganti_id,lama:h.lama}));render();return true}
     guarded(async()=>need(await sb.rpc('batal_permintaan_masuk',{p_id:v})));return true}
   if(a==='ordbatal'){delete cloud.edit[v];delete cloud.luar[v];render();return true}
   if(a==='masuk'){
     const f=cloud.form,d=dayOfIso(f.tgl);
     if(d===null||d<FIRST||d>LAST){cloud.msg='Pilih tanggal antara 28 Nov 2026 dan 31 Des 2027.';render();return true}
-    const o=incomingOptions(d,cloud.me.shift)[f.opt];
+    const o=incomingOpen(d,cloud.me.shift)[f.opt];
     if(!o){cloud.msg='Pilih permintaan sesuai aturan.';render();return true}
+    if(f.editId){const id=f.editId;
+      guarded(async()=>need(await sb.rpc('ubah_permintaan_masuk',{p_id:id,p_hari:d,p_shift_asal:o.asal,p_jam:o.jam,p_jabatan:f.jab}))).then(ok=>{if(ok){cloud.formOpen=false;f.editId=null;render()}});
+      return true}
     const n=Math.min(3,Math.max(1,+f.n||1));
     guarded(async()=>{for(let i=0;i<n;i++)need(await sb.rpc('catat_permintaan_masuk',{p_hari:d,p_shift_asal:o.asal,p_jam:o.jam,p_jabatan:f.jab}))}).then(ok=>{if(ok){cloud.formOpen=false;f.n=1;render()}});
     return true;
   }
-  if(a==='formbuka'||a==='formtutup'){cloud.formOpen=a==='formbuka';cloud.msg='';render();if(cloud.formOpen)window.scrollTo(0,0);return true;
+  if(a==='formbuka'||a==='formtutup'){cloud.formOpen=a==='formbuka';cloud.form.editId=null;cloud.msg='';render();if(cloud.formOpen)window.scrollTo(0,0);return true;
   }
+  if(a==='bubah'){const b=cloud.bantuan.find(x=>x.id===v);if(!b)return true;const f=cloud.form;
+    f.editId=v;f.jab=b.jabatan;f.n=1;f.tgl=isoOf(Math.max(b.hari,todayReal()));
+    const i=incomingOpen(dayOfIso(f.tgl),cloud.me.shift).findIndex(o=>o.asal===b.shift_asal&&o.jam===b.jam);f.opt=i<0?0:i;
+    cloud.formOpen=true;cloud.msg='';render();window.scrollTo(0,0);return true}
   if(a==='tunjuk'){
     const p=cloud.pick[v]||(document.querySelector(`select[data-pick="${v}"]`)||{}).value;
     if(!p){cloud.msg='Pilih nama pengganti dulu.';render();return true}
