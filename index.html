@@ -918,7 +918,7 @@ function urutanCard(){
   return `<section class="card"><h2>Urutan lembur Shift ${me.shift}</h2>
   <div class="jlegend"><div class="j4"><b>4 jam</b><span>16–20 · 20–00</span></div><div class="j8"><b>8 jam</b><span>08–16 · 16–00 · 00–08</span></div></div>
   <div class="small">Yang gilirannya paling sedikit ditunjuk lebih dulu, kalau sama ikut nomor urut. 4 jam dan 8 jam dihitung terpisah. ▶ menandai orang berikutnya.</div>
-  ${group('op','Operator')}${group('pm','Panelman')}${group('spv','SPV')}</section>`;
+  ${[['op','Operator'],['pm','Panelman'],['spv','SPV']].sort((a,b)=>(b[0]===me.jabatan)-(a[0]===me.jabatan)).map(([j,l])=>group(j,l)).join('')}</section>`;
 }
 const orderText=b=>`Permintaan bantuan man power\nShift ${b.shift_asal} ${phaseName(cyc(b.shift_asal,b.hari))} kurang 1 ${jabLabel(b.jabatan)}\n${FULL[wd(b.hari)]}, ${dm(b.hari).day} ${mname(dm(b.hari).m)} · ${b.jam} (${b.lama} jam)\n\nSesuai aturan, Shift ${b.shift_tujuan} ${ruleKet(b)}. Mohon siapkan 1 ${jabLabel(b.jabatan)} pengganti dan kabari namanya.\nTerima kasih.`;
 function waOrder(b){
