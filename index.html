@@ -54,7 +54,8 @@ h2{font-size:17px;margin:0;font-weight:700;letter-spacing:-.01em}
 .cell.hl::after,.cell.hc::after{content:"";position:absolute;top:4px;left:calc(50% - 4px);width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 1.5px #FFFFFF}
 .cell.hc::after{background:var(--teal)}
 .cell.ok{background:var(--green-bg);color:var(--green)}.cell.warn{background:var(--amber-bg);color:var(--amber)}.cell.bad{background:var(--red-bg);color:var(--red)}
-.cell.inrange{outline:2px solid var(--blue);outline-offset:-1px}
+.cell.inrange{background:#0A84FF!important;color:#FFFFFF!important;outline:3px solid #FFFFFF;outline-offset:-3px;box-shadow:0 0 0 2px #0A84FF,0 4px 12px rgba(10,132,255,.45);transform:scale(1.04);z-index:1}
+.cell.inrange .orn{display:none}.cell.inrange .n,.cell.inrange .l{color:#FFFFFF!important}
 .legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--mute)}
 .legend span{display:inline-flex;align-items:center;gap:5px}
 .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
@@ -226,7 +227,8 @@ html.nf .tabs{bottom:calc(70px + env(safe-area-inset-bottom,0px))}html.nf body{p
 .lexp{background:color-mix(in srgb,var(--blue) 14%,var(--card))}.lexph{display:flex;gap:12px;align-items:flex-start}.lexph>svg{width:26px;height:26px;flex:none;color:var(--blue);margin-top:2px}.lexph b{font-size:16px}
 .subh{font-weight:700;font-size:14px;color:var(--mute);margin:4px 0 6px}
 .av{position:absolute;top:4px;right:4px;z-index:2;width:17px;height:17px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;font-style:normal;color:#FFFFFF;box-shadow:0 0 0 1.5px #FFFFFF}
-.av.lg{position:static;display:inline-flex;margin-right:6px;vertical-align:-3px}
+.av.lg{position:static;display:inline-flex;margin-right:6px;vertical-align:0;width:10px;height:10px;font-size:0}
+.cell>.av{top:4px;right:4px;width:9px;height:9px;font-size:0;box-shadow:0 0 0 1.5px rgba(255,255,255,.9)}
 .av-ok{background:#1E8E3E}.av-warn{background:#E08A00}.av-bad{background:#D70015}
 .cell .mk.cuti{background:#1E8E3E}.cell .mk.cuti.dinas{background:#5E4BB6}
 .cell.mycuti{opacity:.75;outline:2px dashed #1E8E3E;outline-offset:-2px}
@@ -1376,16 +1378,15 @@ const MIC={
 function menuGrid(){
   const me=cloud.me,spv=isSpvOf(me.shift);
   const it=[
-    ['cuti','Ajukan Cuti','#1E8E3E','cuti'],
-    ['tukar','Tukar Shift','#0A84FF','cuti:tukar'],
+    ['profil','Profil','#5B6478','atur'],
+    ['cuti','Cuti','#1E8E3E','cuti'],
     ['lembur','Lembur','#FF8A1F','lembur:'+(spv?'beri':'minta')],
-    ['urut','Urutan','#7A5AF8','lembur:urutan'],
-    ['riwayat','Riwayat Lembur','#00A3A3','lembur:urutan:rwl'],
-    ['kas','Kas','#E8A400','atur::kas'],
-    ...(me.shift==='A'?[['rotasi','Rotasi Unit','#E5484D','atur::rotasi']]:[]),
     ['kabar','Kabar','#D6409F','kabar'],
-    ...(spv?[['catat','Catat dari WA','#25A55F','lembur:beri:wa']]:[]),
-    ['profil','Profil','#5B6478','atur']
+    ['kas','Kas','#E8A400','atur::kas'],
+    ['urut','Urutan Lembur','#7A5AF8','lembur:urutan'],
+    ['tukar','Tukar Shift','#0A84FF','cuti:tukar'],
+    ...(me.shift==='A'?[['rotasi','Rotasi Unit','#E5484D','atur::rotasi']]:[]),
+    ...(spv?[['catat','Catat dari WA','#25A55F','lembur:beri:wa']]:[])
   ];
   return `<section class="card mgrid-card"><h2>Menu</h2><div class="mgrid">${it.map(([k,l,c,go])=>`<button class="mitem" data-act="menu" data-v="${go}"><span class="mico" style="color:${c};background:color-mix(in srgb,${c} 15%,var(--card))">${MIC[k]}</span><span class="mlbl">${l}</span></button>`).join('')}</div></section>`;
 }
