@@ -235,6 +235,8 @@ label.opt.chk{font-size:13px;color:var(--fg)}label.opt.chk input{width:18px;heig
 .cell>.av{top:4px;right:4px;width:9px;height:9px;font-size:0;box-shadow:0 0 0 1.5px rgba(255,255,255,.9)}
 .av-ok{background:#1E8E3E}.av-warn{background:#E08A00}.av-bad{background:#D70015}
 .cell .mk.cuti{background:#1E8E3E}.cell .mk.cuti.dinas{background:#5E4BB6}
+.cell:has(.offw){padding-bottom:11px}.cell .offw{position:absolute;left:0;right:0;bottom:2px;z-index:3;display:flex;justify-content:center;gap:3px}.cell .offn{min-width:12px;height:12px;border-radius:999px;padding:0 2px;font-size:8px;line-height:12px;font-weight:800;color:#fff;box-shadow:0 0 0 1px #fff;text-align:center}.cell .offn.cuti{background:#1E8E3E}.cell .offn.dinas{background:#5E4BB6}.tag.offt{min-width:52px;text-align:center;justify-content:center}
+.tag.dn2{background:color-mix(in srgb,#5E4BB6 18%,var(--card));color:#7B68D8}
 .cell.mycuti{opacity:.75;outline:2px dashed #1E8E3E;outline-offset:-2px}
 .dayrow .dn{display:block;font-size:11.5px;font-weight:800;margin-top:2px}
 .remind{display:grid;gap:8px}.remind .rrow{display:flex;gap:10px;align-items:center;background:var(--fill);border-radius:12px;padding:9px 11px}.remind .rrow .grow{min-width:0;flex:1;text-align:left}.remind .rtop{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:3px}.remind .rtop .dur{margin:0}.remind .rrow>.tag{flex:none}
@@ -1512,9 +1514,29 @@ function menuGrid(){
   ];
   return `<section class="card mgrid-card"><h2>Menu</h2><div class="mgrid">${it.map(([k,l,c,go])=>`<button class="mitem" data-act="menu" data-v="${go}"><span class="mico" style="color:${c};background:color-mix(in srgb,${c} 15%,var(--card))">${MIC[k]}</span><span class="mlbl">${l}</span></button>`).join('')}</div></section>`;
 }
-function dayMark(d,v){
+/* Semua anggota: di kalender, jumlah orang yang cuti/dinas per tanggal; ketuk tanggal = daftar yang tidak masuk */
+const lihatOff=()=>!!(store&&cloud.me);
+const offOn=(sh,d)=>db.leaves.filter(l=>l.sh===sh&&l.st!=='no'&&d>=l.a&&d<=l.b);
+function offBadge(d,v){
+  if(!lihatOff()||!SHIFTS.includes(v)||duty(v,d)==='-')return '';
+  const o=offOn(v,d);if(!o.length)return '';
+  const dn=o.filter(l=>isDinas(l.jenis)).length,ct=o.length-dn;
+  return `<span class="offw">${ct?`<span class="offn cuti" aria-label="${ct} cuti">${ct}</span>`:''}${dn?`<span class="offn dinas" aria-label="${dn} dinas">${dn}</span>`:''}</span>`;
+}
+function offCard(d,v){
+  if(!lihatOff()||!SHIFTS.includes(v)||d===null)return '';
+  const x=duty(v,d),tgl=fmt(d).replace(/ \d{4}$/,'');
+  if(x==='-')return `<section class="card"><h2>Tidak masuk · Shift ${v}</h2><div class="small">${tgl}: Shift ${v} libur.</div></section>`;
+  const RU={spv:0,pm:1,op:2},o=offOn(v,d).sort((a,b)=>(RU[a.role]??3)-(RU[b.role]??3)||a.name.localeCompare(b.name));
+  const nC=o.filter(l=>!isDinas(l.jenis)).length,nD=o.length-nC;
+  const rng=l=>l.a===l.b?' · 1 hari':` · ${fmt(l.a).replace(/ \d{4}$/,'')} s/d ${fmt(l.b).replace(/ \d{4}$/,'')} (${l.b-l.a+1} hari)`;
+  return `<section class="card"><h2>Tidak masuk · Shift ${v} ${DUTY[x]}</h2><div class="small">${tgl} · ${o.length?`${o.length} orang${nC?` · ${nC} cuti`:''}${nD?` · ${nD} dinas`:''}`:`semua anggota Shift ${v} masuk`}</div>
+  ${o.length?`<div class="list">${o.map(l=>`<div class="item"><span class="tag offt ${isDinas(l.jenis)?'dn2':'ok'}">${leaveWord(l)}</span><div class="grow"><b>${esc(l.name)}</b><div class="small">${jabLabel(l.role)} · ${esc(l.jenis||'Cuti')}${rng(l)}</div></div>${l.st==='ok'?'':'<span class="tag warn">Menunggu</span>'}</div>`).join('')}</div>`:''}</section>`;
+}
+function dayMark(d,v){return offBadge(d,v)+dayMark0(d,v)}
+function dayMark0(d,v){
   if(!store||!cloud.me||v!==cloud.me.shift)return '';
-  {const c=myCuti().find(l=>d>=l.a&&d<=l.b);if(c)return `<span class="mk cuti${isDinas(c.jenis)?' dinas':''}">${leaveWord(c)}</span>`}
+  {const c=myCuti().find(l=>d>=l.a&&d<=l.b);if(c)return lihatOff()?'':`<span class="mk cuti${isDinas(c.jenis)?' dinas':''}">${leaveWord(c)}</span>`}
   const tk=myTukar().find(t=>t.hari===d||t.hari_balas===d);
   if(tk){const off=(tk.pemohon_id===cloud.me.id)===(tk.hari===d);return `<span class="mk" style="background:#0A84FF">${off?'Tkr':'+Tkr'}</span>`}
   const b=myLembur().find(x=>x.hari===d);
@@ -2360,7 +2382,7 @@ function renderKal(){
   ${seg('view',[['A','A'],['B','B'],['C','C'],['D','D'],['all','Semua']],v)}
   <section class="card">${monthNav('month',m)}${todayBtn()}${body}
   <div class="legend"><span><i class="tdot"></i>Hari ini</span><span><i class="dot" style="background:var(--p-bg)"></i>Pagi</span><span><i class="dot" style="background:var(--s-bg)"></i>Sore</span><span><i class="dot" style="background:var(--m-bg)"></i>Malam</span><span><i class="dot" style="background:var(--o-bg);box-shadow:inset 0 0 0 1px var(--mute)"></i>Libur</span><span><i class="dot" style="background:var(--red)"></i>Libur nasional</span><span><i class="dot" style="background:var(--teal)"></i>Cuti bersama</span></div></section>
-  ${ui.pick!==null&&v!=='all'&&dm(ui.pick).m===m?dayDetail(ui.pick):''}
+  ${ui.pick!==null&&v!=='all'&&dm(ui.pick).m===m?(typeof offCard==='function'?offCard(ui.pick,v):'')+dayDetail(ui.pick):''}
   ${extraKal()}
   ${nextDays()}
   <section class="card"><h2>Hari libur ${mname(m)}</h2>${monthHolidays(m)}</section>`;
