@@ -363,11 +363,11 @@ async function loadAll(){
     sb.from('pekerja').select('id,nama,shift,jabatan,aktif,jatah_cuti,user_id'),
     sb.from('cuti').select('id,pekerja_id,hari_mulai,hari_selesai,status,jenis').order('hari_mulai'),
     sb.from('roster').select('shift,spv,pm,op'),
-    sb.from('bantuan').select('id,hari,shift_asal,shift_tujuan,jabatan,jam,ket,status,pengganti_id,pengganti_nama,manual,lama,mulai_at,otomatis,ditolak,diterima_at,dikirim_at,dialihkan_dari').neq('status','batal').gte('hari',ui.today-1).order('mulai_at'),
+    sb.from('bantuan').select('id,hari,shift_asal,shift_tujuan,jabatan,jam,ket,status,pengganti_id,pengganti_nama,manual,langsung,lama,mulai_at,otomatis,ditolak,diterima_at,dikirim_at,dialihkan_dari').neq('status','batal').gte('hari',ui.today-1).order('mulai_at'),
     sb.from('notifikasi').select('id,judul,isi,tab,dibaca,dibuat_at').order('dibuat_at',{ascending:false}).limit(30),
     sb.from('antrian_lembur').select('shift,jenis,urutan,pekerja_id,awal').order('urutan'),
     sb.from('bantuan').select('pengganti_id,lama,diubah_at').eq('status','terisi').not('pengganti_id','is',null).order('diubah_at',{ascending:false}).limit(300),
-    sb.from('bantuan').select('id,hari,jam,lama,status,pengganti_id,ditolak,diterima_at,shift_asal,shift_tujuan,mulai_at').eq('shift_tujuan',cloud.me.shift).gte('hari',ui.today-120).order('mulai_at',{ascending:false}).limit(500),
+    sb.from('bantuan').select('id,hari,jam,lama,status,pengganti_id,ditolak,diterima_at,shift_asal,shift_tujuan,mulai_at,langsung').eq('shift_tujuan',cloud.me.shift).gte('hari',ui.today-120).order('mulai_at',{ascending:false}).limit(500),
     sb.from('jenis_cuti').select('nama,urut,potong_jatah,kategori,batas_hari').order('urut'),
     sb.from('tukar').select('id,pemohon_id,mitra_id,hari,hari_balas,status').in('status',['mitra','spv','ok']).order('hari')
   ]);
@@ -631,7 +631,7 @@ async function submitAuth(){
 }
 document.addEventListener('submit',e=>{if(e.target.id==='authform'){e.preventDefault();submitAuth()}});
 const need=r=>{if(r&&r.error)throw r.error;return r};
-const errText=e=>e&&e.message&&/Hanya SPV|sudah diputuskan|Jatah cuti|hari libur shift|Pengganti|Jabatan|dibatalkan|Isi nama|Shift peminta|Jam tidak|Tanggal di luar|bukan atas nama|sudah dimulai|Lembur ini|Menurut aturan|Isi nama|Jatah cuti harus|Tidak bisa menonaktifkan|Urutan berisi|Reset PIN sendiri|Cuti Anda|Pengajuan tidak ditemukan|Mitra|tukar|Tukar|Tanggal|Pada tanggal|Sudah ada|paling lama|Foto|Hanya bendahara|Hanya SPV|Tagihan ini|Unggah foto|Isi nominal|Isi keterangan|Saldo awal|Laporan ini|Bukan anggota|Catatan ini/.test(e.message)?e.message+'.':'Belum tersimpan. Periksa koneksi lalu coba lagi.';
+const errText=e=>e&&e.message&&/Hanya SPV|sudah diputuskan|Jatah cuti|hari libur shift|Pengganti|Jabatan|dibatalkan|Isi nama|Shift peminta|Jam tidak|Tanggal di luar|bukan atas nama|sudah dimulai|Lembur ini|Menurut aturan|Isi nama|Jatah cuti harus|Tidak bisa menonaktifkan|Urutan berisi|Reset PIN sendiri|Cuti Anda|Pengajuan tidak ditemukan|Mitra|tukar|Tukar|Tanggal|Pada tanggal|Sudah ada|paling lama|Foto|Hanya bendahara|Hanya SPV|Tagihan ini|Unggah foto|Isi nominal|Isi keterangan|Saldo awal|Laporan ini|Bukan anggota|Catatan ini|sudah tercatat lembur|Hanya bisa mencatat|Anggota tidak|Shift yang dibantu|Catatan lembur/.test(e.message)?e.message+'.':'Belum tersimpan. Periksa koneksi lalu coba lagi.';
 /* Mode contoh: server tiruan di HP supaya alur utama bisa dicoba tanpa menyimpan apa pun */
 const DJ={'08.00–16.00':[8,8],'16.00–00.00':[16,8],'00.00–08.00':[0,8],'16.00–20.00':[16,4],'20.00–00.00':[20,4]};
 function demoSync(){
@@ -672,6 +672,9 @@ const demoSb={
       if(p&&lama===b.lama&&roleFits(p,b.jabatan)&&!onLeave(pid,b.hari)&&!demoBentrok(pid,b))b.status='terisi';else{b.status='buka';b.pengganti_id=null;demoAuto(b)}
       return {data:null}}
     if(n==='tunjuk_pengganti'){const b=B(a.p_id);if(b)Object.assign(b,{status:'terisi',pengganti_id:a.p_pekerja,pengganti_nama:null,otomatis:false,diterima_at:null});return {data:null}}
+    if(n==='catat_lembur_langsung'){const p=cloud.people[a.p_pekerja],j=DJ[a.p_jam];if(!p)return demoErr('Pilih anggota dulu.');
+      const b={id:'dl'+Date.now(),hari:a.p_hari,shift_asal:a.p_shift_asal,shift_tujuan:me.shift,jabatan:p.jabatan,jam:a.p_jam,lama:j[1],mulai_at:new Date(2027,0,1+a.p_hari,j[0]).toISOString(),status:'terisi',pengganti_id:p.id,manual:true,langsung:true,otomatis:false,diterima_at:new Date().toISOString(),ditolak:[]};
+      if(demoBentrok(p.id,b))return demoErr(p.nama+' sudah tercatat lembur pada jam itu');cloud.bantuan.push(b);return {data:b.id}}
     if(n==='batal_permintaan_masuk'){const b=B(a.p_id);if(b)b.status='batal';return {data:null}}
     if(n==='terima_lembur'){const b=B(a.p_id);if(b)b.diterima_at=new Date().toISOString();return {data:null}}
     if(n==='tolak_lembur'){const b=B(a.p_id);if(b){b.ditolak=[...(b.ditolak||[]),me.id];b.status='buka';b.pengganti_id=null;demoAuto(b)}return {data:null}}
@@ -855,6 +858,7 @@ function lastStatus(pid,lama){
     if(lama&&h.lama!==lama)continue;
     const x=dm(h.hari),when=`${x.day} ${MN[MI(x.m)].slice(0,3)} · ${h.jam.replace(/\.00/g,'')}`;
     if(h.pengganti_id===pid&&h.status==='terisi'){
+      if(h.langsung)return {t:'Dicatat SPV',c:'ok',when};
       if(h.diterima_at)return {t:'Menerima',c:'ok',when};
       return new Date(h.mulai_at)>new Date()?{t:'Belum jawab',c:'warn',when}:{t:'Lembur',c:'gray',when};
     }
@@ -1235,13 +1239,13 @@ async function downloadRekap(m){
     cloud.busy=true;render();
     if(!window.XLSX)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
     let rows=cloud.hist;
-    if(!(store&&store.demo)){const r=need(await sb.from('bantuan').select('hari,jam,lama,status,pengganti_id,diterima_at,shift_asal,shift_tujuan').eq('shift_tujuan',me.shift).eq('status','terisi').gte('hari',a).lte('hari',b).order('hari'));rows=r.data}
+    if(!(store&&store.demo)){const r=need(await sb.from('bantuan').select('hari,jam,lama,status,pengganti_id,diterima_at,shift_asal,shift_tujuan,langsung').eq('shift_tujuan',me.shift).eq('status','terisi').gte('hari',a).lte('hari',b).order('hari'));rows=r.data}
     rows=rows.filter(h=>h.status==='terisi'&&h.hari>=a&&h.hari<=b&&h.pengganti_id);
     const team=teamOf(),tgl=d=>{const x=dm(d);return `${x.day} ${MN[MI(x.m)]} ${YR(x.m)}`};
     const kerja=(p,l)=>{let n=0;for(let d=Math.max(l.a,a);d<=Math.min(l.b,b);d++)if(duty(p.shift,d)!=='-')n++;return n};
     const ring=team.map(p=>{const mine=rows.filter(h=>h.pengganti_id===p.id),cut=db.leaves.filter(l=>l.owner===p.id&&l.st==='ok'&&l.b>=a&&l.a<=b);
       return {Nama:p.nama,Jabatan:ROLE[p.jabatan],'Lembur 4 jam (kali)':mine.filter(h=>h.lama===4).length,'Lembur 8 jam (kali)':mine.filter(h=>h.lama===8).length,'Total jam lembur':mine.reduce((s,h)=>s+h.lama,0),'Hari cuti':cut.reduce((s,l)=>s+kerja(p,l),0)}});
-    const det=rows.map(h=>({Tanggal:tgl(h.hari),Jam:h.jam,'Lama (jam)':h.lama,Nama:nameOf(h.pengganti_id),'Membantu shift':h.shift_asal,Jawaban:h.diterima_at?'Diterima':'Tidak dijawab'}));
+    const det=rows.map(h=>({Tanggal:tgl(h.hari),Jam:h.jam,'Lama (jam)':h.lama,Nama:nameOf(h.pengganti_id),'Membantu shift':h.shift_asal,Jawaban:h.langsung?'Dicatat SPV':h.diterima_at?'Diterima':'Tidak dijawab'}));
     const cuti=db.leaves.filter(l=>l.sh===me.shift&&l.b>=a&&l.a<=b).map(l=>({Nama:l.name,Jabatan:ROLE[l.role],Jenis:l.jenis||'Istirahat Tahunan',Mulai:tgl(l.a),Selesai:tgl(l.b),'Hari kerja':kerja(cloud.people[l.owner]||{shift:me.shift},l),Status:{ok:'Disetujui',wait:'Menunggu',no:'Ditolak'}[l.st]}));
     const wb=XLSX.utils.book_new(),add=(data,name,empty)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(data.length?data:[{Keterangan:empty}]),name);
     add(ring,'Ringkasan','Tidak ada data');add(det,'Lembur','Tidak ada lembur bulan ini');add(cuti,'Cuti','Tidak ada cuti bulan ini');
@@ -1446,12 +1450,34 @@ function extraKal(){
    Beri bantuan = shift lain kurang orang, Shift saya wajib mengirim pengganti
    Minta bantuan = Shift saya kurang orang karena cuti, minta ke shift lain
    Urutan = urutan giliran lembur */
+/* Catat lembur langsung (SPV): anggota lembur tanpa aplikasi. Langsung tercatat (tanpa tunjuk/terima),
+   masuk hitungan urutan dan jam lembur. Boleh tanggal lewat sampai 7 hari, bisa dibatalkan dalam 7 hari. */
+cloud.ll={open:false,who:'',tgl:'',opt:null,done:''};cloud.askLl=null;
+function llCard(){
+  const me=cloud.me,f=cloud.ll,t=todayReal(),min=Math.max(t-7,FIRST);
+  const rows=cloud.hist.filter(h=>h.langsung&&h.status==='terisi'&&h.hari>=t-7).sort((a,b)=>b.hari-a.hari).map(h=>`<div class="item"><div class="grow"><span class="dur j${h.lama}">${h.lama} jam</span><b>${fmtS(h.hari)} · ${esc(h.jam)}</b><div class="small">${esc(nameOf(h.pengganti_id))} · bantu Shift ${h.shift_asal}</div></div>${cloud.askLl===h.id?`<div class="row" style="gap:6px"><button class="mini" data-act="lltidak">Tidak</button><button class="mini danger" data-act="llya" data-v="${h.id}">Ya, batal</button></div>`:`<button class="mini danger" data-act="llbatal" data-v="${h.id}">Batalkan</button>`}</div>`).join('');
+  const daftar=rows?`<div class="subh" style="margin-top:12px">Dicatat 7 hari terakhir</div><div class="list">${rows}</div>`:'';
+  const done=f.done?`<div class="note ok">${esc(f.done)}</div>`:'';
+  if(!f.open)return `<section class="card">${done}<div class="small">Anggota lembur tapi tidak pakai Beregu? Catat di sini, langsung masuk urutan dan jam lembur.</div><button class="btn" data-act="llbuka">+ Catat lembur langsung</button>${daftar}</section>`;
+  if(!f.tgl||dayOfIso(f.tgl)<min)f.tgl=isoOf(Math.max(t,FIRST));
+  const d=dayOfIso(f.tgl),opts=d===null?[]:incomingOptions(d,me.shift);
+  if(f.opt==null||f.opt>=opts.length)f.opt=opts.length?0:null;
+  const team=Object.values(cloud.people).filter(p=>p.shift===me.shift&&p.aktif!==false);
+  const grp=[['spv','SPV'],['pm','Panelman'],['op','Operator']].map(([j,l])=>{const ps=team.filter(p=>p.jabatan===j).sort((a,b)=>a.nama.localeCompare(b.nama));return ps.length?`<optgroup label="${l}">${ps.map(p=>`<option value="${p.id}" ${f.who===p.id?'selected':''}>${esc(p.nama)}</option>`).join('')}</optgroup>`:''}).join('');
+  const list=opts.length?`<div class="field">Jam lembur sesuai aturan<div class="list">${opts.map((o,i)=>`<label class="item opt${f.opt===i?' on':''}"><input type="radio" name="llopt" data-llopt="${i}" ${f.opt===i?'checked':''}><div class="grow"><b>Shift ${o.asal} · ${o.jam}</b><div class="small">${redaksi(me.shift,o.asal,d,o.jam,o.bantu)} · ${o.lama} jam</div></div></label>`).join('')}</div></div>`
+    :`<div class="note">${d===null?'Pilih tanggal.':`Menurut aturan, pada ${fmt(d)} Shift ${me.shift} tidak dijadwalkan membantu shift lain.`}</div>`;
+  return `<section class="card" style="outline:2px solid var(--blue)"><h2>Catat lembur langsung</h2><div class="small">Langsung tercatat tanpa tunjuk dan tanpa Terima. Bisa untuk lembur yang sudah lewat, maksimal 7 hari.</div>
+  <label class="field">Anggota<select data-ll="who"><option value="">Pilih anggota</option>${grp}</select></label>
+  <label class="field">Tanggal<input type="date" data-ll="tgl" min="${isoOf(min)}" max="${isoOf(LAST)}" value="${f.tgl}"></label>
+  ${list}
+  <div class="row"><button class="mini" data-act="lltutup">Batal</button><button class="btn" style="flex:1" data-act="llsimpan" ${cloud.busy||!opts.length||!f.who?'disabled':''}>Catat langsung</button></div>${daftar}</section>`;
+}
 function lemburParts(){
   const me=cloud.me;
   const mine=cloud.bantuan.filter(b=>b.pengganti_id===me.id&&b.status==='terisi'&&b.hari>=ui.today);
   const mineHtml=mine.length?`<section class="card"><h2>Jadwal lembur saya</h2><div class="small">Tekan Terima kalau siap. Berhalangan? Tekan Tolak, sistem menunjuk orang berikutnya.</div><div class="list">${mine.map(myRow).join('')}</div></section>`:'';
   if(me.jabatan!=='spv')return {mineHtml};
-  const toMe=cloud.bantuan.filter(b=>b.shift_tujuan===me.shift&&(b.hari>=ui.today||(b.manual&&isSpvOf(me.shift)&&new Date(b.mulai_at).getTime()+864e5>Date.now())));
+  const toMe=cloud.bantuan.filter(b=>b.shift_tujuan===me.shift&&(!b.langsung&&(b.hari>=ui.today||(b.manual&&isSpvOf(me.shift)&&new Date(b.mulai_at).getTime()+864e5>Date.now()))));
   const beriOpen=openForMe().length;
   const fromMe=cloud.bantuan.filter(b=>b.shift_asal===me.shift&&b.shift_tujuan!==me.shift&&b.hari>=ui.today).sort((a,b)=>a.hari-b.hari||a.jam.localeCompare(b.jam));
   const viaApp=fromMe.filter(b=>shiftOnApp(b.shift_tujuan)),groups=orderGroups(fromMe.filter(b=>!shiftOnApp(b.shift_tujuan)));
@@ -1459,7 +1485,7 @@ function lemburParts(){
   const beri=`<section class="card lexp"><div class="lexph">${IC.team}<div><b>Shift lain minta bantuan ke Shift ${me.shift}</b><div class="small">Sistem menunjuk otomatis sesuai urutan lembur.</div></div></div></section>
   <section class="card"><div class="row"><h2>Permintaan masuk</h2>${beriOpen?`<span class="tag warn">${beriOpen} belum terisi</span>`:''}</div>
   ${toMe.length?`<div class="list">${toMe.map(b=>bantuanRow(b,true)).join('')}</div>`:`<div class="small">Belum ada shift lain yang minta bantuan ke Shift ${me.shift}.</div>`}</section>
-  ${cloud.formOpen?incomingCard():`<section class="card"><div class="small">Shift peminta belum memakai Beregu dan memintanya lewat WA atau telepon? Catat di sini supaya sistem langsung menunjuk orang Shift ${me.shift} sesuai urutan.</div><button class="btn" data-act="formbuka">+ Catat permintaan dari WA</button></section>`}`;
+  ${cloud.formOpen?incomingCard():`<section class="card"><div class="small">Shift peminta belum memakai Beregu dan memintanya lewat WA atau telepon? Catat di sini supaya sistem langsung menunjuk orang Shift ${me.shift} sesuai urutan.</div><button class="btn" data-act="formbuka">+ Catat permintaan dari WA</button></section>`}${llCard()}`;
   const minta=`<section class="card lexp"><div class="lexph">${IC.mega}<div><b>Shift ${me.shift} minta bantuan ke shift lain</b><div class="small">Muncul otomatis saat Shift ${me.shift} kekurangan orang karena cuti. Shift yang sudah memakai Beregu langsung ditunjuk sistem. Shift yang belum: kirim pesan WA lalu catat nama penggantinya.</div></div></div></section>
   ${batalCard()}
   <section class="card"><div class="row"><h2>Kebutuhan Shift ${me.shift}</h2><span>${need?`<span class="tag bad">${need} perlu order</span> `:''}${wait?`<span class="tag warn">${wait} menunggu nama</span>`:''}</span></div>
@@ -1985,6 +2011,15 @@ function extraAct(a,v){
     return true;
   }
   if(a==='ordubah'){cloud.edit[v]=true;render();return true}
+  if(a==='llbuka'||a==='lltutup'){Object.assign(cloud.ll,{open:a==='llbuka',done:''});render();return true}
+  if(a==='llbatal'){cloud.askLl=v;render();return true}
+  if(a==='lltidak'){cloud.askLl=null;render();return true}
+  if(a==='llya'){cloud.askLl=null;guarded(async()=>need(await sb.rpc('batal_permintaan_masuk',{p_id:v})));return true}
+  if(a==='llsimpan'){const f=cloud.ll,d=dayOfIso(f.tgl),o=d===null?null:incomingOptions(d,cloud.me.shift)[f.opt];
+    if(!f.who||!o){cloud.msg='Pilih anggota, tanggal, dan jam lembur.';render();return true}
+    const nm=nameOf(f.who).split(' ')[0];
+    guarded(async()=>need(await sb.rpc('catat_lembur_langsung',{p_pekerja:f.who,p_hari:d,p_shift_asal:o.asal,p_jam:o.jam}))).then(ok=>{if(ok){Object.assign(f,{open:false,who:'',opt:null,done:`Lembur ${nm} ${fmtS(d)} · ${o.jam} tercatat dan masuk urutan.`});render()}});
+    return true}
   if(a==='bbatal'){cloud.askBb=v;render();return true}
   if(a==='bbtidak'){cloud.askBb=null;render();return true}
   if(a==='bbya'){cloud.askBb=null;
@@ -2020,6 +2055,8 @@ document.addEventListener('change',e=>{
   const s=e.target.closest('select[data-pick]');if(s)cloud.pick[s.dataset.pick]=s.value;
   const f=e.target.closest('[data-form]');if(f){cloud.form[f.dataset.form]=f.value;if(f.dataset.form==='tgl'){cloud.form.opt=null;render()}}
   const o=e.target.closest('input[data-opt]');if(o){cloud.form.opt=+o.dataset.opt;render()}
+  const lf=e.target.closest('[data-ll]');if(lf){cloud.ll[lf.dataset.ll]=lf.value;if(lf.dataset.ll==='tgl')cloud.ll.opt=null;render()}
+  const lo=e.target.closest('input[data-llopt]');if(lo){cloud.ll.opt=+lo.dataset.llopt;render()}
 });
 document.addEventListener('input',e=>{const t=e.target.closest('input[data-luar]');if(t)cloud.luar[t.dataset.luar]=t.value});
 const ui={tab:'kal',m:0,view:'A',last:'A',today:0,pick:0,f:{sh:'A',role:'op',name:'',m:0,a:null,b:null}};
