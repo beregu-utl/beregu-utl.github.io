@@ -365,7 +365,7 @@ function cleanRoster(rows){
 }
 async function loadAll(){
   const [p,c,r,b,n,q,h,hs,jc,tk]=await Promise.all([
-    sb.from('pekerja').select('id,nama,shift,jabatan,aktif,jatah_cuti,user_id'),
+    sb.from('pekerja').select('id,nama,shift,jabatan,aktif,jatah_cuti,jatah_2026,user_id'),
     sb.from('cuti').select('id,pekerja_id,hari_mulai,hari_selesai,status,jenis').order('hari_mulai'),
     sb.from('roster').select('shift,spv,pm,op'),
     sb.from('bantuan').select('id,hari,shift_asal,shift_tujuan,jabatan,jam,ket,status,pengganti_id,pengganti_nama,manual,langsung,lama,mulai_at,otomatis,ditolak,diterima_at,dikirim_at,dialihkan_dari').neq('status','batal').gte('hari',ui.today-1).order('mulai_at'),
@@ -426,7 +426,7 @@ async function onSession(session){
   if(cloud.channel){sb.removeChannel(cloud.channel);cloud.channel=null}
   cloud.admin=undefined;cloud.allAkun=[];cloud.logAkun=[];
   if(!id){cloud.me=null;cloud.uid=null;store=null;db={roster:seed().roster,leaves:[]};cloud.bantuan=[];cloud.notif=[];render();return}
-  let {data,error}=await sb.from('pekerja').select('id,nama,shift,jabatan,aktif,jatah_cuti').eq('user_id',id).maybeSingle().then(x=>x,()=>({data:null,error:{offline:true}}));
+  let {data,error}=await sb.from('pekerja').select('id,nama,shift,jabatan,aktif,jatah_cuti,jatah_2026').eq('user_id',id).maybeSingle().then(x=>x,()=>({data:null,error:{offline:true}}));
   if(error){
     const x=readCache(),mine=x&&x.d.p.find(p=>p.user_id===id);
     if(!mine){cloud.authMsg='Tidak bisa terhubung. Periksa koneksi lalu coba lagi.';cloud.ready=true;render();return}
@@ -891,6 +891,8 @@ function kabarCard(max){
 const yearOf=d=>d<0?2026:2027;
 /* Cuti di tanggal merah libur nasional tidak memotong jatah (cuti bersama tetap memotong) */
 const liburNas=d=>!!(holidays[d]&&holidays[d].t==='L');
+/* jatah per tahun: 2026 pakai jatah_2026 (sisa resmi + cuti 2026 yang tercatat di app) */
+const jatahThn=(p,y)=>y===2026&&p.jatah_2026!=null?p.jatah_2026:(p.jatah_cuti??17);
 function usedDays(owner,year){
   const me=cloud.people[owner];if(!me)return 0;let n=0;
   db.leaves.forEach(l=>{if(l.owner!==owner||l.st==='no'||!potong(l.jenis))return;for(let d=l.a;d<=l.b;d++)if(yearOf(d)===year&&duty(me.shift,d)!=='-'&&!liburNas(d))n++});
@@ -899,7 +901,7 @@ function usedDays(owner,year){
 function quotaCard(){
   const me=cloud.people[cloud.uid];if(!me)return '';
   const years=yearOf(ui.today)===2026?[2026,2027]:[2027];
-  return `<section class="card"><h2>Sisa cuti Istirahat Tahunan</h2><div class="quota">${years.map(y=>{const u=usedDays(me.id,y),s=Math.max(0,me.jatah_cuti-u);return `<div><small>${y}</small><b>${s} hari</b><span class="small">terpakai ${u} dari ${me.jatah_cuti}</span></div>`}).join('')}</div><div class="small">Hanya hari kerja shift yang dihitung, tanggal merah libur nasional tidak. Pengajuan yang menunggu ikut dihitung. Jenis cuti lain tidak memotong jatah.</div></section>`;
+  return `<section class="card"><h2>Sisa cuti Istirahat Tahunan</h2><div class="quota">${years.map(y=>{const u=usedDays(me.id,y),s=Math.max(0,jatahThn(me,y)-u);return `<div><small>${y}</small><b>${s} hari</b><span class="small">${y===2026&&me.jatah_2026!=null?'sudah dikurangi cuti yang diajukan':`terpakai ${u} dari ${jatahThn(me,y)}`}</span></div>`}).join('')}</div><div class="small">Hanya hari kerja shift yang dihitung, tanggal merah libur nasional tidak. Pengajuan yang menunggu ikut dihitung. Jenis cuti lain tidak memotong jatah.</div></section>`;
 }
 const jabLabel=j=>j==='any'?'SPV/Panelman':ROLE[j];
 const roleFits=(p,j)=>p.jabatan===j||(j==='any'&&(p.jabatan==='spv'||p.jabatan==='pm'));
@@ -1781,7 +1783,7 @@ function profileCard(){
   return `<section class="card"><div class="who"><label class="avatar avpick" title="Ganti foto profil">${avatar(me.id,me.nama,62)}<span class="avcam" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13"><path d="M9 4h6l1.5 2H20a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3.5z" fill="currentColor"/><circle cx="12" cy="12.5" r="3.4" fill="var(--card)"/></svg></span><input type="file" accept="image/*" data-foto class="vh" aria-label="Ganti foto profil"></label><div><h2>${esc(me.nama)}</h2><div class="small">Shift ${esc(me.shift)} · ${ROLE[me.jabatan]}${loginNo()?` · login ${esc(loginNo())}`:''}</div></div></div>
   <div class="row" style="justify-content:flex-start;gap:8px"><label class="mini avbtn" ${cloud.fotoBusy?'aria-disabled="true"':''}>${cloud.fotoBusy?'Menyimpan…':has?'Ganti foto':'Pasang foto'}<input type="file" accept="image/*" data-foto class="vh"></label>${has?`<button class="mini danger" data-act="fotohapus" ${cloud.fotoBusy?'disabled':''}>Hapus foto</button>`:''}</div>
   ${cloud.fotoMsg?`<div class="small" role="status">${esc(cloud.fotoMsg)}</div>`:''}
-  <div class="quota">${years.map(y=>`<div><small>Sisa cuti ${y}</small><b>${Math.max(0,(me.jatah_cuti??17)-usedDays(me.id,y))} hari</b></div>`).join('')}</div></section>`;
+  <div class="quota">${years.map(y=>`<div><small>Sisa cuti ${y}</small><b>${Math.max(0,jatahThn(me,y)-usedDays(me.id,y))} hari</b></div>`).join('')}</div></section>`;
 }
 /* Khusus admin: kirim tes notifikasi HP ke satu orang yang dipilih */
 cloud.tes={who:'',busy:false,msg:''};
@@ -2479,7 +2481,9 @@ function renderCuti(){
   const lv=[...db.leaves].filter(l=>!(typeof store!=='undefined'&&store&&typeof cloud!=='undefined'&&cloud.me)||l.sh===cloud.me.shift).sort((a,b)=>a.a-b.a);
   return `<header><h1>Input Cuti</h1>${syncBadge()}</header>${extraCuti()}
   ${identityCard()}
-  <section class="card">${jenisField()}${monthNav('fmonth',m)}<div class="small">Ketuk tanggal mulai, lalu tanggal selesai.</div><div class="grid">${dowRow()}${blanks(m)}${cells}</div>
+  <section class="card">${jenisField()}${monthNav('fmonth',m)}${f.a===null?'<div class="small">Ketuk tanggal mulai, lalu tanggal selesai. Boleh lintas bulan.</div>'
+    :f.b===null?`<div class="note pilih" role="status"><b>Mulai ${fmt(f.a)}.</b> Sekarang ketuk tanggal selesai${dm(f.a).m===m?', geser ke bulan berikutnya kalau lintas bulan':''}.</div>`
+    :`<div class="note pilih ok" role="status"><b>${fmt(f.a)}${f.b!==f.a?' s/d '+fmt(f.b):''}</b> terpilih${dm(f.a).m!==m||dm(f.b).m!==m?' (lintas bulan, tetap tersimpan)':''}.</div>`}<div class="grid">${dowRow()}${blanks(m)}${cells}</div>
   <div class="legend"><span><i class="av av-ok lg">✓</i>Aman cuti</span><span><i class="av av-warn lg">!</i>Butuh pengganti</span><span><i class="av av-bad lg">✕</i>Sudah kurang</span><span><i class="dot" style="background:var(--p-bg)"></i>Pagi</span><span><i class="dot" style="background:var(--s-bg)"></i>Sore</span><span><i class="dot" style="background:var(--m-bg)"></i>Malam</span><span><i class="dot" style="background:var(--o-bg);box-shadow:inset 0 0 0 1px var(--mute)"></i>Libur shift</span></div></section>
   <section class="card"><h2>Hasil cek</h2>${f.a===null?'<div class="small">Pilih tanggal dulu.</div>':verdict}${typeof lemburBentrokCuti==='function'?lemburBentrokCuti(f):''}
   ${rows.length?`<div class="list">${rows.map(r=>`<div class="item"><span class="tag ${cls(r.x)}">${r.x}</span><div class="grow"><b>${fmt(r.d)}</b>${holidays[r.d]?` <span class="small">· ${esc(holidays[r.d].n)}</span>`:''}${r.s.total?coverHtml(f.sh,r.d,r.s):''}</div><span class="tag ${r.s.total?'warn':'ok'}">${r.s.total?'Pengganti':'Aman'}</span></div>`).join('')}</div>`:''}
