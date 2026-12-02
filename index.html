@@ -315,7 +315,7 @@ const CYCLE='-PPP-MMM-SSS';
 const OFFSET={A:5,B:2,C:11,D:8};
 const DUTY={P:'Pagi',S:'Sore',M:'Malam','-':'Libur'};
 const ROLE={spv:'SPV',pm:'Panelman',op:'Operator'};
-const HOL=[[1,1,'L','Tahun Baru 2027 Masehi'],[1,5,'L','Isra Mikraj Nabi Muhammad SAW'],[2,5,'C','Cuti Bersama Imlek'],[2,6,'L','Tahun Baru Imlek 2578 Kongzili'],[3,8,'L','Hari Suci Nyepi (Saka 1949)'],[3,9,'C','Cuti Bersama Idulfitri'],[3,10,'L','Idulfitri 1448 H'],[3,11,'L','Idulfitri 1448 H'],[3,12,'C','Cuti Bersama Idulfitri'],[3,15,'C','Cuti Bersama Idulfitri'],[3,25,'C','Cuti Bersama Wafat Yesus Kristus'],[3,26,'L','Wafat Yesus Kristus'],[3,28,'L','Kebangkitan Yesus Kristus (Paskah)'],[5,1,'L','Hari Buruh Internasional'],[5,6,'L','Kenaikan Yesus Kristus'],[5,17,'L','Iduladha 1448 H'],[5,18,'C','Cuti Bersama Iduladha'],[5,19,'C','Cuti Bersama Waisak'],[5,20,'L','Hari Raya Waisak 2571 BE'],[6,1,'L','Hari Lahir Pancasila'],[6,6,'L','1 Muharam 1449 H'],[8,15,'L','Maulid Nabi Muhammad SAW'],[8,17,'L','Proklamasi Kemerdekaan RI'],[12,24,'C','Cuti Bersama Natal'],[12,25,'L','Kelahiran Yesus Kristus (Natal)'],[12,26,'L','Isra Mikraj Nabi Muhammad SAW']];
+const HOL=[[-1,24,'C','Cuti Bersama Natal'],[-1,25,'L','Kelahiran Yesus Kristus (Natal)'],[1,1,'L','Tahun Baru 2027 Masehi'],[1,5,'L','Isra Mikraj Nabi Muhammad SAW'],[2,5,'C','Cuti Bersama Imlek'],[2,6,'L','Tahun Baru Imlek 2578 Kongzili'],[3,8,'L','Hari Suci Nyepi (Saka 1949)'],[3,9,'C','Cuti Bersama Idulfitri'],[3,10,'L','Idulfitri 1448 H'],[3,11,'L','Idulfitri 1448 H'],[3,12,'C','Cuti Bersama Idulfitri'],[3,15,'C','Cuti Bersama Idulfitri'],[3,25,'C','Cuti Bersama Wafat Yesus Kristus'],[3,26,'L','Wafat Yesus Kristus'],[3,28,'L','Kebangkitan Yesus Kristus (Paskah)'],[5,1,'L','Hari Buruh Internasional'],[5,6,'L','Kenaikan Yesus Kristus'],[5,17,'L','Iduladha 1448 H'],[5,18,'C','Cuti Bersama Iduladha'],[5,19,'C','Cuti Bersama Waisak'],[5,20,'L','Hari Raya Waisak 2571 BE'],[6,1,'L','Hari Lahir Pancasila'],[6,6,'L','1 Muharam 1449 H'],[8,15,'L','Maulid Nabi Muhammad SAW'],[8,17,'L','Proklamasi Kemerdekaan RI'],[12,24,'C','Cuti Bersama Natal'],[12,25,'L','Kelahiran Yesus Kristus (Natal)'],[12,26,'L','Isra Mikraj Nabi Muhammad SAW']];
 
 /* Hari ke-0 = 1 Jan 2027. Kalender dimulai 28 Nov 2026 (hari -34). Bulan -2 = Nov 2026, -1 = Des 2026. */
 HOL.push([-1,24,'C','Cuti Bersama Natal'],[-1,25,'L','Kelahiran Yesus Kristus (Natal)']);
@@ -869,15 +869,17 @@ function kabarCard(max){
   ${lama.length?`<details class="ordmsg" data-lama${cloud.lamaOpen?' open':''}><summary>Kabar lama (${lama.length})</summary><div class="list" style="opacity:.75">${lama.map(item).join('')}</div></details>`:''}</section>`;
 }
 const yearOf=d=>d<0?2026:2027;
+/* Cuti di tanggal merah libur nasional tidak memotong jatah (cuti bersama tetap memotong) */
+const liburNas=d=>!!(holidays[d]&&holidays[d].t==='L');
 function usedDays(owner,year){
   const me=cloud.people[owner];if(!me)return 0;let n=0;
-  db.leaves.forEach(l=>{if(l.owner!==owner||l.st==='no'||!potong(l.jenis))return;for(let d=l.a;d<=l.b;d++)if(yearOf(d)===year&&duty(me.shift,d)!=='-')n++});
+  db.leaves.forEach(l=>{if(l.owner!==owner||l.st==='no'||!potong(l.jenis))return;for(let d=l.a;d<=l.b;d++)if(yearOf(d)===year&&duty(me.shift,d)!=='-'&&!liburNas(d))n++});
   return n;
 }
 function quotaCard(){
   const me=cloud.people[cloud.uid];if(!me)return '';
   const years=yearOf(ui.today)===2026?[2026,2027]:[2027];
-  return `<section class="card"><h2>Sisa cuti Istirahat Tahunan</h2><div class="quota">${years.map(y=>{const u=usedDays(me.id,y),s=Math.max(0,me.jatah_cuti-u);return `<div><small>${y}</small><b>${s} hari</b><span class="small">terpakai ${u} dari ${me.jatah_cuti}</span></div>`}).join('')}</div><div class="small">Hanya hari kerja shift yang dihitung. Pengajuan yang menunggu ikut dihitung. Jenis cuti lain tidak memotong jatah.</div></section>`;
+  return `<section class="card"><h2>Sisa cuti Istirahat Tahunan</h2><div class="quota">${years.map(y=>{const u=usedDays(me.id,y),s=Math.max(0,me.jatah_cuti-u);return `<div><small>${y}</small><b>${s} hari</b><span class="small">terpakai ${u} dari ${me.jatah_cuti}</span></div>`}).join('')}</div><div class="small">Hanya hari kerja shift yang dihitung, tanggal merah libur nasional tidak. Pengajuan yang menunggu ikut dihitung. Jenis cuti lain tidak memotong jatah.</div></section>`;
 }
 const jabLabel=j=>j==='any'?'SPV/Panelman':ROLE[j];
 const roleFits=(p,j)=>p.jabatan===j||(j==='any'&&(p.jabatan==='spv'||p.jabatan==='pm'));
@@ -2314,7 +2316,7 @@ function renderCuti(){
   const bad=rows.filter(r=>r.s.total);
   const verdict=!rows.length?`<div class="note">Tanggal terpilih jatuh pada hari libur shift. Tidak perlu cuti.</div>`:bad.length?`<div class="note">${rows.length} hari cuti, ${bad.length} hari butuh pengganti lembur.</div>`:`<div class="note ok">${rows.length} hari cuti. Man power tetap memenuhi minimum.</div>`;
   const load=overtimeLoad(),mx=Math.max(1,...Object.values(load));
-  const lv=[...db.leaves].sort((a,b)=>a.a-b.a);
+  const lv=[...db.leaves].filter(l=>!(typeof store!=='undefined'&&store&&typeof cloud!=='undefined'&&cloud.me)||l.sh===cloud.me.shift).sort((a,b)=>a.a-b.a);
   return `<header><h1>Input Cuti</h1>${syncBadge()}</header>${extraCuti()}
   ${identityCard()}
   <section class="card">${jenisField()}${monthNav('fmonth',m)}<div class="small">Ketuk tanggal mulai, lalu tanggal selesai.</div><div class="grid">${dowRow()}${blanks(m)}${cells}</div>
