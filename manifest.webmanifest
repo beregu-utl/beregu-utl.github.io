@@ -1,9 +1,9 @@
-{
+﻿{
   "name": "Beregu",
   "short_name": "Beregu",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0E2A30",
+  "background_color": "#0E2A47",
   "theme_color": "#0E2A30",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

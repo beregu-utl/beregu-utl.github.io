@@ -2249,6 +2249,8 @@ function waText(sh,d,s){
   return `Permintaan bantuan man power\nShift ${sh} kurang ${shortText(s)}\n${fmt(d)} · ${DUTY[x]} ${JAM[x]}\n\nMohon siapkan pengganti sejabatan:\n${helpers(sh,d).map(h=>`• Shift ${h.sh}: ${h.jam}`).join('\n')}`;
 }
 function coverHtml(sh,d,s){
+  /* Akun operator/panelman: cukup tahu kurang orang; shift tujuan dan pesan WA hanya untuk SPV */
+  if(typeof cloud!=='undefined'&&cloud.me&&cloud.me.jabatan!=='spv')return `<div class="small">Kurang ${shortText(s)}. Pengganti diatur sistem dan SPV setelah cuti disetujui.</div>`;
   const t=waText(sh,d,s);
   return `<div class="small">Kurang ${shortText(s)}. ${coverPlan(sh,d,s)}</div><details class="wa" data-k="${sh}-${d}"><summary>Pesan WA</summary><div class="wamsg">${esc(t)}</div><a class="mini walink" href="https://wa.me/?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">Buka di WhatsApp</a></details>`;
 }
