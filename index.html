@@ -408,6 +408,10 @@ function applyData(d){
   c.data.forEach(x=>{const o=people[x.pekerja_id];if(o)leaves.push({id:x.id,name:o.nama,sh:o.shift,role:o.jabatan,a:x.hari_mulai,b:x.hari_selesai,st:x.status,owner:x.pekerja_id,jenis:x.jenis})});
   cloud.people=people;cloud.bantuan=b.data;cloud.notif=n.data;cloud.roster=r.data;
   if(people[cloud.uid])cloud.me=people[cloud.uid];
+  /* Catat sekali per pembukaan: dibuka dari ikon terpasang atau dari browser. Hanya admin aplikasi yang bisa membacanya */
+  if(cloud.me&&!cloud.bukaDicatat){cloud.bukaDicatat=true;try{const ua=navigator.userAgent||'';
+    sb.rpc('catat_buka',{p_terpasang:!!((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true),
+      p_hp:/iPhone|iPad|iPod/.test(ua)?'iPhone':/Android/.test(ua)?'Android':'Komputer'}).then(()=>{},()=>{})}catch(e){}}
   db={roster:cloud.rosterTimer?db.roster:cleanRoster(r.data),leaves};
 }
 function queueReload(){clearTimeout(cloud.reload);cloud.reload=setTimeout(()=>loadAll().catch(()=>{cloud.state='error';render()}),250)}
@@ -562,6 +566,7 @@ function startDemo(role){
     const no=['747786','747263','748312','750267','753493','746216','752874','751389','751427','752758','752872','756445','39021455','39021907','a15'];
     cloud.allAkun=Object.values(cloud.people).map((p,i)=>({pekerja_id:p.id,nomor:no[i]||('7'+(51300+i*37)),nama:p.nama,shift:p.shift,jabatan:p.jabatan,aktif:true,sudah_aktif:p.shift==='A'?!['o15','p6'].includes(p.id):p.id==='b7'}));
     cloud.lupa=[{pekerja_id:'c9',dibuat_at:ago(12)}];
+    cloud.pasang={};cloud.allAkun.filter(x=>x.sudah_aktif).forEach((x,i)=>{if(i%4===3)return;cloud.pasang[x.pekerja_id]=i%3===2?{browser_at:ago(30+i*7),hp:'Android'}:{terpasang_at:ago(20+i*9),hp:i%2?'iPhone':'Android'}});
     cloud.logAkun=[{id:'g1',pekerja_id:'o12',oleh_id:'o9',peran:'admin',jenis:'reset',dibuat_at:ago(60*26)},{id:'g2',pekerja_id:'p6',oleh_id:'s1',peran:'spv',jenis:'reset',dibuat_at:ago(60*50)}];
     cloud.notif.unshift({id:'n9',judul:'Lupa PIN',isi:'Soni Alamzah (Operator, Shift C) lupa PIN. Buka Profil › Admin aplikasi untuk membuat kode baru.',dibaca:false,dibuat_at:ago(12)});
   }
@@ -681,7 +686,10 @@ function demoAuto(b){
 const demoErr=m=>({error:{message:m}});
 function demoKabar(sh,judul,isi){if(!cloud.nbox)return;(cloud.nbox[sh]=cloud.nbox[sh]||[]).unshift({id:'dn'+Date.now()+Math.random().toString(36).slice(2,6),judul,isi,dibaca:false,dibuat_at:new Date().toISOString()})}
 const demoTgl=(d,j)=>`${fmt(d)}, ${j}`;
-function demoKabarOrang(b){if(b.pengganti_id)demoKabar(b.pengganti_id,b.otomatis?'Anda ditunjuk lembur sesuai urutan':'Anda ditunjuk lembur oleh SPV',`${demoTgl(b.hari,b.jam)} (${b.lama} jam) membantu Shift ${b.shift_asal} sebagai ${jabLabel(b.jabatan)}. Berhalangan? Tekan Tolak di aplikasi.`)}
+function demoKabarOrang(b){if(!b.pengganti_id)return;demoKabar(b.pengganti_id,b.otomatis?'Anda ditunjuk lembur sesuai urutan':'Anda ditunjuk lembur oleh SPV',`${demoTgl(b.hari,b.jam)} (${b.lama} jam) membantu Shift ${b.shift_asal} sebagai ${jabLabel(b.jabatan)}. Berhalangan? Tekan Tolak di aplikasi.`);
+  /* Rekan sejabatan di shift itu (bukan SPV, bukan yang ditunjuk) ikut dikabari siapa yang dapat jatah */
+  Object.values(cloud.people).filter(p=>p.shift===b.shift_tujuan&&p.jabatan!=='spv'&&p.id!==b.pengganti_id&&(p.jabatan===b.jabatan||(b.jabatan==='any'&&p.jabatan==='pm')))
+    .forEach(p=>demoKabar(p.id,'Info lembur '+jabLabel(b.jabatan),`Shift ${b.shift_asal} butuh 1 ${jabLabel(b.jabatan)}, ${demoTgl(b.hari,b.jam)} (${b.lama} jam). Jatahnya ${nameOf(b.pengganti_id)} ${b.otomatis?'sesuai urutan':'(ditunjuk SPV)'}. Bantu ingatkan ya.`))}
 function demoTunjuk(b){demoAuto(b);if(b.pengganti_id){demoKabar(b.shift_tujuan,'Lembur ditunjuk sesuai urutan',`${nameOf(b.pengganti_id)} lembur ${demoTgl(b.hari,b.jam)} membantu Shift ${b.shift_asal}.`);demoKabarOrang(b)}}
 /* Cuti disetujui: lembur orang itu di tanggal cuti dilepas lalu dialihkan sesuai urutan */
 function demoLepasCuti(l){
@@ -1011,7 +1019,7 @@ function urutanCard(){
   };
   return `<section class="card"><h2>Urutan lembur Shift ${me.shift}</h2>
   <div class="jlegend"><div class="j4"><b>4 jam</b><span>16–20 · 20–00</span></div><div class="j8"><b>8 jam</b><span>08–16 · 16–00 · 00–08</span></div></div>
-  <div class="small">Yang gilirannya paling sedikit ditunjuk lebih dulu, kalau sama ikut nomor urut. 4 jam dan 8 jam dihitung terpisah. Yang baru lembur (4 atau 8 jam) dilewati dulu sampai 48 jam, tanpa turun urutan. ▶ menandai orang berikutnya.</div>
+  <div class="small">Yang gilirannya paling sedikit ditunjuk lebih dulu, kalau sama ikut nomor urut. 4 jam dan 8 jam dihitung terpisah. Yang baru lembur (4 atau 8 jam) dilewati dulu sampai 48 jam, tanpa turun urutan. ▶ menandai orang berikutnya. Saat ada yang ditunjuk, rekan sejabatan di shift ini ikut dapat kabar siapa yang dapat jatah, supaya bisa saling mengingatkan.</div>
   ${[['op','Operator'],['pm','Panelman'],['spv','SPV']].sort((a,b)=>(b[0]===me.jabatan)-(a[0]===me.jabatan)).map(([j,l])=>group(j,l)).join('')}</section>`;
 }
 const orderText=b=>`Permintaan bantuan man power\nShift ${b.shift_asal} ${phaseName(cyc(b.shift_asal,b.hari))} kurang 1 ${jabLabel(b.jabatan)}\n${FULL[wd(b.hari)]}, ${dm(b.hari).day} ${mname(dm(b.hari).m)} · ${b.jam} (${b.lama} jam)\n\nSesuai aturan, Shift ${b.shift_tujuan} ${ruleKet(b)}. Mohon siapkan 1 ${jabLabel(b.jabatan)} pengganti dan kabari namanya.\nTerima kasih.`;
@@ -1386,18 +1394,25 @@ function adminAct(a,v){
 /* Admin aplikasi: reset kode dan tambah anggota di semua shift. Server mencatat dan mengabari orangnya + SPV shift itu */
 cloud.allAkun=[];cloud.logAkun=[];cloud.adm={sh:'A',nama:'',nomor:'',jab:'op',q:'',tanya:null};
 async function loadAdmin(){
-  const [a,l,g]=await Promise.all([sb.rpc('admin_semua_akun'),sb.rpc('daftar_lupa_pin'),sb.rpc('riwayat_akun')]);
+  const [a,l,g,ps]=await Promise.all([sb.rpc('admin_semua_akun'),sb.rpc('daftar_lupa_pin'),sb.rpc('riwayat_akun'),sb.rpc('admin_status_pasang')]);
   if(!a.error)cloud.allAkun=a.data||[];
+  if(!ps.error){cloud.pasang={};(ps.data||[]).forEach(x=>cloud.pasang[x.pekerja_id]=x)}
   if(!l.error)cloud.lupa=l.data||[];
   if(!g.error)cloud.logAkun=g.data||[];
 }
+/* Status pasang: hanya terlihat oleh admin aplikasi */
+const tglPasang=t=>new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+function pasangTxt(id){const s=(cloud.pasang||{})[id];
+  if(!s)return ' · <span class="small">belum buka app sejak dicatat</span>';
+  if(s.terpasang_at)return ` · <b style="color:var(--ok,#15803d)">terpasang</b> (${esc(s.hp||'')}, dibuka ${tglPasang(s.terpasang_at)})`;
+  return ` · <b style="color:var(--bad,#b91c1c)">lewat browser</b> (${esc(s.hp||'')}, dibuka ${tglPasang(s.browser_at)})`}
 function adminCard(){
   if(!cloud.admin||!cloud.me)return '';
   const A=cloud.adm,me=cloud.me,q=A.q.trim().toLowerCase();
   const rows=cloud.allAkun.filter(x=>q?(x.nama.toLowerCase().includes(q)||x.nomor.includes(q)):x.shift===A.sh);
   const lupa=(cloud.lupa||[]).map(l=>cloud.allAkun.find(x=>x.pekerja_id===l.pekerja_id)).filter(Boolean);
   const item=x=>{const self=x.pekerja_id===me.id,tanya=A.tanya===x.pekerja_id;
-    return `<div class="item mem"><div class="mtop">${avatar(x.pekerja_id,x.nama,32)}<div class="grow"><b>${esc(x.nama)}</b>${self?' <span class="small">(Anda)</span>':''}<div class="small">Shift ${x.shift} · ${ROLE[x.jabatan]} · login ${esc(x.nomor)} · ${x.sudah_aktif?'akun aktif':'belum aktivasi'}${x.aktif?'':' · nonaktif'}</div></div></div>
+    return `<div class="item mem"><div class="mtop">${avatar(x.pekerja_id,x.nama,32)}<div class="grow"><b>${esc(x.nama)}</b>${self?' <span class="small">(Anda)</span>':''}<div class="small">Shift ${x.shift} · ${ROLE[x.jabatan]} · login ${esc(x.nomor)} · ${x.sudah_aktif?'akun aktif':'belum aktivasi'}${x.aktif?'':' · nonaktif'}${x.sudah_aktif?pasangTxt(x.pekerja_id):''}</div></div></div>
     ${self?'':tanya?`<div class="note" style="display:flex;flex-direction:column;gap:8px"><span>${x.sudah_aktif?`Buat kode baru untuk ${esc(x.nama)}? Akunnya langsung keluar dari semua HP dan harus aktivasi ulang.`:`Buat kode aktivasi baru untuk ${esc(x.nama)}? Kode lama tidak berlaku.`} ${esc(x.nama.split(' ')[0])} dan SPV Shift ${x.shift} akan dikabari.</span><div class="row" style="justify-content:flex-start"><button class="mini" data-act="gtidak">Batal</button><button class="mini danger" data-act="gya" data-v="${x.pekerja_id}" ${cloud.busy?'disabled':''}>Ya, buat kode baru</button></div></div>`
     :`<div class="acts"><button class="mini" data-act="gtanya" data-v="${x.pekerja_id}">${x.sudah_aktif?'Reset PIN':'Kode baru'}</button></div>`}</div>`};
   const jabSel=`<select data-gadm="jab">${[['op','Operator'],['pm','Panelman'],['spv','SPV']].map(([v,l])=>`<option value="${v}" ${A.jab===v?'selected':''}>${l}</option>`).join('')}</select>`;
@@ -1407,6 +1422,8 @@ function adminCard(){
   ${lupa.length?`<div class="field"><b>Minta reset PIN</b><div class="list">${lupa.map(item).join('')}</div></div>`:''}
   <label class="field">Cari nama atau nomor<input data-gadm="q" value="${esc(A.q)}" autocomplete="off" inputmode="search" placeholder="Semua shift"></label>
   ${q?'':`<div class="seg" role="group" aria-label="Pilih shift">${['A','B','C','D'].map(s=>`<button class="${A.sh===s?'on':''}" data-act="gsh" data-v="${s}" aria-pressed="${A.sh===s}">Shift ${s}</button>`).join('')}</div>`}
+  ${q||!cloud.pasang?'':(()=>{const ak=rows.filter(x=>x.sudah_aktif&&x.aktif),P=cloud.pasang,t=ak.filter(x=>P[x.pekerja_id]&&P[x.pekerja_id].terpasang_at).length,br=ak.filter(x=>P[x.pekerja_id]&&!P[x.pekerja_id].terpasang_at).length;
+    return ak.length?`<div class="small">Shift ${A.sh}: ${t} terpasang, ${br} lewat browser, ${ak.length-t-br} belum tercatat, dari ${ak.length} akun aktif. Hanya Anda yang melihat ini.</div>`:''})()}
   <div class="list team">${rows.length?rows.map(item).join(''):'<div class="small">Tidak ada yang cocok.</div>'}</div>
   <div class="field"><b>Tambah anggota ke Shift ${A.sh}</b>
   <label class="field">Nama<input data-gadm="nama" maxlength="60" autocomplete="off" value="${esc(A.nama)}"></label>
