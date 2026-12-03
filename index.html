@@ -2161,6 +2161,25 @@ function rotCard(){
   ${semua?[2,3,4,5,6].map(i=>blok(k+i,'Periode '+(i+1))).join(''):''}
   <button class="mini" style="margin-top:10px" data-act="rotsemua">${semua?'Tutup jadwal lengkap':'Lihat jadwal lengkap 14 bulan'}</button></div></details>`;
 }
+/* Panduan minta ke antar shift: digambar dari HELP + rotasi, jadi selalu sama dengan aturan app dan server.
+   Label pembantu memakai sebutan di lapangan: "Malam 3 ngawali" = shift yang malam ini ngawali sebelum malam ketiga. */
+const SH_WARNA={A:['#1E6FD9','#fff'],B:['#F2B705','#2B2100'],C:['#2E9B4A','#fff'],D:['#D2691E','#fff']};
+const PAND_LABEL={9:['Pagi 3','Malam 3'],10:['Pagi 1','Malam 1'],11:['Pagi 2','Malam 2'],1:['Off Pagi'],2:['Sore 3'],3:['Off Sore'],5:['Sore 2'],6:['Sore 3'],7:['Off Pagi']};
+function panduanAntar(){
+  const X=cloud.pandSh||(cloud.me&&cloud.me.shift)||'A';
+  const bul=s=>`<span style="display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:${SH_WARNA[s][0]};color:${SH_WARNA[s][1]};font-size:12px;font-weight:800;flex:none">${s}</span>`;
+  const chip=k=>/nerus/i.test(k)?'<span style="border:1.5px solid var(--fg);border-radius:99px;padding:0 7px;font-size:11px;font-weight:700">Nerus</span>'
+    :/ngawali/i.test(k)?'<span style="background:var(--fg);color:var(--bg,#fff);border-radius:99px;padding:1px 7px;font-size:11px;font-weight:700">Ngawali</span>':'';
+  const grup=[['Malam',4,'var(--blue)'],['Sore',8,'var(--red)'],['Pagi',0,'var(--amber)']];
+  const baris=(nama,base,n)=>{const k=base+n;let d=0;while(cyc(X,d)!==k&&d<24)d++;
+    const hs=(HELP[k]||[]).map(([p,jam,h,ket],i)=>{const s=atPhase(d,p);return `<div style="display:flex;align-items:center;gap:6px;min-height:26px">${bul(s)}<span style="font-weight:600">${PAND_LABEL[k][i]}</span>${chip(ket)}<span class="small" style="margin-left:auto">${jam.replace('.00','').replace('.00','')}</span></div>`}).join('');
+    return `<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line,rgba(0,0,0,.08))"><span style="background:${SH_WARNA[X][0]}22;border-radius:8px;padding:6px 8px;font-weight:700;font-size:13px;min-width:74px;text-align:center">${X}${n} ${nama}</span><div style="flex:1;min-width:0">${hs}</div></div>`};
+  return `<section class="card"><h2>Panduan minta ke antar shift</h2>
+  <div class="small">Pilih shift yang kurang orang. Tiap baris: saat shift itu dinas di posisi tersebut, shift mana yang dimintai bantuan dan jam berapa.</div>
+  <div class="seg" role="group" aria-label="Pilih shift" style="margin:8px 0">${SHIFTS.map(s=>`<button class="${X===s?'on':''}" data-act="pandsh" data-v="${s}" aria-pressed="${X===s}" style="${X===s?`background:${SH_WARNA[s][0]};color:${SH_WARNA[s][1]}`:''}">Shift ${s}</button>`).join('')}</div>
+  ${grup.map(([g,base,w])=>`<div style="border-left:4px solid ${w};padding-left:10px;margin-top:10px"><div style="font-weight:800;color:${w};font-size:12px;letter-spacing:.08em">${g.toUpperCase()}</div>${[1,2,3].map(n=>baris(g,base,n)).join('')}</div>`).join('')}
+  <div class="small" style="margin-top:8px">Nerus = lanjut setelah dinas sendiri. Ngawali = masuk lebih awal sebelum dinas sendiri. Off = sedang libur, masuk khusus.</div></section>`;
+}
 /* Aturan penunjukan lembur: samakan dengan privat.tunjuk_otomatis, privat.kabari_rekan, JEDA_JAM, JARAK_TUNJUK */
 function aturanLembur(){
   const it=(t,s)=>`<div class="item"><span class="tag ok">${t}</span><div class="grow">${s}</div></div>`;
@@ -2179,7 +2198,7 @@ function aturanLembur(){
 function pageAtur(){
   if(!store||!cloud.me)return renderAturan();
   return `<header><h1>Profil</h1>${syncBadge()}</header>${profileCard()}${rotCard()}${kasCard()}${akunCard()}${extraAtur()}${adminCard()}
-  <details class="fold" data-fold="atur" ${cloud.aturOpen?'open':''}><summary>Aturan shift</summary><div class="foldbody">${aturanBody()}${aturanLembur()}</div></details>
+  <details class="fold" data-fold="atur" ${cloud.aturOpen?'open':''}><summary>Aturan shift</summary><div class="foldbody">${aturanBody()}${panduanAntar()}${aturanLembur()}</div></details>
   ${cloud.outAsk?`<section class="card"><b>Keluar dari akun ini?</b><div class="row"><button class="mini" data-act="keluarbatal">Batal</button><button class="mini danger" data-act="logout">Ya, keluar</button></div></section>`:'<button class="btn" style="background:var(--red-bg);color:var(--red)" data-act="keluar">Keluar</button>'}`;
 }
 async function savePin(){
@@ -2226,6 +2245,7 @@ function extraPage(t){
   return renderKal();
 }
 function extraAct(a,v){
+  if(a==='pandsh'){cloud.pandSh=v;render();return true}
   if(a==='tab'&&v==='kabar')setTimeout(markRead,1500);
   if(a==='push'){enablePush();return true}
   if(a==='pushtes'){const f=cloud.tes;if(f.busy||!f.who)return true;f.busy=true;f.msg='';render();
