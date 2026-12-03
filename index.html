@@ -1134,6 +1134,8 @@ function bacaWa(teks,mine){
   const baris=String(teks||'').replace(/\r/g,'').replace(/[*_~]/g,'').split('\n');
   for(let i=0;i<baris.length;i++){
     let l=baris[i].trim();if(!l)continue;
+    /* pesan baru mulai: tanggal & peminta dari pesan sebelumnya tidak boleh terbawa */
+    if(/^(assalam|request\s*lembur|permintaan\s*lembur)/i.test(l)){tgl=null;asal=null;blok=null;continue}
     const dm_=l.match(/\b(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})\b/)||l.match(/\b(\d{1,2})-(\d{1,2})-(\d{4})\b/);
     /* Baris tanggal bisa sekaligus berisi permintaan: "Tgl 4/12/2026 A1P ➡️ 1 operator shift D (Off pagi)".
        Tanggal & shift peminta diambil dulu, sisanya dibaca sebagai permintaan. Beberapa pesan boleh ditempel sekaligus. */
@@ -1144,6 +1146,10 @@ function bacaWa(teks,mine){
       if(k){asal=k[1].toUpperCase();l=kepala.slice(k.index+k[0].length)+(si<0?'':sisa.slice(si))}
       else{const k2=si<0?null:sisa.slice(si).match(/^shift\s*([A-D])\s*\d\s*[PSM]\b/i);asal=k2?k2[1].toUpperCase():null;if(k2)l=sisa.slice(si+k2[0].length)}
       if(!/shift\s*[A-D]/i.test(l))continue}
+    /* tanggal yang tidak bisa dibaca ("Tgl 4 Des", "Besok"): kosongkan, jangan pakai tanggal sebelumnya */
+    else if(/^(tgl|tanggal|hari)\b/i.test(l)||/\b\d{1,2}\s*(jan|feb|mar|apr|mei|jun|jul|ag|sep|okt|nov|des)/i.test(l)){
+      tgl=null;const k=l.match(/\b([A-D])\s*\d\s*[PSM]\b/i);asal=k?k[1].toUpperCase():null;blok=null;
+      const si=l.search(/shift\s*[A-D]/i);if(si<0)continue;l=l.slice(k&&k.index<si?k.index+k[0].length:0)}
     const sh=l.match(/shift\s*([A-D])\s*(\d)?\s*([PSM])?\b/i);
     let isi=l;
     if(sh&&!/\d/.test(l.slice(0,l.search(/shift/i))))continue;   /* "Ttd Supv. Shift B" bukan permintaan */
@@ -1151,7 +1157,6 @@ function bacaWa(teks,mine){
       /* jam bisa terpotong ke baris berikutnya */
       if(!jamWa(l)&&baris[i+1]&&!/shift|tgl|\d{1,2}\/\d{1,2}\/\d{2,4}/i.test(baris[i+1]))isi=l+' '+baris[i+1];
     }else continue;
-    if(tgl===null)continue;
     if(blok.tuju!==mine){lain.add(blok.tuju);continue}
     const jam=jamWa(isi),depan=isi.slice(0,isi.search(/shift/i));
     const jab=[];depan.replace(/(\d+)\s*([a-z]+)/gi,(_,n,w)=>{const j=JAB_WA.find(([r])=>r.test(w));if(j)jab.push([j[1],Math.min(5,+n)]);return _});
@@ -1164,7 +1169,10 @@ function bacaWa(teks,mine){
     /* tanpa jam: pakai kata nerus / ngawali / off-libur di baris itu */
     const kata=r.jam?null:/nerus/i.test(r.teks)?/^nerus/:/ngawali/i.test(r.teks)?/^ngawali/:/\boff\b|libur/i.test(r.teks)?/^masuk saat libur/:null;
     const cocok=o=>(!r.asal||o.asal===r.asal)&&(!r.jam||o.jam===r.jam)&&(!kata||kata.test(o.bantu));
-    const o=buka.find(cocok)||null,ada=semua.find(cocok);
+    /* lebih dari satu kemungkinan: minta dilengkapi, jangan menebak */
+    const pil=semua.filter(cocok),beda=new Set(pil.map(x=>x.asal)).size>1,ganda=!beda&&pil.length>1;
+    if(r.hari===null||beda||ganda)return {...r,o:null,sudah:0,kurang:true,ket:r.hari===null?'Lengkapi tanggal':beda?'Lengkapi shift peminta':'Lengkapi jam'};
+    const o=buka.find(cocok)||null,ada=pil[0];
     const sudah=o?cloud.bantuan.filter(b=>b.shift_tujuan===mine&&b.hari===r.hari&&b.shift_asal===o.asal&&b.jam===o.jam&&b.jabatan===r.jab&&b.status!=='batal').length:0;
     const n=Math.max(0,r.n-sudah);
     return {...r,o,n,sudah,ket:r.hari===null?'Tanggal tidak terbaca':o?(n?'':'Sudah dicatat'):ada?'Jamnya sudah lewat':'Tidak sesuai aturan'}}),lain:[...lain]};
@@ -1172,8 +1180,10 @@ function bacaWa(teks,mine){
 function waCard(){
   const me=cloud.me,w=cloud.wa||(cloud.wa={teks:waDraft(),hasil:null});
   const h=w.hasil,siap=h?h.rows.filter(r=>r.o&&r.n):[],tot=siap.reduce((s,r)=>s+r.n,0);
-  const row=r=>`<div class="item"><div class="grow"><b>${r.hari===null?'?':fmt(r.hari).replace(/ \d{4}$/,'')} · ${esc(r.o?r.o.jam:(r.jam||'jam ?'))}</b><div class="small">${r.o?`Shift ${r.o.asal} · ${r.o.lama} jam`:`Shift ${r.asal||'?'}`} · ${r.n||r.sudah} ${jabLabel(r.jab)}${r.sudah&&r.n?` (${r.sudah} sudah dicatat)`:''}</div></div>${r.ket?`<span class="tag warn">${r.ket}</span>`:'<span class="tag ok">Siap</span>'}</div>`;
-  const hasil=!h?'':h.rows.length?`<div class="list">${h.rows.map(row).join('')}</div>${h.lain.length?`<div class="small">Baris untuk Shift ${h.lain.join(', ')} dilewati.</div>`:''}
+  const row=r=>`<div class="item"><div class="grow"><b>${r.hari===null?'?':fmt(r.hari).replace(/ \d{4}$/,'')} · ${esc(r.o?r.o.jam:(r.jam||'jam ?'))}</b><div class="small">${r.o?`Shift ${r.o.asal} · ${r.o.lama} jam`:`Shift ${r.asal||'?'}`} · ${r.n||r.sudah} ${jabLabel(r.jab)}${r.sudah&&r.n?` (${r.sudah} sudah dicatat)`:''}</div>${r.kurang?`<div class="small" style="opacity:.8">“${esc(r.teks.length>90?r.teks.slice(0,90)+'…':r.teks)}”</div>`:''}</div>${r.ket?`<span class="tag warn">${r.ket}</span>`:'<span class="tag ok">Siap</span>'}</div>`;
+  const kr=h?h.rows.filter(r=>r.kurang):[],kk=new Set(kr.map(r=>r.ket));
+  const saran=!kr.length?'':`<div class="note">${kr.length} baris belum jelas, belum ikut dicatat. Lengkapi di kotak pesan${[kk.has('Lengkapi tanggal')?'tanggal angka seperti <b>4/12/2026</b>':'',kk.has('Lengkapi shift peminta')?'kode shift peminta setelah tanggal seperti <b>B1S</b>':'',kk.has('Lengkapi jam')?'jam seperti <b>16.00 - 20.00</b>':''].filter(Boolean).join(', ').replace(/^/,': ')}, lalu tekan Baca pesan lagi.</div>`;
+  const hasil=!h?'':h.rows.length?`${saran}<div class="list">${h.rows.map(row).join('')}</div>${h.lain.length?`<div class="small">Baris untuk Shift ${h.lain.join(', ')} dilewati.</div>`:''}
     <button class="btn" data-act="wacatat" ${cloud.busy||!tot?'disabled':''}>${tot?`Catat ${tot} permintaan dan tunjuk otomatis`:'Tidak ada yang perlu dicatat'}</button>`
     :`<div class="note">Tidak ada baris untuk Shift ${me.shift} di pesan ini.${h.lain.length?` Pesan ini untuk Shift ${h.lain.join(', ')}.`:''}</div>`;
   return `<section class="card" style="outline:2px solid var(--blue)"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Tempel pesan WA</h2><button class="mini" data-act="formtutup">Tutup</button></div><div class="small">Salin pesan permintaan lembur dari grup, tempel di sini, lalu Baca. Hanya baris untuk Shift ${me.shift} yang diambil dan dicocokkan dengan aturan.</div>
