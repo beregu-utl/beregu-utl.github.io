@@ -119,7 +119,7 @@ table.urut td.jc{background:var(--jb);border-left:2px solid var(--card)}
 table.urut td.jc.turn{box-shadow:inset 0 0 0 2px var(--jc)}
 table.urut .gil{color:var(--jc);font-weight:800;font-size:12px;margin-bottom:3px}
 table.urut .when{font-size:11px;color:var(--mute);margin-top:2px;white-space:nowrap}table.urut .dash{color:var(--mute)}
-@media (max-width:520px){table.urut{font-size:12px}table.urut th,table.urut td{padding:7px 3px}table.urut td:nth-child(2){word-break:break-word}table.urut td:first-child{width:20px}table.urut .when{white-space:normal}table.urut .tag{font-size:10px;padding:1px 5px}table.urut th.num{font-size:10px}}
+@media (max-width:520px){table.urut{font-size:12px}table.urut th,table.urut td{padding:7px 3px}table.urut td:nth-child(2){min-width:88px;overflow-wrap:normal;word-break:normal}table.urut td:first-child{width:18px}table.urut .when{white-space:nowrap}table.urut .tag{font-size:10px;padding:1px 5px}table.urut th.num{font-size:10px}}
 .cell .mk{position:absolute;top:3px;right:3px;z-index:2;border-radius:999px;padding:0 5px;font-size:9.5px;line-height:15px;font-weight:800;color:#FFFFFF;background:var(--jc,#D70015);box-shadow:0 0 0 1.5px #FFFFFF}
 .team .item{flex-wrap:wrap}.team .acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .item.mem{flex-direction:column;align-items:stretch;gap:8px}.item.mem .grow{min-width:0}.item.mem b{overflow-wrap:normal;word-break:normal}
@@ -262,7 +262,14 @@ table.urut{width:100%;min-width:0;border-collapse:collapse;font-size:13px}
 table.urut th{text-align:left;font-size:11px;color:var(--mute);font-weight:700;padding:6px 6px;border-bottom:1px solid var(--line);position:static;background:none}
 table.urut td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left;background:none;color:var(--fg);min-width:0}
 table.urut td:first-child{width:28px;color:var(--mute)}table.urut .num{white-space:nowrap;text-align:right}
-table.urut tr.me td{background:var(--fill)}table.urut .tag{font-size:11px;padding:1px 7px}
+table.urut tr.me td{background:var(--fill)}
+/* v49: baris giliran berlatar tipis, angka × ringkas di pojok sel, nama patah di spasi saja */
+table.urut tr.gilir>td:not(.jc){background:color-mix(in srgb,var(--blue) 9%,transparent)}
+table.urut td.jc{position:relative}table.urut .kx{position:absolute;top:1px;right:3px;font-size:9px;font-weight:700;color:var(--mute);line-height:1}
+table.urut td.jc:has(.kx){padding-top:11px}
+table.urut td.jc .tag{white-space:normal;text-align:center;line-height:1.25;height:auto}
+@media (max-width:400px){table.urut .when{font-size:10px}table.urut th,table.urut td{padding-left:2px;padding-right:2px}}
+table.urut .tag{white-space:nowrap}table.urut .nmb{display:block;margin:0}table.urut .tag{font-size:11px;padding:1px 7px}
 th.today{background:var(--red);color:#FFFFFF;border-radius:8px}
 .cell.today .n{background:var(--red);color:#FFFFFF;border-radius:999px;padding:1px 7px;box-shadow:0 0 0 2px #FFFFFF}
 .todaybar{display:flex;justify-content:center;margin:-4px 0 8px}
@@ -463,7 +470,7 @@ function applyData(d){
 }
 function queueReload(){clearTimeout(cloud.reload);cloud.reload=setTimeout(()=>loadAll().catch(()=>{cloud.state='error';render()}),250)}
 /* Versi klien, dicatat lewat catat_buka (kolom privat.buka_app.versi) dan tampil di daftar Admin aplikasi */
-const APP_VERSI='v47';
+const APP_VERSI='v49';
 /* Q6: label jenis cuti hanya untuk tampilan. Nilai yang disimpan (cuti.jenis), rekap/Excel, dan HELP tetap nama asli dari jenis_cuti */
 const JENIS_LABEL={'Sidang/kwjban keanggt':'Sidang / kewajiban keanggotaan','Perkawinan Sdr Kandung':'Perkawinan saudara kandung','Perkawinan Sdr Ipar':'Perkawinan saudara ipar','Org tggn di rmh pkj wafat':'Orang serumah wafat','Sdr kandung pekerja wafat':'Saudara kandung pekerja wafat','Sdr ipar pekerja wafat':'Saudara ipar pekerja wafat','Mendampingi I/S/A Opname':'Mendampingi istri/suami/anak opname','Mengahadiri Wisuda I/S/A':'Menghadiri wisuda istri/suami/anak'};
 const jLabel=j=>JENIS_LABEL[j]||j;
@@ -849,7 +856,7 @@ const demoSb={
     if(n==='putuskan_cuti'){const l=db.leaves.find(x=>String(x.id)===String(a.p_id));if(l){l.st=a.p_status;demoLepasCuti(l);demoKurang(l)}return {data:null}}
     if(n==='admin_catat_cuti'){const p=cloud.people[a.p_pekerja];if(!p)return demoErr('Pilih orangnya dulu.');
       if(a.p_mulai==null)return demoErr('Pilih tanggal mulai.');
-      const l={id:'dc'+Date.now(),name:p.nama,sh:p.shift,role:p.jabatan,a:a.p_mulai,b:Math.max(a.p_mulai,a.p_selesai??a.p_mulai),st:'ok',owner:p.id,jenis:a.p_jenis||'Istirahat Tahunan'};
+      const l={id:'dc'+Date.now()+Math.random().toString(36).slice(2,7),name:p.nama,sh:p.shift,role:p.jabatan,a:a.p_mulai,b:Math.max(a.p_mulai,a.p_selesai??a.p_mulai),st:'ok',owner:p.id,jenis:a.p_jenis||'Istirahat Tahunan'};
       db.leaves.push(l);demoLepasCuti(l);demoKurang(l);return {data:null}}
     if(n==='batalkan_cuti'){const l=db.leaves.find(x=>String(x.id)===String(a.p_id));
       const sendiri=l&&l.owner===me.id&&me.jabatan!=='spv';
@@ -862,7 +869,7 @@ const demoSb={
       return {data:null}}
     return demoErr('Mode contoh: bagian ini belum bisa dicoba.')},
   from(t){return {
-    insert:async row=>{if(t==='cuti'){const me=cloud.me;db.leaves.push({id:'dc'+Date.now(),name:me.nama,sh:me.shift,role:me.jabatan,a:row.hari_mulai,b:row.hari_selesai,st:'wait',owner:me.id,jenis:row.jenis});demoKabar(me.shift,'Pengajuan cuti baru',`${me.nama} (${ROLE[me.jabatan]}) mengajukan ${row.jenis||'cuti'} ${fmt(row.hari_mulai)}.`);return {data:null}}return demoErr('Mode contoh: bagian ini belum bisa dicoba.')},
+    insert:async row=>{if(t==='cuti'){const me=cloud.me;db.leaves.push({id:'dc'+Date.now()+Math.random().toString(36).slice(2,7),name:me.nama,sh:me.shift,role:me.jabatan,a:row.hari_mulai,b:row.hari_selesai,st:'wait',owner:me.id,jenis:row.jenis});demoKabar(me.shift,'Pengajuan cuti baru',`${me.nama} (${ROLE[me.jabatan]}) mengajukan ${row.jenis||'cuti'} ${fmt(row.hari_mulai)}.`);return {data:null}}return demoErr('Mode contoh: bagian ini belum bisa dicoba.')},
     delete:()=>({eq:async(k,v)=>{if(t==='cuti')db.leaves=db.leaves.filter(x=>String(x.id)!==String(v));return {data:null}}})}}
 };
 async function guarded(job){
@@ -1088,9 +1095,13 @@ function lastStatus(pid,lama){
     if(lama&&h.lama!==lama)continue;
     const x=dm(h.hari),when=`${x.day} ${MN[MI(x.m)].slice(0,3)} · ${h.jam.replace(/\.00/g,'')}`;
     if(h.pengganti_id===pid&&h.status==='terisi'){
+      /* v49: label ikut waktu. Sudah selesai = abu "Sudah lembur" (tanggal saja), sedang berjalan = biru */
+      const s=new Date(h.mulai_at).getTime(),e=s+h.lama*36e5,now=Date.now();
+      if(now>=e)return {t:'Sudah lembur',c:'gray',when:`${x.day} ${MN[MI(x.m)].slice(0,3)}`};
+      if(now>=s)return {t:'Sedang lembur',c:'oto',when};
       if(h.langsung)return {t:'Dicatat SPV',c:'ok',when};
       if(h.diterima_at)return {t:'Menerima',c:'ok',when};
-      return new Date(h.mulai_at)>new Date()?{t:'Belum jawab',c:'warn',when}:{t:'Lembur',c:'gray',when};
+      return {t:'Belum jawab',c:'warn',when};
     }
     if((h.ditolak||[]).includes(pid))return {t:'Menolak',c:'bad',when};
   }
@@ -1135,10 +1146,11 @@ function urutanCard(){
   const q4=queue(4),n4=nextFor(me.shift,4,id=>!onLeave(id,ui.today)),n8=nextFor(me.shift,8,id=>!onLeave(id,ui.today));
   const cell=(p,lama,next)=>{
     const s=lastStatus(p.id,lama),turn=p.id===next,ada=orderFor(p.shift,lama).includes(p.id);
-    const kali=ada?`<div class="when">${turnCount(p.id,lama)}× giliran</div>`:'';
-    return `<td class="jc j${lama}${turn?' turn':''}">${turn?`<div class="gil">▶ Giliran</div>`:''}${s?`<span class="tag ${s.c}">${s.t}</span><div class="when">${s.when}</div>`:''}${kali||(s||turn?'':'<span class="dash">—</span>')}</td>`;
+    const n=ada?turnCount(p.id,lama):0,kali=n?`<span class="kx" title="${n}× dapat giliran">${n}×</span>`:'';
+    return `<td class="jc j${lama}${turn?' turn':''}">${kali}${turn?`<div class="gil">▶ Giliran</div>`:''}${s?`<span class="tag ${s.c}">${s.t}</span><div class="when">${s.when}</div>`:''}${s||turn||kali?'':'<span class="dash">—</span>'}</td>`;
   };
-  const row=(p,no)=>`<tr${p.id===me.id?' class="me"':''}><td>${no}</td><td><div class="pn"><div><b>${esc(p.nama)}</b>${onLeave(p.id,ui.today)?`<div class="small">${leaveWord(db.leaves.find(l=>l.owner===p.id&&l.st!=='no'&&ui.today>=l.a&&ui.today<=l.b))} hari ini</div>`:''}</div></div></td>${cell(p,4,n4)}${cell(p,8,n8)}<td class="num">${monthHours(p.id)}</td></tr>`;
+  const nm=n=>{const i=String(n).indexOf(' ');return i<0?`<b>${esc(n)}</b>`:`<b>${esc(n.slice(0,i))}</b> <span class="small nmb">${esc(n.slice(i+1))}</span>`};
+  const row=(p,no)=>`<tr class="${[p.id===me.id?'me':'',p.id===n4||p.id===n8?'gilir':''].filter(Boolean).join(' ')}"><td>${no}</td><td><div class="pn"><div>${nm(p.nama)}${onLeave(p.id,ui.today)?`<div class="small">${leaveWord(db.leaves.find(l=>l.owner===p.id&&l.st!=='no'&&ui.today>=l.a&&ui.today<=l.b))} hari ini</div>`:''}</div></div></td>${cell(p,4,n4)}${cell(p,8,n8)}<td class="num">${monthHours(p.id)}</td></tr>`;
   const group=(jab,label)=>{
     const ppl=team.filter(p=>p.jabatan===jab);if(!ppl.length)return '';
     const inQ=q4.map(id=>ppl.find(p=>p.id===id)).filter(Boolean),out=ppl.filter(p=>!q4.includes(p.id)).sort((a,b)=>a.nama.localeCompare(b.nama));
@@ -1147,9 +1159,9 @@ function urutanCard(){
     const k='lb'+jab,open=cloud.folds[k]===undefined?jab===me.jabatan:cloud.folds[k];
     const first=n=>{const p=ppl.find(x=>x.id===n);return p?esc(p.nama.split(' ')[0]):''};
     const nx=[n4&&first(n4)?`4 jam ${first(n4)}`:'',n8&&first(n8)?`8 jam ${first(n8)}`:''].filter(Boolean).join(' · ');
-    return `<details class="fold grpfold" data-fold="${k}" ${open?'open':''}><summary><span>${label} <span class="small">· ${ppl.length} orang${nx?` · ▶ ${nx}`:''}</span></span></summary>${note}<div class="tw"><table class="urut"><thead><tr><th>No</th><th>Nama</th><th class="j4">4 jam</th><th class="j8">8 jam</th><th class="num" title="Jam lembur bulan ini">Jam/bln</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
+    return `<details class="fold grpfold" data-fold="${k}" ${open?'open':''}><summary><span>${label} <span class="small">· ${ppl.length} orang${nx?` · ▶ ${nx}`:''}</span></span></summary>${note}<div class="tw"><table class="urut"><thead><tr><th>No</th><th>Nama</th><th class="j4">4 jam</th><th class="j8">8 jam</th><th class="num" title="Jam lembur bulan ini">Jam</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
   };
-  return `<section class="card"><h2>Urutan lembur Shift ${me.shift}</h2>
+  return `<section class="card">${judulInfo('Urutan lembur Shift '+me.shift,'urut')}${info('urut','No = urutan tetap. Yang ditunjuk berikutnya = yang paling sedikit dapat lembur (angka ×); kalau sama, nomor terkecil. Habis lembur, nomornya tidak pindah, angka ×-nya yang naik.')}
   <div class="jlegend"><div class="j4"><b>4 jam</b><span>16–20 · 20–00</span></div><div class="j8"><b>8 jam</b><span>08–16 · 16–00 · 00–08</span></div></div>
   <div class="small">Yang gilirannya paling sedikit ditunjuk lebih dulu, kalau sama ikut nomor urut. 4 jam dan 8 jam dihitung terpisah. Yang baru lembur (4 atau 8 jam) dilewati dulu sampai 48 jam, tanpa turun urutan. ▶ menandai orang berikutnya. Saat ada yang ditunjuk, rekan sejabatan di shift ini ikut dapat kabar siapa yang dapat jatah, supaya bisa saling mengingatkan.</div>
   ${[['op','Operator'],['pm','Panelman'],['spv','SPV']].sort((a,b)=>(b[0]===me.jabatan)-(a[0]===me.jabatan)).map(([j,l])=>group(j,l)).join('')}</section>`;
