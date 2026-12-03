@@ -157,18 +157,29 @@ table.urut .when{font-size:11px;color:var(--mute);margin-top:2px;white-space:now
 .qlist.dragging .qrow{cursor:grabbing}
 .qrow.drag{transform:scale(1.03);box-shadow:0 8px 22px rgba(0,0,0,.28);position:relative;z-index:2;outline:2px solid var(--accent,#5b8cff)}
 .splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;transition:opacity .4s ease,transform .4s ease;cursor:pointer}
-.splash svg{width:min(220px,56vw);height:auto}
-.sp-P{background:#8FD3FF;color:#082B45}.sp-S{background:#FF8A5C;color:#2B1005}.sp-M{background:#1D2360;color:#FFFFFF}
-.sp-name{font-family:var(--display);font-size:52px;font-weight:800;letter-spacing:-.03em;line-height:1}
-.sp-sub{font-size:15px;font-weight:600;opacity:.85}
-.sp-dots{display:flex;gap:8px;margin-top:18px}.sp-dots i{width:10px;height:10px;border-radius:50%;background:#FFD35C;box-shadow:0 0 0 1.5px rgba(0,0,0,.12)}
-.sp-dots i:nth-child(2){background:#FF6B3D}.sp-dots i:nth-child(3){background:#3B43A8;box-shadow:0 0 0 1.5px #FFFFFF}.sp-dots i:nth-child(4){background:#FFFFFF}
+.splash svg{width:min(240px,62vw);height:auto;overflow:visible}
+/* Pembuka = bumper video tutorial: cincin tergambar, 4 titik terbang dari sudut, berputar sekali, titik kuning membesar */
+.sp-logo{background:radial-gradient(circle at 50% 42%,#1A3D63 0%,#0E2A47 55%,#091D33 100%);color:#F2EBD3}
+.sp-name{font-family:var(--display);font-size:52px;font-weight:800;letter-spacing:-.03em;line-height:1;margin-top:6px}
+.sp-sub{font-size:15px;font-weight:600;opacity:.8}
 .sp-out{opacity:0;transform:scale(1.04);pointer-events:none}
+.sp-spin{transform-origin:256px 256px}.sp-fly{transform-box:fill-box;transform-origin:center}.sp-big{transform-box:fill-box;transform-origin:center;transform:scale(2.07)}
+.sp-glow{opacity:0}
 @media (prefers-reduced-motion:no-preference){
-  .sp-orb{animation:spRise .9s cubic-bezier(.2,.8,.2,1) both}.sp-ray{animation:spFade .6s ease .55s both}
-  .sp-name{animation:spUp .6s ease .25s both}.sp-sub{animation:spUp .6s ease .4s both}
-  .sp-dots i{animation:spPop .4s ease both}.sp-dots i:nth-child(1){animation-delay:.55s}.sp-dots i:nth-child(2){animation-delay:.65s}.sp-dots i:nth-child(3){animation-delay:.75s}.sp-dots i:nth-child(4){animation-delay:.85s}
+  .sp-ring{stroke-dasharray:830;animation:spDraw .65s cubic-bezier(.2,.8,.2,1) .15s both}
+  .sp-fly{animation:spFly .75s cubic-bezier(.34,1.56,.64,1) both}
+  .sp-fly:nth-of-type(1){animation-delay:.1s}.sp-fly:nth-of-type(2){animation-delay:.2s}.sp-fly:nth-of-type(3){animation-delay:.3s}.sp-fly:nth-of-type(4){animation-delay:.4s}
+  .sp-spin{animation:spSpin .8s cubic-bezier(.65,0,.35,1) .95s both}
+  .sp-big{animation:spGrow .4s cubic-bezier(.34,1.56,.64,1) 1.7s both}
+  .sp-glow{animation:spGlow 1.2s ease 1.75s both}
+  .sp-name{animation:spUp .5s ease 1.75s both}.sp-sub{animation:spUp .5s ease 1.9s both}
 }
+@media (prefers-reduced-motion:reduce){.sp-name,.sp-sub{opacity:1}}
+@keyframes spDraw{from{stroke-dashoffset:830}to{stroke-dashoffset:0}}
+@keyframes spFly{from{opacity:0;transform:translate(var(--dx),var(--dy))}20%{opacity:1}to{opacity:1;transform:none}}
+@keyframes spSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes spGrow{from{transform:scale(1)}to{transform:scale(2.07)}}
+@keyframes spGlow{0%{opacity:0}30%{opacity:.55}100%{opacity:0}}
 @keyframes spRise{from{opacity:0;transform:translateY(46px)}to{opacity:1;transform:none}}
 @keyframes spUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes spFade{from{opacity:0}to{opacity:1}}
@@ -800,7 +811,7 @@ async function signOut(){
   if(cloud.me)await onSession(null);
 }
 function syncBadge(){
-  if(store&&store.demo)return `<p class="sub" role="status">Mode contoh. Data rekaan, tidak ada yang disimpan.</p><div class="seg" role="group" style="margin-top:8px;max-width:360px"><button data-act="demorole" data-v="spv" aria-pressed="${cloud.me.jabatan==='spv'}">Lihat sebagai SPV</button><button data-act="demorole" data-v="op" aria-pressed="${cloud.me.jabatan!=='spv'&&cloud.uid!=='o14'}">Operator</button><button data-act="demorole" data-v="bend" aria-pressed="${cloud.uid==='o14'}">Bendahara</button></div>${cloud.nbox&&Object.values(cloud.people).some(p=>p.shift==='B'&&p.jabatan==='spv')?`<div class="seg" role="group" style="margin-top:6px;max-width:360px">${SHIFTS.map(s=>{const n=(cloud.nbox[s]||[]).filter(x=>!x.dibaca).length;return `<button data-act="demoshift" data-v="${s}" aria-pressed="${cloud.me.jabatan==='spv'&&cloud.me.shift===s}">SPV ${s}${n?` (${n})`:''}</button>`}).join('')}</div><div class="seg" role="group" style="margin-top:6px;max-width:360px">${SHIFTS.map(s=>{const n=Object.values(cloud.people).filter(p=>p.shift===s&&p.jabatan==='op').reduce((t,p)=>t+(cloud.nbox[p.id]||[]).filter(x=>!x.dibaca).length,0);return `<button data-act="demoshift" data-v="op${s}" aria-pressed="${cloud.me.jabatan==='op'&&cloud.me.shift===s}">Op ${s}${n?` (${n})`:''}</button>`}).join('')}</div>`:''}${cloud.msg?`<div class="note bad" role="alert">${esc(cloud.msg)}</div>`:''}`;
+  if(store&&store.demo)return `<p class="sub" role="status">Mode contoh. Data rekaan, tidak ada yang disimpan.</p><div class="seg" role="group" style="margin-top:8px;max-width:440px"><button data-act="demorole" data-v="spv" aria-pressed="${cloud.me.jabatan==='spv'&&!cloud.admin}">Lihat sebagai SPV</button><button data-act="demorole" data-v="op" aria-pressed="${cloud.me.jabatan!=='spv'&&cloud.uid!=='o14'&&!cloud.admin}">Operator</button><button data-act="demorole" data-v="bend" aria-pressed="${cloud.uid==='o14'}">Bendahara</button><button data-act="demorole" data-v="admin" aria-pressed="${!!cloud.admin}">Admin</button></div>${cloud.nbox&&Object.values(cloud.people).some(p=>p.shift==='B'&&p.jabatan==='spv')?`<div class="seg" role="group" style="margin-top:6px;max-width:360px">${SHIFTS.map(s=>{const n=(cloud.nbox[s]||[]).filter(x=>!x.dibaca).length;return `<button data-act="demoshift" data-v="${s}" aria-pressed="${cloud.me.jabatan==='spv'&&cloud.me.shift===s}">SPV ${s}${n?` (${n})`:''}</button>`}).join('')}</div><div class="seg" role="group" style="margin-top:6px;max-width:360px">${SHIFTS.map(s=>{const n=Object.values(cloud.people).filter(p=>p.shift===s&&p.jabatan==='op').reduce((t,p)=>t+(cloud.nbox[p.id]||[]).filter(x=>!x.dibaca).length,0);return `<button data-act="demoshift" data-v="op${s}" aria-pressed="${cloud.me.jabatan==='op'&&cloud.me.shift===s}">Op ${s}${n?` (${n})`:''}</button>`}).join('')}</div>`:''}${cloud.msg?`<div class="note bad" role="alert">${esc(cloud.msg)}</div>`:''}`;
   const jam=cloud.cacheT?new Date(cloud.cacheT).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
   const t={local:'Mode contoh. Data hanya ada di perangkat ini.',loading:'Memuat data tim…',live:'Tersinkron dengan tim',offline:`Tanpa sinyal. Menampilkan data terakhir (${jam}). Perubahan belum bisa dikirim.`,error:'Data tim belum terjangkau. Periksa koneksi lalu muat ulang.'}[cloud.state];
   return `<p class="sub" role="status">${t}</p>${cloud.msg?`<div class="note bad" role="alert">${esc(cloud.msg)}</div>`:''}`;
@@ -1151,7 +1162,7 @@ function bacaWa(teks,mine){
     return {...r,o,n,sudah,ket:r.hari===null?'Tanggal tidak terbaca':o?(n?'':'Sudah dicatat'):ada?'Jamnya sudah lewat':'Tidak sesuai aturan'}}),lain:[...lain]};
 }
 function waCard(){
-  const me=cloud.me,w=cloud.wa||(cloud.wa={teks:'',hasil:null});
+  const me=cloud.me,w=cloud.wa||(cloud.wa={teks:waDraft(),hasil:null});
   const h=w.hasil,siap=h?h.rows.filter(r=>r.o&&r.n):[],tot=siap.reduce((s,r)=>s+r.n,0);
   const row=r=>`<div class="item"><div class="grow"><b>${r.hari===null?'?':fmt(r.hari).replace(/ \d{4}$/,'')} · ${esc(r.o?r.o.jam:(r.jam||'jam ?'))}</b><div class="small">${r.o?`Shift ${r.o.asal} · ${r.o.lama} jam`:`Shift ${r.asal||'?'}`} · ${r.n||r.sudah} ${jabLabel(r.jab)}${r.sudah&&r.n?` (${r.sudah} sudah dicatat)`:''}</div></div>${r.ket?`<span class="tag warn">${r.ket}</span>`:'<span class="tag ok">Siap</span>'}</div>`;
   const hasil=!h?'':h.rows.length?`<div class="list">${h.rows.map(row).join('')}</div>${h.lain.length?`<div class="small">Baris untuk Shift ${h.lain.join(', ')} dilewati.</div>`:''}
@@ -1162,6 +1173,11 @@ function waCard(){
   <div class="row" style="gap:10px">${navigator.clipboard&&navigator.clipboard.readText?'<button class="mini" data-act="watempel">Tempel</button>':''}<button class="mini" data-act="wabersih">Kosongkan</button><button class="btn" style="flex:1" data-act="wabaca">Baca pesan</button></div>
   ${hasil}</section>`;
 }
+/* Pesan WA yang ditempel disimpan langsung (juga di HP, 3 hari), supaya tidak hilang saat pindah tab atau aplikasi ditutup sebelum Baca */
+const WA_KEY='beregu-wa-draft';
+function waDraft(){try{const x=JSON.parse(localStorage.getItem(WA_KEY));return x&&x.teks&&Date.now()-x.t<3*864e5?x.teks:''}catch(e){return ''}}
+function waSimpan(teks){try{teks?localStorage.setItem(WA_KEY,JSON.stringify({t:Date.now(),teks})):localStorage.removeItem(WA_KEY)}catch(e){}}
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='waTeks'){(cloud.wa||(cloud.wa={teks:'',hasil:null})).teks=t.value;waSimpan(t.value)}});
 function incomingCard(){
   const me=cloud.me,f=cloud.form,ed=f.editId?cloud.bantuan.find(b=>b.id===f.editId):null;
   const todayIdx=todayReal();
@@ -2166,7 +2182,7 @@ function extraAct(a,v){
       p=ops.find(x=>cloud.bantuan.some(b=>b.status==='terisi'&&b.pengganti_id===x.id&&!b.diterima_at&&!b.langsung))||ops.find(x=>(cloud.nbox[x.id]||[]).some(n=>!n.dibaca))||ops[0]}
     else p=Object.values(cloud.people).find(x=>x.shift===v&&x.jabatan==='spv');
     if(!p)return true;
-    cloud.me=p;cloud.uid=p.id;cloud.notif=op?(cloud.nbox[p.id]=cloud.nbox[p.id]||[]):cloud.nbox[v];cloud.msg='';cloud.formOpen=false;cloud.ll.open=false;cloud.cc&&(cloud.cc.open=false);
+    cloud.admin=false;cloud.me=p;cloud.uid=p.id;cloud.notif=op?(cloud.nbox[p.id]=cloud.nbox[p.id]||[]):cloud.nbox[v];cloud.msg='';cloud.formOpen=false;cloud.ll.open=false;cloud.cc&&(cloud.cc.open=false);
     Object.assign(ui,{view:v,last:v});Object.assign(ui.f,{sh:v,role:p.jabatan,name:p.nama});demoSync();render();return true}
   if(a==='cutibatal'){cloud.askCuti=v;render();return true}
   if(a==='cutibataltidak'){cloud.askCuti=null;render();return true}
@@ -2252,12 +2268,12 @@ function extraAct(a,v){
     guarded(async()=>{for(let i=0;i<n;i++)need(await sb.rpc('catat_permintaan_masuk',{p_hari:d,p_shift_asal:o.asal,p_jam:o.jam,p_jabatan:f.jab}))}).then(ok=>{if(ok){cloud.formOpen=false;f.n=1;render()}});
     return true;
   }
-  if(a==='wabuka'||a==='watutup'){const w=cloud.wa||(cloud.wa={teks:'',hasil:null}),ta=document.getElementById('waTeks');if(ta){w.teks=ta.value;ta.blur()}w.buka=a==='wabuka';render();if(w.buka)setTimeout(()=>{const t=document.getElementById('waTeks');t&&t.scrollIntoView({block:'center',behavior:'smooth'})},50);return true}
+  if(a==='wabuka'||a==='watutup'){const w=cloud.wa||(cloud.wa={teks:waDraft(),hasil:null}),ta=document.getElementById('waTeks');if(ta){w.teks=ta.value;ta.blur()}w.buka=a==='wabuka';render();if(w.buka)setTimeout(()=>{const t=document.getElementById('waTeks');t&&t.scrollIntoView({block:'center',behavior:'smooth'})},50);return true}
   if(a==='wabaca'||a==='wabersih'||a==='watempel'){
-    const w=cloud.wa||(cloud.wa={teks:'',hasil:null}),ta=document.getElementById('waTeks');if(ta)w.teks=ta.value;
-    if(a==='wabersih'){w.teks='';w.hasil=null;render();return true}
+    const w=cloud.wa||(cloud.wa={teks:waDraft(),hasil:null}),ta=document.getElementById('waTeks');if(ta)w.teks=ta.value;
+    if(a==='wabersih'){w.teks='';w.hasil=null;waSimpan('');render();return true}
     const baca=()=>{w.hasil=w.teks.trim()?bacaWa(w.teks,cloud.me.shift):null;render()};
-    if(a==='watempel'){navigator.clipboard.readText().then(t=>{w.teks=t||'';baca()}).catch(()=>{cloud.msg='Tidak bisa membaca papan klip. Tekan lama kotaknya lalu Tempel.';render()});return true}
+    if(a==='watempel'){navigator.clipboard.readText().then(t=>{w.teks=t||'';waSimpan(w.teks);baca()}).catch(()=>{cloud.msg='Tidak bisa membaca papan klip. Tekan lama kotaknya lalu Tempel.';render()});return true}
     baca();return true}
   if(a==='wacatat'){
     const w=cloud.wa;if(!w||!w.hasil)return true;
@@ -2566,18 +2582,17 @@ document.addEventListener('click',e=>{
 /* Layar pembuka: sekali tiap kali aplikasi dibuka, warnanya mengikuti waktu */
 (function splash(){
   try{if(sessionStorage.getItem('beregu-splash'))return;sessionStorage.setItem('beregu-splash','1')}catch(e){}
-  const h=new Date().getHours(),w=h>=5&&h<15?'P':h>=15&&h<19?'S':'M';
+  const h=new Date().getHours();
   const salam=h>=4&&h<11?'Selamat pagi':h<15&&h>=11?'Selamat siang':h>=15&&h<19?'Selamat sore':'Selamat malam';
-  const art={
-    P:'<circle class="sp-orb" cx="100" cy="118" r="44" fill="#FFD35C"/><g class="sp-ray" stroke="#FFD35C" stroke-width="7" stroke-linecap="round"><path d="M100 58V40M52 76L39 63M148 76l13-13M40 122H22M160 122h18"/></g>',
-    S:'<circle class="sp-orb" cx="100" cy="140" r="58" fill="#FFD35C"/><path d="M20 150h160M48 168h104M76 186h48" stroke="#FFB08E" stroke-width="7" stroke-linecap="round"/>',
-    M:'<path class="sp-orb" d="M118 52a52 52 0 1 0 32 88a43 43 0 0 1-32-88z" fill="#F4EFD2"/><g class="sp-ray" fill="#FFFFFF"><circle cx="44" cy="58" r="4"/><circle cx="166" cy="48" r="3"/><circle cx="34" cy="130" r="3"/><circle cx="172" cy="116" r="4"/></g>'
-  }[w];
-  const el=document.createElement('div');el.id='splash';el.className='splash sp-'+w;el.setAttribute('aria-hidden','true');
-  el.innerHTML=`<svg viewBox="0 0 200 200">${art}</svg><div class="sp-name">Beregu</div><div class="sp-sub">${salam}. Satu regu, satu jadwal.</div><div class="sp-dots"><i></i><i></i><i></i><i></i></div>`;
+  const dot=(cx,cy,c,dx,dy,big)=>`<g class="sp-fly" style="--dx:${dx}px;--dy:${dy}px">${big?`<circle class="sp-glow" cx="${cx}" cy="${cy}" r="120" fill="url(#spg)"/>`:''}<circle class="${big?'sp-big':''}" cx="${cx}" cy="${cy}" r="28" fill="${c}"/></g>`;
+  const art=`<defs><radialGradient id="spg"><stop offset="0" stop-color="#FFB238" stop-opacity=".7"/><stop offset="1" stop-color="#FFB238" stop-opacity="0"/></radialGradient></defs>
+    <circle class="sp-ring" cx="256" cy="256" r="132" fill="none" stroke="#4C6A8A" stroke-width="14" transform="rotate(-90 256 256)"/>
+    <g class="sp-spin">${dot(163,163,'#FFB238',-320,-420,1)}${dot(349,163,'#2EC4B6',420,-380)}${dot(349,349,'#FF6B4A',440,380)}${dot(163,349,'#F2EBD3',-400,420)}</g>`;
+  const el=document.createElement('div');el.id='splash';el.className='splash sp-logo';el.setAttribute('aria-hidden','true');
+  el.innerHTML=`<svg viewBox="0 0 512 512">${art}</svg><div class="sp-name">Beregu</div><div class="sp-sub">${salam}. Satu regu, satu jadwal.</div>`;
   document.body.appendChild(el);
   const out=()=>{el.classList.add('sp-out');setTimeout(()=>el.remove(),450)};
-  el.addEventListener('click',out);setTimeout(out,1700);
+  el.addEventListener('click',out);setTimeout(out,2900);
 })();
 render();
 connect();
