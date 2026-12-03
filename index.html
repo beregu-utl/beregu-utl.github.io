@@ -675,7 +675,7 @@ function demoBentrok(pid,b){return cloud.bantuan.some(x=>x.id!==b.id&&x.status==
 function demoAuto(b){
   demoSync();
   if(b.hari>ui.today+JARAK_TUNJUK){Object.assign(b,{status:'buka',pengganti_id:null});return}
-  const id=orderFor(b.shift_tujuan,b.lama).find(pid=>{const p=cloud.people[pid];return p&&roleFits(p,b.jabatan)&&!(b.ditolak||[]).includes(pid)&&!onLeave(pid,b.hari)&&!demoBentrok(pid,b)});
+  const id=orderFor(b.shift_tujuan,b.lama).find(pid=>{const p=cloud.people[pid];return p&&roleFits(p,b.jabatan)&&!(b.ditolak||[]).includes(pid)&&!onLeave(pid,b.hari)&&!demoBentrok(pid,b)&&!lemburDekat(pid,b)});
   Object.assign(b,id?{status:'terisi',pengganti_id:id,otomatis:true,diterima_at:null}:{status:'buka',pengganti_id:null});
 }
 const demoErr=m=>({error:{message:m}});
@@ -934,7 +934,14 @@ function orderFor(shift,jenis){
   return cloud.antrian.filter(x=>x.shift===shift&&x.jenis===jenis).sort((a,b)=>turnCount(a.pekerja_id,jenis)-turnCount(b.pekerja_id,jenis)||a.urutan-b.urutan).map(x=>x.pekerja_id);
 }
 function nextFor(shift,jenis,okFn){return orderFor(shift,jenis).find(id=>!okFn||okFn(id))||null}
-function nextTurn(b,opts){const ok=new Set(opts.map(p=>p.id));return nextFor(b.shift_tujuan,b.lama,id=>ok.has(id))}
+/* Jeda istirahat 48 jam (sama dengan tunjuk otomatis di server): lembur lain milik orang ini yang terlalu dekat.
+   Ia dilewati tanpa turun urutan; SPV tetap boleh memilihnya manual (diberi tanda). */
+const JEDA_JAM=48;
+function lemburDekat(pid,b){
+  if(!b.mulai_at)return null;const s=new Date(b.mulai_at).getTime(),e=s+b.lama*36e5,J=JEDA_JAM*36e5;
+  return cloud.bantuan.find(x=>x.id!==b.id&&x.status==='terisi'&&x.pengganti_id===pid&&x.mulai_at&&new Date(x.mulai_at).getTime()<e+J&&s<new Date(x.mulai_at).getTime()+x.lama*36e5+J)||null;
+}
+function nextTurn(b,opts){const ok=new Set(opts.map(p=>p.id));return nextFor(b.shift_tujuan,b.lama,id=>ok.has(id)&&!lemburDekat(id,b))}
 /* Status terakhir tiap orang: menerima, menunggu jawaban, atau menolak */
 function lastStatus(pid,lama){
   for(const h of cloud.hist){
@@ -1004,7 +1011,7 @@ function urutanCard(){
   };
   return `<section class="card"><h2>Urutan lembur Shift ${me.shift}</h2>
   <div class="jlegend"><div class="j4"><b>4 jam</b><span>16–20 · 20–00</span></div><div class="j8"><b>8 jam</b><span>08–16 · 16–00 · 00–08</span></div></div>
-  <div class="small">Yang gilirannya paling sedikit ditunjuk lebih dulu, kalau sama ikut nomor urut. 4 jam dan 8 jam dihitung terpisah. ▶ menandai orang berikutnya.</div>
+  <div class="small">Yang gilirannya paling sedikit ditunjuk lebih dulu, kalau sama ikut nomor urut. 4 jam dan 8 jam dihitung terpisah. Yang baru lembur (4 atau 8 jam) dilewati dulu sampai 48 jam, tanpa turun urutan. ▶ menandai orang berikutnya.</div>
   ${[['op','Operator'],['pm','Panelman'],['spv','SPV']].sort((a,b)=>(b[0]===me.jabatan)-(a[0]===me.jabatan)).map(([j,l])=>group(j,l)).join('')}</section>`;
 }
 const orderText=b=>`Permintaan bantuan man power\nShift ${b.shift_asal} ${phaseName(cyc(b.shift_asal,b.hari))} kurang 1 ${jabLabel(b.jabatan)}\n${FULL[wd(b.hari)]}, ${dm(b.hari).day} ${mname(dm(b.hari).m)} · ${b.jam} (${b.lama} jam)\n\nSesuai aturan, Shift ${b.shift_tujuan} ${ruleKet(b)}. Mohon siapkan 1 ${jabLabel(b.jabatan)} pengganti dan kabari namanya.\nTerima kasih.`;
@@ -1106,7 +1113,7 @@ function bantuanRow(b,assign){
   const opts=candidates(b),turn=b.status==='buka'?nextTurn(b,opts):null,cur=cloud.pick[b.id]||b.pengganti_id||turn||'';
   return `<div class="item"><div class="grow">${head}${b.status==='terisi'?`<div class="small">Sekarang: ${esc(helperName(b))}</div>`:tunda(b)?`<div class="small">Sistem menunjuk sesuai urutan pada <b>${fmtS(b.hari-JARAK_TUNJUK)}</b>. Boleh pilih manual sekarang.</div>`:'<div class="small">Belum ada urutan yang tersedia. Pilih jatah lembur.</div>'}${tolak}
   ${turn?`<div class="small hint">Giliran lembur ${b.lama} jam: ${esc(nameOf(turn))}</div>`:''}
-  <label class="field">Jatah lembur<select data-pick="${b.id}"><option value="">Pilih ${jabLabel(b.jabatan)}</option>${opts.map(p=>`<option value="${p.id}" ${p.id===cur?'selected':''}>${esc(p.nama)} (${ROLE[p.jabatan]})${p.id===turn?' · giliran':''}</option>`).join('')}</select></label>${batalBtn?`<div class="row" style="margin-top:6px">${batalBtn}</div>`:''}</div>
+  <label class="field">Jatah lembur<select data-pick="${b.id}"><option value="">Pilih ${jabLabel(b.jabatan)}</option>${opts.map(p=>`<option value="${p.id}" ${p.id===cur?'selected':''}>${esc(p.nama)} (${ROLE[p.jabatan]})${p.id===turn?' · giliran':''}${(d=>d?` · baru lembur ${fmtS(d.hari)}`:'')(p.id!==b.pengganti_id&&lemburDekat(p.id,b))}</option>`).join('')}</select></label>${batalBtn?`<div class="row" style="margin-top:6px">${batalBtn}</div>`:''}</div>
   <button class="mini" data-act="tunjuk" data-v="${b.id}" ${cloud.busy?'disabled':''}>${b.status==='terisi'?'Ganti':'Tunjuk'}</button></div>`;
 }
 const JAMS=[['16.00–20.00','16.00–20.00 · 4 jam'],['20.00–00.00','20.00–00.00 · 4 jam'],['08.00–16.00','08.00–16.00 · 8 jam'],['16.00–00.00','16.00–00.00 · 8 jam'],['00.00–08.00','00.00–08.00 · 8 jam']];
@@ -1129,6 +1136,8 @@ const incomingOpen=(d,mine)=>incomingOptions(d,mine).filter(o=>new Date(2027,0,1
 const JAB_WA=[[/operator|\bop\b/i,'op'],[/panel(?:man)?|\bpm\b/i,'pm'],[/supervisor|\bspv\b|\bsupv\b/i,'spv']];
 function jamWa(s){const m=s.match(/(\d{1,2})[.:](\d{2})\s*(?:-|–|—|s\/?d|sampai|hingga)\s*(\d{1,2})[.:](\d{2})/i);if(!m)return null;
   const h=x=>String(+x%24).padStart(2,'0');return `${h(m[1])}.${m[2]}–${h(m[3])}.${m[4]}`}
+/* Hasil baca diurutkan per tanggal lalu jam mulai (beberapa pesan bisa ditempel sekaligus); tanggal belum jelas di bawah */
+const urutWa=(a,b)=>{const ha=a.hari===null?1e9:a.hari,hb=b.hari===null?1e9:b.hari,j=r=>{const x=r.o?r.o.jam:r.jam;return x&&MULAI[x]!==undefined?MULAI[x]:99};return ha-hb||j(a)-j(b)};
 function bacaWa(teks,mine){
   const out=[],lain=new Set();let tgl=null,asal=null,blok=null;
   const baris=String(teks||'').replace(/\r/g,'').replace(/[*_~]/g,'').split('\n');
@@ -1175,7 +1184,7 @@ function bacaWa(teks,mine){
     const o=buka.find(cocok)||null,ada=pil[0];
     const sudah=o?cloud.bantuan.filter(b=>b.shift_tujuan===mine&&b.hari===r.hari&&b.shift_asal===o.asal&&b.jam===o.jam&&b.jabatan===r.jab&&b.status!=='batal').length:0;
     const n=Math.max(0,r.n-sudah);
-    return {...r,o,n,sudah,ket:r.hari===null?'Tanggal tidak terbaca':o?(n?'':'Sudah dicatat'):ada?'Jamnya sudah lewat':'Tidak sesuai aturan'}}),lain:[...lain]};
+    return {...r,o,n,sudah,ket:r.hari===null?'Tanggal tidak terbaca':o?(n?'':'Sudah dicatat'):ada?'Jamnya sudah lewat':'Tidak sesuai aturan'}}).sort(urutWa),lain:[...lain]};
 }
 function waCard(){
   const me=cloud.me,w=cloud.wa||(cloud.wa={teks:waDraft(),hasil:null});
