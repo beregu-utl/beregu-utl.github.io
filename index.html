@@ -2161,10 +2161,25 @@ function rotCard(){
   ${semua?[2,3,4,5,6].map(i=>blok(k+i,'Periode '+(i+1))).join(''):''}
   <button class="mini" style="margin-top:10px" data-act="rotsemua">${semua?'Tutup jadwal lengkap':'Lihat jadwal lengkap 14 bulan'}</button></div></details>`;
 }
+/* Aturan penunjukan lembur: samakan dengan privat.tunjuk_otomatis, privat.kabari_rekan, JEDA_JAM, JARAK_TUNJUK */
+function aturanLembur(){
+  const it=(t,s)=>`<div class="item"><span class="tag ok">${t}</span><div class="grow">${s}</div></div>`;
+  return `<section class="card"><h2>Penunjukan lembur</h2><div class="list">
+  ${it('Urut','Yang paling sedikit dapat giliran ditunjuk lebih dulu. Kalau jumlahnya sama, ikut nomor urut. Giliran 4 jam dan 8 jam dihitung terpisah.')}
+  ${it('Kapan',`Sistem menunjuk otomatis ${JARAK_TUNJUK} hari sebelum lembur. Permintaan yang lebih dekat langsung ditunjuk.`)}
+  ${it('Jeda',`Yang baru dapat lembur (4 atau 8 jam) dilewati dulu sampai ${JEDA_JAM} jam sebelum dan sesudahnya, supaya ada istirahat. Urutannya tidak turun, jadi tetap paling depan untuk lembur berikutnya.`)}
+  ${it('Lewati','Yang cuti, tidak aktif, atau sudah menolak lembur itu ikut dilewati.')}
+  ${it('Tolak','Berhalangan? Tekan Tolak. Lembur pindah ke urutan berikutnya.')}
+  ${it('Tukar','Lembur boleh ditukar ke teman satu shift dan satu jabatan sesuai kesepakatan. Teman itu yang lalu menekan Terima.')}
+  ${it('Cuti','Kalau yang ditunjuk lalu cuti atau tukar shift di jam itu, lembur otomatis dialihkan ke urutan berikutnya.')}
+  ${it('Manual','Kalau urutan belum ada atau habis, SPV menunjuk langsung.')}
+  ${it('Kabar','Yang ditunjuk dapat kabar "Anda ditunjuk lembur". Rekan sejabatan di shift itu dapat kabar siapa yang dapat jatah, supaya bisa saling mengingatkan. SPV mendapat kabar setiap penunjukan.')}
+  </div></section>`;
+}
 function pageAtur(){
   if(!store||!cloud.me)return renderAturan();
   return `<header><h1>Profil</h1>${syncBadge()}</header>${profileCard()}${rotCard()}${kasCard()}${akunCard()}${extraAtur()}${adminCard()}
-  <details class="fold" data-fold="atur" ${cloud.aturOpen?'open':''}><summary>Aturan shift</summary><div class="foldbody">${aturanBody()}</div></details>
+  <details class="fold" data-fold="atur" ${cloud.aturOpen?'open':''}><summary>Aturan shift</summary><div class="foldbody">${aturanBody()}${aturanLembur()}</div></details>
   ${cloud.outAsk?`<section class="card"><b>Keluar dari akun ini?</b><div class="row"><button class="mini" data-act="keluarbatal">Batal</button><button class="mini danger" data-act="logout">Ya, keluar</button></div></section>`:'<button class="btn" style="background:var(--red-bg);color:var(--red)" data-act="keluar">Keluar</button>'}`;
 }
 async function savePin(){
