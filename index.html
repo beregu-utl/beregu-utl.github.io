@@ -347,6 +347,10 @@ body:has(.sheet){overflow:hidden}
 /* S1: tombol keputusan & login minimal 44px (area sentuh), teks tetap */
 .mini[data-act="ok"],.mini[data-act="no"],.mini[data-act="noya"],.mini[data-act="cancel"],.mini[data-act="cancelya"],.mini[data-act="q2tidak"],.mini[data-act^="tk"],.mini[data-act="authmode"],.mini[data-act="infook"],.mini[data-act="terima"],.mini[data-act="tolak"],.mini[data-act="tolakya"],.mini[data-act="tolakbatal"],.mini[data-act="resetpin"]{min-height:44px}
 .lmy>.acts>.mini,.lmy .acts .mini{min-height:44px}
+.mini[data-act="ganti"],.mini[data-act="gantibatal"],.mini[data-act="bubah"],.mini[data-act="bbatal"],.mini[data-act="bbya"],.mini[data-act="bbtidak"],.mini[data-act="tunjuk"]{min-height:44px}
+/* v48: lembar bawah tidak menempel ke dasar layar (garis Home / gesture) */
+.sheet{bottom:12px;padding-bottom:max(env(safe-area-inset-bottom,0px),16px);border-radius:18px;max-height:calc(85vh - 12px)}
+@media (max-width:700px){.sheet{left:8px;right:8px}}
 /* Q4/Q5: kartu Kabar & Pengingat bisa diketuk */
 .item.nlink,.rrow.rlink{cursor:pointer}.item.nlink{align-items:center}
 .item.nlink:focus-visible,.rrow.rlink:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
@@ -1249,11 +1253,11 @@ function bantuanRow(b,assign){
   const bisaGanti=b.status==='terisi'&&!b.langsung&&new Date(b.mulai_at).getTime()>Date.now();
   /* UI2 (contoh demo SPV): aksi jarang (Ganti, Ubah tanggal, Batalkan, Batal ganti) masuk menu ⋯; konfirmasi batal tetap tampil di luar menu */
   const u2=ui2(),tanya=cloud.askBb===b.id;
-  if(u2&&b.status==='terisi'&&!cloud.edit[b.id])return `<div class="item"><div class="grow">${head}<div class="small">Jatah lembur: <b>${esc(helperName(b))}</b>${b.pengganti_id?' · '+esc(caraTunjuk(b)):''}</div>${tolak}<div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap;align-items:center">${konfTag(b)}<span style="flex:1"></span>${tanya?'':moreMenu((bisaGanti?`<button class="mini" data-act="ganti" data-v="${b.id}">Ganti orang</button>`:'')+batalBtn)}</div>${tanya?batalBtn:''}</div></div>`;
+  if(u2&&b.status==='terisi'&&!cloud.edit[b.id])return `<div class="item"><div class="grow">${head}<div class="small">Jatah lembur: <b>${esc(helperName(b))}</b>${b.pengganti_id?' · '+esc(caraTunjuk(b)):''}</div>${tolak}<div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap;align-items:center">${konfTag(b)}<span style="flex:1"></span>${tanya?'':(bisaGanti?`<button class="mini" data-act="ganti" data-v="${b.id}">Ganti orang</button>`:'')+batalBtn}</div>${tanya?batalBtn:''}</div></div>`;
   if(b.status==='terisi'&&!cloud.edit[b.id])return `<div class="item"><div class="grow">${head}<div class="small">Jatah lembur: <b>${esc(helperName(b))}</b>${b.pengganti_id?' · '+esc(caraTunjuk(b)):''}</div>${tolak}<div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap;align-items:center">${konfTag(b)}<span style="flex:1"></span>${bisaGanti?`<button class="mini" data-act="ganti" data-v="${b.id}">Ganti</button>`:''}${batalBtn}</div></div></div>`;
   const opts=candidates(b),turn=nextTurn(b,b.status==='buka'?opts:opts.filter(p=>p.id!==b.pengganti_id)),cur=cloud.pick[b.id]||b.pengganti_id||turn||'';
   if(u2){
-    const lain=tanya?'':moreMenu((b.status==='terisi'?`<button class="mini" data-act="gantibatal" data-v="${b.id}">Batal ganti</button>`:'')+batalBtn);
+    const lain=tanya?'':(b.status==='terisi'?`<button class="mini" data-act="gantibatal" data-v="${b.id}">Batal ganti</button>`:'')+batalBtn;
     return `<div class="item"><div class="grow">${head}${b.status==='terisi'?`<div class="small">Sekarang: <b>${esc(helperName(b))}</b>. Pilih penggantinya. ${esc(helperName(b))} dan yang baru akan dikabari.</div>`:tunda(b)?`<div class="small">Sistem menunjuk sesuai urutan pada <b>${fmtS(b.hari-JARAK_TUNJUK)}</b>. Boleh pilih manual sekarang.</div>`:'<div class="small">Belum ada urutan yang tersedia. Pilih jatah lembur.</div>'}${tolak}
   ${turn?`<div class="small hint">Giliran lembur ${b.lama} jam: ${esc(nameOf(turn))}</div>`:''}
   <label class="field">Jatah lembur<select data-pick="${b.id}"><option value="">Pilih ${jabLabel(b.jabatan)}</option>${opts.map(p=>`<option value="${p.id}" ${p.id===cur?'selected':''}>${esc(p.nama)} (${ROLE[p.jabatan]})${p.id===turn?' · giliran':''}${(d=>d?` · baru lembur ${fmtS(d.hari)}`:'')(p.id!==b.pengganti_id&&lemburDekat(p.id,b))}</option>`).join('')}</select></label>
