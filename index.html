@@ -2178,7 +2178,7 @@ function panduanAntar(){
   <div class="small">Pilih shift yang kurang orang. Tiap baris: saat shift itu dinas di posisi tersebut, shift mana yang dimintai bantuan dan jam berapa.</div>
   <div class="seg" role="group" aria-label="Pilih shift" style="margin:8px 0">${SHIFTS.map(s=>`<button class="${X===s?'on':''}" data-act="pandsh" data-v="${s}" aria-pressed="${X===s}" style="${X===s?`background:${SH_WARNA[s][0]};color:${SH_WARNA[s][1]}`:''}">Shift ${s}</button>`).join('')}</div>
   ${grup.map(([g,base,w])=>`<div style="border-left:4px solid ${w};padding-left:10px;margin-top:10px"><div style="font-weight:800;color:${w};font-size:12px;letter-spacing:.08em">${g.toUpperCase()}</div>${[1,2,3].map(n=>baris(g,base,n)).join('')}</div>`).join('')}
-  <div class="small" style="margin-top:8px">Nerus = lanjut setelah dinas sendiri. Ngawali = masuk lebih awal sebelum dinas sendiri. Off = sedang libur, masuk khusus.</div></section>`;
+  <div class="small" style="margin-top:8px">Nerus = lanjut setelah dinas sendiri. Ngawali = masuk lebih awal sebelum dinas sendiri. Off = sedang libur, masuk khusus. Pengganti wajib sejabatan dan shift yang diminta wajib membantu. Shift yang libur setelah malam ketiga tidak dipanggil.</div></section>`;
 }
 /* Aturan penunjukan lembur: samakan dengan privat.tunjuk_otomatis, privat.kabari_rekan, JEDA_JAM, JARAK_TUNJUK */
 function aturanLembur(){
@@ -2198,7 +2198,7 @@ function aturanLembur(){
 function pageAtur(){
   if(!store||!cloud.me)return renderAturan();
   return `<header><h1>Profil</h1>${syncBadge()}</header>${profileCard()}${rotCard()}${kasCard()}${akunCard()}${extraAtur()}${adminCard()}
-  <details class="fold" data-fold="atur" ${cloud.aturOpen?'open':''}><summary>Aturan shift</summary><div class="foldbody">${aturanBody()}${panduanAntar()}${aturanLembur()}</div></details>
+  <details class="fold" data-fold="atur" ${cloud.aturOpen?'open':''}><summary>Aturan shift</summary><div class="foldbody">${aturanBody()}${aturanLembur()}</div></details>
   ${cloud.outAsk?`<section class="card"><b>Keluar dari akun ini?</b><div class="row"><button class="mini" data-act="keluarbatal">Batal</button><button class="mini danger" data-act="logout">Ya, keluar</button></div></section>`:'<button class="btn" style="background:var(--red-bg);color:var(--red)" data-act="keluar">Keluar</button>'}`;
 }
 async function savePin(){
@@ -2606,17 +2606,7 @@ function aturanBody(){
   <div class="item"><span class="tag ok">1</span><div class="grow">2 SPV, 3 Panelman, 7 Operator</div></div>
   <div class="item"><span class="tag ok">2</span><div class="grow">3 SPV, 2 Panelman, 7 Operator</div></div></div>
   <div class="small">Dari komposisi 3-3-8, satu shift bisa melepas 2 orang per hari: 1 Operator dan 1 SPV atau Panelman.</div></section>
-  <section class="card"><h2>Jika shift kurang orang</h2><div class="list">
-  <div class="item"><span class="tag S">S1</span><div class="grow">Pagi ketiga nerus 16.00–20.00, lalu malam kedua ngawali 20.00–00.00 sebelum malam ketiga.</div></div>
-  <div class="item"><span class="tag S">S2</span><div class="grow">Pagi pertama nerus 16.00–20.00, lalu shift yang libur habis pagi ketiga ngawali 20.00–00.00 sebelum malam pertama.</div></div>
-  <div class="item"><span class="tag S">S3</span><div class="grow">Pagi kedua nerus 16.00–20.00, lalu malam pertama ngawali 20.00–00.00 sebelum malam kedua.</div></div>
-  <div class="item"><span class="tag P">P1</span><div class="grow">Shift yang libur habis pagi ketiga masuk 08.00–16.00.</div></div>
-  <div class="item"><span class="tag P">P2</span><div class="grow">Sore ketiga ngawali 08.00–16.00 sebelum masuk sore.</div></div>
-  <div class="item"><span class="tag P">P3</span><div class="grow">Shift yang libur habis sore ketiga masuk 08.00–16.00.</div></div>
-  <div class="item"><span class="tag M">M1</span><div class="grow">Sore kedua nerus 00.00–08.00 setelah dinas sore.</div></div>
-  <div class="item"><span class="tag M">M2</span><div class="grow">Sore ketiga nerus 00.00–08.00 setelah dinas sore.</div></div>
-  <div class="item"><span class="tag M">M3</span><div class="grow">Shift yang libur habis pagi ketiga masuk 00.00–08.00.</div></div></div>
-  <div class="small">Nerus = lanjut lembur setelah dinas sendiri. Ngawali = lembur sebelum dinas sendiri. Pengganti wajib sejabatan dan shift yang diminta wajib membantu. Shift yang libur setelah malam ketiga tidak dipanggil.</div></section>
+  ${typeof panduanAntar==='function'?panduanAntar():''}
   <section class="card"><h2>Jumlah orang per shift</h2><div class="rost"><span></span><span>SPV</span><span>Panelman</span><span>Operator</span>${SHIFTS.map(s=>`<b style="color:var(--fg)">${s}</b>${stepper(s,'spv')}${stepper(s,'pm')}${stepper(s,'op')}`).join('')}</div></section>
   <section class="card"><h2>Sumber libur</h2><div class="small">Desember 2026 mengikuti SKB 3 Menteri No. 1497, 2, dan 5 Tahun 2025. Tahun 2027 mengikuti SKB 3 Menteri No. 1205, 3, dan 2 Tahun 2026: 18 libur nasional dan 8 cuti bersama. Tanggal Idulfitri dan Iduladha masih mengikuti Keputusan Menteri Agama.</div></section>`;
 }
