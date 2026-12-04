@@ -331,6 +331,31 @@ body[data-sky="O"]{--bg:#EEEEF3;--fill:#E1E1EA;--line:#D3D3DF}
 .sky.tips>img.hk-ilus{width:128px;height:102px;opacity:.9}
 .sky>span.hk-kf{position:absolute;right:2px;bottom:var(--g);width:170px;height:136px;z-index:2;pointer-events:none;overflow:hidden}
 .sky .hk-kf i{position:absolute;top:0;width:5px;height:3px;border-radius:1px;opacity:0;animation:hb-kf 4.4s linear infinite}
+/* v53 gerak masuk tokoh penanda (UI/UX, contoh-masuk.html) */
+/* .masuk hanya ditambahkan saat app dibuka / pindah ke Beranda; durasi <=1,2 dtk; transform + opacity saja */
+.sky>img.hk-ilus.masuk{animation-duration:1.1s;animation-fill-mode:both;animation-timing-function:cubic-bezier(.3,.7,.4,1);will-change:transform}
+.sky>img.m0{animation-name:ms-kiri;animation-timing-function:linear;animation-duration:1.2s}
+.sky>img.m1{animation-name:ms-kanan;animation-timing-function:linear;animation-duration:1.2s}
+.sky>img.m2{animation-name:ms-tanah;transform-origin:50% 100%}
+.sky>img.m3{animation-name:ms-luncur;transform-origin:50% 100%}
+.sky>img.m4{animation-name:ms-pop;transform-origin:50% 100%}
+.sky>img.m5{animation-name:ms-intip;transform-origin:50% 100%;animation-timing-function:ease-in-out;animation-duration:1.2s}
+.sky>img.m6{animation-name:ms-payung;transform-origin:50% 0;animation-timing-function:ease-out;animation-duration:1.2s}
+@keyframes ms-kiri{0%{transform:translateX(-150px) rotate(3deg);opacity:0}10%{transform:translateX(-131px) translateY(-6px) rotate(-3deg);opacity:1}20%{transform:translateX(-112px) translateY(0px) rotate(3deg);opacity:1}31%{transform:translateX(-94px) translateY(-6px) rotate(-3deg);opacity:1}41%{transform:translateX(-75px) translateY(0px) rotate(3deg);opacity:1}51%{transform:translateX(-56px) translateY(-6px) rotate(-3deg);opacity:1}62%{transform:translateX(-38px) translateY(0px) rotate(3deg);opacity:1}72%{transform:translateX(-19px) translateY(-6px) rotate(-3deg);opacity:1}82%{transform:translateX(0px) translateY(0px) rotate(0deg);opacity:1}91%{transform:translateY(-3px)}100%{transform:none;opacity:1}}
+@keyframes ms-kanan{0%{transform:translateX(190px) rotate(-3deg);opacity:0}10%{transform:translateX(166px) translateY(-6px) rotate(3deg);opacity:1}20%{transform:translateX(142px) translateY(0px) rotate(-3deg);opacity:1}31%{transform:translateX(119px) translateY(-6px) rotate(3deg);opacity:1}41%{transform:translateX(95px) translateY(0px) rotate(-3deg);opacity:1}51%{transform:translateX(71px) translateY(-6px) rotate(3deg);opacity:1}62%{transform:translateX(48px) translateY(0px) rotate(-3deg);opacity:1}72%{transform:translateX(24px) translateY(-6px) rotate(3deg);opacity:1}82%{transform:translateX(0px) translateY(0px) rotate(0deg);opacity:1}91%{transform:translateY(-3px)}100%{transform:none;opacity:1}}
+@keyframes ms-tanah{0%{transform:translateY(8px) scale(.9,0);opacity:0}12%{opacity:1}45%{transform:translateY(-22px) scale(.95,1.1)}66%{transform:translateY(0) scale(1.05,.92)}82%{transform:scale(.98,1.03)}100%{transform:none;opacity:1}}
+@keyframes ms-luncur{0%{transform:translateX(220px) skewX(14deg);opacity:0}10%{opacity:1}58%{transform:translateX(-16px) skewX(12deg)}76%{transform:translateX(5px) skewX(-6deg)}90%{transform:skewX(2deg)}100%{transform:none;opacity:1}}
+@keyframes ms-pop{0%{transform:scale(.2) rotate(-12deg);opacity:0}25%{opacity:1}55%{transform:scale(1.1) rotate(4deg)}75%{transform:scale(.95) rotate(-2deg)}90%{transform:scale(1.02)}100%{transform:none;opacity:1}}
+@keyframes ms-intip{0%{transform:translateX(130px) rotate(-10deg);opacity:1}28%{transform:translateX(95px) rotate(-10deg)}40%{transform:translateX(95px) rotate(-4deg)}62%{transform:translateX(40px) translateY(-34px) rotate(6deg)}80%{transform:translateX(0) translateY(0) scale(1.04,.92)}90%{transform:scale(.98,1.03)}100%{transform:none}}
+@keyframes ms-payung{0%{transform:translateY(-190px) rotate(-5deg);opacity:0}10%{opacity:1}30%{transform:translateY(-125px) rotate(4deg)}55%{transform:translateY(-60px) rotate(-3deg)}80%{transform:translateY(0) rotate(1deg)}90%{transform:translateY(-4px) rotate(0)}100%{transform:none;opacity:1}}
+/* payung kecil (elemen terpisah, hanya varian m6), ikut turun lalu terbang hilang */
+.sky>i.payung{position:absolute;right:63px;bottom:calc(var(--g) + 92px);width:48px;height:24px;border-radius:48px 48px 4px 4px;background:repeating-linear-gradient(90deg,#FF5A1F 0 12px,#F7B032 12px 24px);z-index:1;opacity:0;pointer-events:none;transform-origin:50% 100%;animation:ms-payung-i 1.2s ease-out both}
+.sky>i.payung::after{content:"";position:absolute;left:23px;top:22px;width:2px;height:22px;background:#2B1D14}
+@keyframes ms-payung-i{0%{transform:translateY(-190px) rotate(-5deg);opacity:0}10%{opacity:1}30%{transform:translateY(-125px) rotate(4deg)}55%{transform:translateY(-60px) rotate(-3deg)}78%{transform:translateY(0) rotate(1deg);opacity:1}100%{transform:translateY(-60px) rotate(8deg);opacity:0}}
+@media (min-width:960px){.sky>i.payung{right:100px;bottom:calc(var(--g) + 140px)}}
+@media (prefers-reduced-motion:reduce){.sky>img.hk-ilus.masuk{animation:none!important}.sky>i.payung{display:none}}
+/* v53: teks langit di atas gambar saat tokoh berjalan lewat */
+.sky>div.sky-top,.sky>div.sky-word,.sky>div.sky-note,.sky>div.sky-quote,.sky>div.hk-p,.sky>div.hk-l{z-index:3}
 @media (min-width:960px){.sky>img.hk-ilus,.sky>span.hk-kf{width:260px;height:208px}.sky.tips>img.hk-ilus{width:190px;height:152px}.sky>i.benda{right:34px;top:30px}.sky>div.hk-judul{right:30px;top:80px;max-width:130px}}
 @media (prefers-reduced-motion:reduce){.sky .hk-p,.sky .hk-judul,.sky .hk-kf i,.sky .snow i,.sky .redup{animation:none!important}.sky .hk-kf,.sky .snow{display:none}.sky .redup{opacity:.15}}
 body[data-tab="cuti"] .sky,body[data-tab="atur"] .sky,body[data-tab="lembur"] .sky,body[data-tab="kabar"] .sky{display:none}
@@ -498,7 +523,7 @@ function applyData(d){
 }
 function queueReload(){clearTimeout(cloud.reload);cloud.reload=setTimeout(()=>loadAll().catch(()=>{cloud.state='error';render()}),250)}
 /* Versi klien, dicatat lewat catat_buka (kolom privat.buka_app.versi) dan tampil di daftar Admin aplikasi */
-const APP_VERSI='v52';
+const APP_VERSI='v53';
 /* Q6: label jenis cuti hanya untuk tampilan. Nilai yang disimpan (cuti.jenis), rekap/Excel, dan HELP tetap nama asli dari jenis_cuti */
 const JENIS_LABEL={'Sidang/kwjban keanggt':'Sidang / kewajiban keanggotaan','Perkawinan Sdr Kandung':'Perkawinan saudara kandung','Perkawinan Sdr Ipar':'Perkawinan saudara ipar','Org tggn di rmh pkj wafat':'Orang serumah wafat','Sdr kandung pekerja wafat':'Saudara kandung pekerja wafat','Sdr ipar pekerja wafat':'Saudara ipar pekerja wafat','Mendampingi I/S/A Opname':'Mendampingi istri/suami/anak opname','Mengahadiri Wisuda I/S/A':'Menghadiri wisuda istri/suami/anak'};
 const jLabel=j=>JENIS_LABEL[j]||j;
@@ -2439,7 +2464,11 @@ function penandaMuat(){
    Gambar hanya dimuat pada hari bertanda; gagal/offline = gambar dibuang, nama hari tetap di langit. Tanpa server/kabar. */
 const PEN_URUT='LCNIT',PEN_KECIL={N:'Hari Nasional',I:'Hari Internasional',S:'Hari Sedunia'},PEN_TENANG=['nyepi','lilin','malam'];
 const PEN_KF=[['12%',0,'#FF5A1F'],['34%',1.4,'#F7B032'],['58%',.7,'#F28DB2'],['78%',2.1,'#23877E'],['90%',1,'#5BB6E8']];
-let penKelas='';
+let penKelas='',masukMinta=true,masukMulai=0,masukSembunyi=0;
+/* v53 gerak masuk tokoh: main sekali saat app dibuka / pindah ke Beranda / kembali dari latar >60 dtk, hanya untuk hari ini.
+   Render ulang di tengah gerak melanjutkan (animation-delay negatif), tidak mengulang. Variasi (hari+floor(hari/7))%7. */
+document.addEventListener('visibilitychange',()=>{if(document.hidden){masukSembunyi=Date.now();return}
+  if(masukSembunyi&&Date.now()-masukSembunyi>6e4&&ui.tab==='kal'){masukMinta=true;try{renderSky()}catch(e){}}masukSembunyi=0});
 function penandaSky(d){
   penKelas='';
   if(!PENANDA){penandaMuat();return ''}
@@ -2449,7 +2478,9 @@ function penandaSky(d){
     penKelas=' ada-ilus'+(tip?' tips':'');
     if(r[4]==='natal')h+='<div class="snow" aria-hidden="true"><i style="left:12%"></i><i style="left:40%;animation-delay:1.6s"></i><i style="left:62%;animation-delay:2.6s"></i><i style="left:80%;animation-delay:.8s"></i><i style="left:93%;animation-delay:3.4s"></i></div>';
     if(r[4]==='nyepi')h+='<div class="redup" aria-hidden="true"></div>';
-    h+=`<i class="benda" aria-hidden="true"></i><img class="hk-ilus" src="penanda/${r[4]}.svg" alt="" decoding="async" onerror="this.remove()">`;
+    if(masukMinta&&d===ui.today&&!document.getElementById('splash')){masukMinta=false;masukMulai=Date.now()}
+    const lw=Date.now()-masukMulai,m=lw<1200&&d===ui.today?((d+Math.floor(d/7))%7+7)%7:-1,dl=m<0?'':` style="animation-delay:-${lw}ms"`;
+    h+=`<i class="benda" aria-hidden="true"></i>${m===6?`<i class="payung" aria-hidden="true"${dl}></i>`:''}<img class="hk-ilus${m<0?'':' masuk m'+m}"${dl} src="penanda/${r[4]}.svg" alt="" decoding="async" onerror="this.remove()">`;
     if(!tip&&!PEN_TENANG.includes(r[4]))h+=`<span class="hk-kf" aria-hidden="true">${PEN_KF.map(k=>`<i style="left:${k[0]};animation-delay:${k[1]}s;background:${k[2]}"></i>`).join('')}</span>`;
     h+=`<div class="hk-judul${jd.length>24?' p3':jd.length>16?' p2':''}">${kc?`<small>${kc}</small>`:''}${esc(jd)}${tg?`<br><span class="hk-tag">${tg}</span>`:''}</div><div class="hk-p">${esc(r[3])}</div>`;
     if(hari.length>1)h+=`<div class="hk-l">Juga hari ini: ${hari.slice(1).map(x=>esc(x[1])).join(', ')}</div>`}
@@ -2458,7 +2489,10 @@ function penandaSky(d){
 }
 /* judul dengan kata yang lebih lebar dari 100px -> kecilkan bertahap (p2 13,5 / p3 12 / p4 10,5px) */
 function pasJudul(el){const K=['','p2','p3','p4'];let i=K.findIndex(k=>k&&el.classList.contains(k));if(i<0)i=0;while(el.scrollWidth>el.clientWidth+1&&i<3){if(K[i])el.classList.remove(K[i]);el.classList.add(K[++i])}}
-function penandaPas(el){const j=el&&el.querySelector('.hk-judul');if(!j)return;pasJudul(j);if(document.fonts&&document.fonts.status!=='loaded')document.fonts.ready.then(()=>{if(j.isConnected)pasJudul(j)})}
+/* judul sangat panjang turun ke atas gambar -> langit ditinggikan sedikit supaya gambar (menempel di tanah) ikut turun, jarak 6px.
+   Pakai offsetTop (tanpa transform gerak masuk). */
+function penandaJarak(el,j){const im=el.querySelector('img.hk-ilus');el.style.minHeight='';if(!im)return;const k=j.offsetTop+j.offsetHeight+6-im.offsetTop;if(k>0)el.style.minHeight=(el.offsetHeight+k)+'px'}
+function penandaPas(el){if(el)el.style.minHeight='';const j=el&&el.querySelector('.hk-judul');if(!j)return;pasJudul(j);penandaJarak(el,j);if(document.fonts&&document.fonts.status!=='loaded')document.fonts.ready.then(()=>{if(j.isConnected){pasJudul(j);penandaJarak(el,j)}})}
 /* Unit rotasi ditulis di langit (bawah "Sore 2"), ikut tanggal yang dipilih di kalender */
 function skyUnit(sh,d){
   if(!store||!rotIkut()||sh!==cloud.me.shift)return '';
@@ -2730,6 +2764,7 @@ function extraPage(t){
   return renderKal();
 }
 function extraAct(a,v){
+  if((a==='tab'||a==='ntab'||a==='menu')&&String(v||'').split(':')[0]==='kal'&&ui.tab!=='kal')masukMinta=true;
   if(a==='ntab'){if(!TAB_OK[v]&&v!=='kal')return true;sheetTutup();cloud.sub=null;ui.tab=v;if(v==='lembur'&&ui2())cloud.lseg2=cloud.lseg2||null;render();window.scrollTo(0,0);return true}
   if(ui2Act(a,v))return true;
   if(a==='no'){cloud.askQ2='n'+v;render();return true}
@@ -2923,7 +2958,7 @@ function renderSky(){
   <div class="sky-top">Shift ${sh} · ${FULL[wd(d)]}, ${t.day} ${mname(t.m)}</div>
   <div class="sky-word">${DUTY[x]}${x==='-'?'':` <span class="sky-ord">${cyc(sh,d)%4}</span>`}</div>${(typeof skyUnit==='function'&&skyUnit(sh,d))||`<div class="sky-note">${skyNote(sh,d)}</div>`}${pk}
   <div class="others">${['P','S','M','-'].filter(k=>k!==x).map(k=>`<div>${DUTY[k]}<b>${who(d,k)}</b></div>`).join('')}</div>`;
-  if(pk&&typeof penandaPas==='function')penandaPas(el);
+  el.style.minHeight='';if(pk&&typeof penandaPas==='function')penandaPas(el);
 }
 function nextDays(){
   const sh=heroShift(),s=heroDay()+1,rows=[];
@@ -3162,7 +3197,9 @@ document.addEventListener('click',e=>{
   const el=document.createElement('div');el.id='splash';el.className='splash sp-logo';el.setAttribute('aria-hidden','true');
   el.innerHTML=`<svg viewBox="0 0 512 512">${art}</svg><div class="sp-name">Beregu</div><div class="sp-sub">${salam}. Satu regu, satu jadwal.</div>`;
   document.body.appendChild(el);
-  const out=()=>{el.classList.add('sp-out');setTimeout(()=>el.remove(),450)};
+  let keluar=false;const out=()=>{if(keluar)return;keluar=true;el.classList.add('sp-out');setTimeout(()=>el.remove(),450);
+    /* v53: gerak masuk tokoh penanda baru main saat layar pembuka hilang */
+    if(typeof masukMinta!=='undefined'&&ui.tab==='kal'){el.id='';masukMinta=true;try{renderSky()}catch(e){}}};
   el.addEventListener('click',out);setTimeout(out,2900);
 })();
 render();
