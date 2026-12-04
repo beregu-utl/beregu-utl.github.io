@@ -305,34 +305,34 @@ body[data-sky="O"]{--bg:#EEEEF3;--fill:#E1E1EA;--line:#D3D3DF}
 .sky-quote.fade{opacity:0}
 .sky-time{align-self:flex-start;margin-top:8px;padding:5px 12px;border-radius:15px;background:var(--sky-fg);color:var(--sky);font-size:14px;font-weight:700}
 .sky .others{display:none}
-/* v51 penanda hari di langit */
-.sky .hk{position:relative;display:flex;align-items:center;gap:6px;margin-top:10px;max-width:64%}
-.sky .hk b{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--ground);color:var(--ground-fg);font-size:12px;font-weight:800;line-height:1.3}
-.sky .hk-p{position:relative;font-size:13px;line-height:1.35;max-width:64%;margin-top:4px;opacity:.95}
-.sky .hk-l{position:relative;font-size:11.5px;font-weight:700;opacity:.8;max-width:64%;margin-top:3px}
-.sky .hk-ic{position:absolute;right:16px;top:92px;width:58px;height:58px;z-index:1}
-.sky .hk-ic .burst path{fill:none;stroke-width:2.6;stroke-linecap:round}
-@keyframes hb-sway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
-@keyframes hb-tw{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+/* v52 penanda hari menyatu dengan langit (UI/UX v4): ilustrasi transparan di tanah kanan, nama hari di langit */
 @keyframes hb-fall{0%{transform:translateY(-6px);opacity:0}15%{opacity:1}100%{transform:translateY(150px);opacity:0}}
-@keyframes hb-burst{0%{transform:scale(.2);opacity:0}25%{opacity:1}70%{transform:scale(1);opacity:.9}100%{transform:scale(1.15);opacity:0}}
 @keyframes hb-in{from{transform:translateY(4px);opacity:0}to{transform:none;opacity:1}}
-@keyframes hb-beat{0%,100%{transform:scale(1)}15%{transform:scale(1.12)}30%{transform:scale(1)}}
-@keyframes hb-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-@keyframes hb-wave{0%,100%{transform:skewY(0)}50%{transform:skewY(-6deg)}}
-@keyframes hb-fl{0%,100%{transform:scale(1,1)}50%{transform:scale(.88,1.08)}}
-@keyframes hb-spin{to{transform:rotate(360deg)}}
-.sky .hk,.sky .hk-p,.sky .hk-l{animation:hb-in .6s ease-out both}
-.sky .hk-ic .sway{transform-origin:28px 50px;animation:hb-sway 3.2s ease-in-out infinite}
-.sky .hk-ic .tw,.sky .hk-ic .burst,.sky .hk-ic .beat,.sky .hk-ic .fl{transform-box:fill-box;transform-origin:center}
-.sky .hk-ic .tw{animation:hb-tw 1.8s ease-in-out infinite}.sky .hk-ic .d2{animation-delay:.6s}.sky .hk-ic .d3{animation-delay:1.2s}
-.sky .hk-ic .burst{animation:hb-burst 2.4s ease-out infinite}.sky .hk-ic .burst.d2{animation-delay:.8s}.sky .hk-ic .burst.d3{animation-delay:1.6s}
-.sky .hk-ic .beat{animation:hb-beat 1.6s ease-in-out infinite}.sky .hk-ic .bob{animation:hb-bob 2.6s ease-in-out infinite}
-.sky .hk-ic .wave{transform-origin:13px 20px;animation:hb-wave 2.4s ease-in-out infinite}.sky .hk-ic .fl{transform-origin:50% 100%;animation:hb-fl 1.2s ease-in-out infinite}
-.sky .hk-ic .spin{transform-origin:28px 28px;animation:hb-spin 6s linear infinite}
+@keyframes hb-kf{0%{transform:translateY(-6px) rotate(0);opacity:0}12%{opacity:1}80%{opacity:1}100%{transform:translateY(126px) rotate(320deg);opacity:0}}
+@keyframes hb-dim{from{opacity:0}to{opacity:.22}}
+.sky .hk-p{position:relative;font-size:13px;line-height:1.35;max-width:64%;margin-top:8px;opacity:.95;animation:hb-in .6s ease-out both}
+.sky .hk-l{position:relative;font-size:11.5px;font-weight:700;opacity:.8;max-width:64%;margin-top:3px}
 .sky .snow{position:absolute;inset:0;pointer-events:none}.sky .snow i{position:absolute;top:0;width:5px;height:5px;border-radius:50%;background:#fff;opacity:0;animation:hb-fall 5s linear infinite}
-.sky .hk-ic.diam{width:44px;height:44px;opacity:.85}.sky .hk-ic.diam *{animation:none!important}.sky .hk.tip b{background:rgba(0,0,0,.18);color:inherit}
-@media (prefers-reduced-motion:reduce){.sky .hk,.sky .hk-p,.sky .hk-l,.sky .hk-ic *{animation:none!important}.sky .snow{display:none}}
+.sky .redup{position:absolute;inset:0;background:#000;pointer-events:none;opacity:0;animation:hb-dim 4s ease-in-out infinite alternate}
+.sky.ada-ilus{min-height:258px}
+.sky.ada-ilus .scene{display:none}
+.sky.ada-ilus .hk-p,.sky.ada-ilus .hk-l{max-width:calc(100% - 156px)}
+.sky>i.benda{position:absolute;right:24px;top:16px;width:34px;height:34px;border-radius:50%;background:#FFD35C;box-shadow:0 0 0 7px rgba(255,211,92,.3)}
+.sky-S>i.benda{box-shadow:0 0 0 7px rgba(255,236,170,.4)}
+.sky-M>i.benda{background:#F4EFD2;box-shadow:inset -11px -5px 0 0 #1D2360}
+.sky-O>i.benda{top:28px;width:46px;height:16px;border-radius:9px;background:#fff;box-shadow:none}
+.sky-O>i.benda::before,.sky-O>i.benda::after{content:"";position:absolute;border-radius:50%;background:#fff}
+.sky-O>i.benda::before{left:8px;top:-10px;width:20px;height:20px}.sky-O>i.benda::after{left:22px;top:-6px;width:15px;height:15px}
+.sky>div.hk-judul{position:absolute;right:16px;top:60px;max-width:100px;text-align:right;font-family:var(--display);font-weight:800;font-size:15px;line-height:1.08;letter-spacing:-.01em;color:var(--sky-fg);text-shadow:0 0 6px var(--sky),0 0 2px var(--sky);z-index:3;overflow-wrap:normal;animation:hb-in .6s ease-out both}
+.sky .hk-judul.p2{font-size:13.5px}.sky .hk-judul.p3{font-size:12px}.sky .hk-judul.p4{font-size:10.5px}
+.sky .hk-judul small{display:block;font-family:var(--font);font-size:8.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.8;margin-bottom:2px}
+.sky .hk-tag{display:inline-block;margin-top:4px;font-family:var(--font);font-size:9.5px;font-weight:800;line-height:1;letter-spacing:0;padding:3px 7px;border-radius:99px;background:#F7B032;color:#2B1D14;text-shadow:none}
+.sky>img.hk-ilus{position:absolute;right:2px;bottom:var(--g);width:170px;height:136px;z-index:1;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.18))}
+.sky.tips>img.hk-ilus{width:128px;height:102px;opacity:.9}
+.sky>span.hk-kf{position:absolute;right:2px;bottom:var(--g);width:170px;height:136px;z-index:2;pointer-events:none;overflow:hidden}
+.sky .hk-kf i{position:absolute;top:0;width:5px;height:3px;border-radius:1px;opacity:0;animation:hb-kf 4.4s linear infinite}
+@media (min-width:960px){.sky>img.hk-ilus,.sky>span.hk-kf{width:260px;height:208px}.sky.tips>img.hk-ilus{width:190px;height:152px}.sky>i.benda{right:34px;top:30px}.sky>div.hk-judul{right:30px;top:80px;max-width:130px}}
+@media (prefers-reduced-motion:reduce){.sky .hk-p,.sky .hk-judul,.sky .hk-kf i,.sky .snow i,.sky .redup{animation:none!important}.sky .hk-kf,.sky .snow{display:none}.sky .redup{opacity:.15}}
 body[data-tab="cuti"] .sky,body[data-tab="atur"] .sky,body[data-tab="lembur"] .sky,body[data-tab="kabar"] .sky{display:none}
 .days{display:flex;flex-direction:column;gap:5px}
 .dayrow{min-height:44px;border-radius:12px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:700}
@@ -498,7 +498,7 @@ function applyData(d){
 }
 function queueReload(){clearTimeout(cloud.reload);cloud.reload=setTimeout(()=>loadAll().catch(()=>{cloud.state='error';render()}),250)}
 /* Versi klien, dicatat lewat catat_buka (kolom privat.buka_app.versi) dan tampil di daftar Admin aplikasi */
-const APP_VERSI='v51';
+const APP_VERSI='v52';
 /* Q6: label jenis cuti hanya untuk tampilan. Nilai yang disimpan (cuti.jenis), rekap/Excel, dan HELP tetap nama asli dari jenis_cuti */
 const JENIS_LABEL={'Sidang/kwjban keanggt':'Sidang / kewajiban keanggotaan','Perkawinan Sdr Kandung':'Perkawinan saudara kandung','Perkawinan Sdr Ipar':'Perkawinan saudara ipar','Org tggn di rmh pkj wafat':'Orang serumah wafat','Sdr kandung pekerja wafat':'Saudara kandung pekerja wafat','Sdr ipar pekerja wafat':'Saudara ipar pekerja wafat','Mendampingi I/S/A Opname':'Mendampingi istri/suami/anak opname','Mengahadiri Wisuda I/S/A':'Menghadiri wisuda istri/suami/anak'};
 const jLabel=j=>JENIS_LABEL[j]||j;
@@ -2429,42 +2429,36 @@ function penandaMuat(){
   if(PENANDA||Date.now()-penCoba<6e4)return;penCoba=Date.now();
   fetch('penanda-hari.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{
     if(!j||!Array.isArray(j.d))return;const T=Array.isArray(j.tips)?j.tips:[];
-    PENANDA=j.d.filter(r=>Array.isArray(r)&&typeof r[0]==='number').map(r=>r[2]==='T'?[r[0],'Tips hari ini','T',String(T[r[3]]||''),String(r[4]),0]:[r[0],String(r[1]),String(r[2]),String(r[3]),String(r[4]),r[5]?1:0]).filter(r=>r[3]);
+    const tm=x=>/^[a-z0-9]+$/.test(String(x))?String(x):'umum';
+    PENANDA=j.d.filter(r=>Array.isArray(r)&&typeof r[0]==='number').map(r=>r[2]==='T'?[r[0],'Tips hari ini','T',String(T[r[3]]||''),tm(r[4]),0,'Tips hari ini','']:[r[0],String(r[1]),String(r[2]),String(r[3]),tm(r[4]),r[5]?1:0,String(r[6]||r[1]),String(r[7]||'')]).filter(r=>r[3]);
     try{renderSky()}catch(e){}
   }).catch(()=>{});
 }
-/* v51 Penanda hari di langit Beranda (desain UI/UX 4 Des, data _sumber\uiux\penanda-hari.json).
-   [hari ke-N seperti HOL, nama, L=libur/C=cuti bersama/N=nasional/I=internasional, pesan, tema ikon, tampil H-1]. Tanpa server/kabar. */
-const PEN_IC={
-bunga:'<g class="sway"><path d="M28 52V30" stroke="#1E8E3E" stroke-width="3" stroke-linecap="round"/><path d="M28 40c-6-1-9-5-9-9 5 0 8 3 9 9z" fill="#1E8E3E"/><g fill="#E5484D"><circle cx="28" cy="16" r="7"/><circle cx="19" cy="22" r="7"/><circle cx="37" cy="22" r="7"/><circle cx="22" cy="31" r="7"/><circle cx="34" cy="31" r="7"/></g><circle cx="28" cy="24" r="6" fill="#FFD54A"/></g>',
-pohon:'<rect x="25" y="44" width="6" height="8" rx="1" fill="#8B5A2B"/><path d="M28 8 12 30h8L9 44h38L36 30h8z" fill="#1E8E3E"/><path class="tw" d="M28 2l2.4 5 5.4.6-4 3.7 1 5.3L28 14l-4.8 2.6 1-5.3-4-3.7 5.4-.6z" fill="#FFD54A"/><circle class="tw d2" cx="21" cy="33" r="2.4" fill="#FF8A5C"/><circle class="tw d3" cx="35" cy="37" r="2.4" fill="#8FD3FF"/><circle class="tw" cx="30" cy="24" r="2.2" fill="#E5484D"/>',
-kembang:'<g class="burst"><path stroke="#E5484D" d="M18 18v-9M18 18h9M18 18v9M18 18H9M18 18l6-6M18 18l6 6M18 18l-6 6M18 18l-6-6"/></g><g class="burst d2"><path stroke="#FF8A1F" d="M38 24v-8M38 24h8M38 24v8M38 24h-8M38 24l5-5M38 24l5 5M38 24l-5 5M38 24l-5-5"/></g><g class="burst d3"><path stroke="#2A3BB7" d="M24 40v-7M24 40h7M24 40v7M24 40h-7M24 40l5-5M24 40l5 5M24 40l-5 5M24 40l-5-5"/></g>',
-bulan:'<path d="M34 8a20 20 0 1 0 14 34A16 16 0 1 1 34 8z" fill="#FFD54A"/><path class="tw" d="M14 10l1.5 3 3 .5-2.2 2 .6 3L14 17l-2.9 1.5.6-3-2.2-2 3-.5z" fill="#FFF3B0"/><circle class="tw d2" cx="46" cy="12" r="2" fill="#FFF3B0"/>',
-hati:'<path class="beat" d="M28 48S8 35 8 21a10 10 0 0 1 20-3 10 10 0 0 1 20 3c0 14-20 27-20 27z" fill="#E5484D"/>',
-bendera:'<path d="M12 6v46" stroke="#5E6280" stroke-width="3" stroke-linecap="round"/><g class="wave"><path d="M13 8h32v12H13z" fill="#E5484D"/><path d="M13 20h32v12H13z" fill="#fff"/></g>',
-lilin:'<rect x="22" y="26" width="12" height="24" rx="2" fill="#F2F0D8"/><path d="M28 26v-4" stroke="#5E6280" stroke-width="2"/><path class="fl" d="M28 6c5 6 6 10 0 16-6-6-5-10 0-16z" fill="#FFB340"/>',
-perisai:'<path d="M28 6l18 7v13c0 12-8 20-18 24C18 46 10 38 10 26V13z" fill="#2A3BB7"/><path class="tw" d="M19 28l6 6 12-13" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
-daun:'<g class="sway"><path d="M28 52V28" stroke="#1E8E3E" stroke-width="3" stroke-linecap="round"/><path d="M28 34C12 32 10 16 14 8c12 2 18 12 14 26zM28 30c10-2 16-10 14-18-9 1-14 8-14 18z" fill="#34C759"/></g>',
-buku:'<g class="bob"><path d="M28 14C22 9 14 9 6 11v32c8-2 16-2 22 3 6-5 14-5 22-3V11c-8-2-16-2-22 3z" fill="#fff"/><path d="M28 14v32" stroke="#2A3BB7" stroke-width="2.5"/><path d="M11 19h11M11 25h11M34 19h11M34 25h11" stroke="#8FA0D8" stroke-width="2"/></g>',
-helm:'<g class="bob"><path d="M8 38a20 20 0 0 1 40 0z" fill="#FFB800"/><rect x="5" y="37" width="46" height="6" rx="3" fill="#E0A000"/><path d="M26 18h4v19h-4z" fill="#E0A000"/></g>',
-bumi:'<circle cx="28" cy="28" r="20" fill="#2A8BD8"/><g class="sway"><path d="M17 16c6-1 9 3 7 7s1 7 5 7-1 8-8 6zM36 12c4 3 3 7 6 9s3 8-1 10c-3-3-6-2-6-6s-3-6 1-13z" fill="#34C759"/></g>',
-tangan:'<path class="bob" d="M8 36c6 0 10 4 14 8h12c4-4 8-8 14-8" stroke="#E0A070" stroke-width="7" fill="none" stroke-linecap="round"/><path class="beat" d="M28 32S18 25 18 18a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 7-10 14-10 14z" fill="#E5484D"/>',
-bintang:'<path class="tw" d="M28 6l6.5 13.5 14.5 2-10.5 10 2.5 14.5L28 39l-13 7 2.5-14.5L7 21.5l14.5-2z" fill="#FFD54A"/><circle class="tw d2" cx="48" cy="46" r="2.5" fill="#FFF3B0"/>',
-lentera:'<path d="M28 4v6" stroke="#8B5A2B" stroke-width="2"/><rect x="18" y="10" width="20" height="5" rx="2" fill="#8B5A2B"/><path d="M17 15h22l-3 26H20z" fill="#E5484D"/><circle class="tw" cx="28" cy="28" r="6" fill="#FFD54A"/><rect x="18" y="41" width="20" height="5" rx="2" fill="#8B5A2B"/>',
-air:'<g class="bob"><path d="M28 6C20 18 14 26 14 34a14 14 0 0 0 28 0c0-8-6-16-14-28z" fill="#2A8BD8"/><path d="M21 34a7 7 0 0 0 7 7" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></g>',
-jam:'<circle cx="28" cy="28" r="20" fill="#fff" stroke="#2A3BB7" stroke-width="4"/><path d="M28 28v-9" stroke="#1B1D3A" stroke-width="3" stroke-linecap="round"/><path class="spin" d="M28 28h11" stroke="#E5484D" stroke-width="3" stroke-linecap="round"/>',
-lampu:'<circle class="tw" cx="28" cy="22" r="18" fill="#FFF3B0" opacity=".5"/><path d="M28 8a13 13 0 0 0-8 23c2 2 3 4 3 7h10c0-3 1-5 3-7a13 13 0 0 0-8-23z" fill="#FFD54A"/><rect x="22" y="40" width="12" height="7" rx="2" fill="#5E6280"/>'};
-const PEN_URUT='LCNIT';
+/* v52 Penanda hari menyatu dengan langit (UI/UX v4, _sumber/uiux/tema-penanda.md). Data web/penanda-hari.json:
+   [hari ke-N seperti HOL, nama, L/C/N/I/T, pesan, tema = web/penanda/<tema>.svg, tampil H-1, judul, kecil N/I/S].
+   Gambar hanya dimuat pada hari bertanda; gagal/offline = gambar dibuang, nama hari tetap di langit. Tanpa server/kabar. */
+const PEN_URUT='LCNIT',PEN_KECIL={N:'Hari Nasional',I:'Hari Internasional',S:'Hari Sedunia'},PEN_TENANG=['nyepi','lilin','malam'];
+const PEN_KF=[['12%',0,'#FF5A1F'],['34%',1.4,'#F7B032'],['58%',.7,'#F28DB2'],['78%',2.1,'#23877E'],['90%',1,'#5BB6E8']];
+let penKelas='';
 function penandaSky(d){
+  penKelas='';
   if(!PENANDA){penandaMuat();return ''}
   const hari=PENANDA.filter(r=>r[0]===d).sort((a,b)=>PEN_URUT.indexOf(a[2])-PEN_URUT.indexOf(b[2])),besok=PENANDA.find(r=>r[0]===d+1&&r[5]);
   let h='';
-  if(hari.length){const r=hari[0],tip=r[2]==='T',suf=r[2]==='L'?' · libur nasional':r[2]==='C'&&!/cuti/i.test(r[1])?' · cuti bersama':'';
-    h+=`${r[4]==='pohon'?'<div class="snow" aria-hidden="true"><i style="left:12%"></i><i style="left:40%;animation-delay:1.6s"></i><i style="left:62%;animation-delay:2.6s"></i><i style="left:80%;animation-delay:.8s"></i><i style="left:93%;animation-delay:3.4s"></i></div>':''}${PEN_IC[r[4]]?`<svg class="hk-ic${tip?' diam':''}" viewBox="0 0 56 56" aria-hidden="true">${PEN_IC[r[4]]}</svg>`:''}<div class="hk${tip?' tip':''}"><b>${esc(r[1])}${suf}</b></div><div class="hk-p">${esc(r[3])}</div>`;
+  if(hari.length){const r=hari[0],tip=r[2]==='T',tg=r[2]==='L'?'Libur nasional':r[2]==='C'?'Cuti bersama':'',jd=r[6]||r[1],kc=PEN_KECIL[r[7]];
+    penKelas=' ada-ilus'+(tip?' tips':'');
+    if(r[4]==='natal')h+='<div class="snow" aria-hidden="true"><i style="left:12%"></i><i style="left:40%;animation-delay:1.6s"></i><i style="left:62%;animation-delay:2.6s"></i><i style="left:80%;animation-delay:.8s"></i><i style="left:93%;animation-delay:3.4s"></i></div>';
+    if(r[4]==='nyepi')h+='<div class="redup" aria-hidden="true"></div>';
+    h+=`<i class="benda" aria-hidden="true"></i><img class="hk-ilus" src="penanda/${r[4]}.svg" alt="" decoding="async" onerror="this.remove()">`;
+    if(!tip&&!PEN_TENANG.includes(r[4]))h+=`<span class="hk-kf" aria-hidden="true">${PEN_KF.map(k=>`<i style="left:${k[0]};animation-delay:${k[1]}s;background:${k[2]}"></i>`).join('')}</span>`;
+    h+=`<div class="hk-judul${jd.length>24?' p3':jd.length>16?' p2':''}">${kc?`<small>${kc}</small>`:''}${esc(jd)}${tg?`<br><span class="hk-tag">${tg}</span>`:''}</div><div class="hk-p">${esc(r[3])}</div>`;
     if(hari.length>1)h+=`<div class="hk-l">Juga hari ini: ${hari.slice(1).map(x=>esc(x[1])).join(', ')}</div>`}
   if(besok&&!hari.some(r=>r[1]===besok[1]))h+=`<div class="hk-l">Besok: ${esc(besok[1])} (${besok[2]==='C'?'cuti bersama':'libur'})</div>`;
   return h;
 }
+/* judul dengan kata yang lebih lebar dari 100px -> kecilkan bertahap (p2 13,5 / p3 12 / p4 10,5px) */
+function pasJudul(el){const K=['','p2','p3','p4'];let i=K.findIndex(k=>k&&el.classList.contains(k));if(i<0)i=0;while(el.scrollWidth>el.clientWidth+1&&i<3){if(K[i])el.classList.remove(K[i]);el.classList.add(K[++i])}}
+function penandaPas(el){const j=el&&el.querySelector('.hk-judul');if(!j)return;pasJudul(j);if(document.fonts&&document.fonts.status!=='loaded')document.fonts.ready.then(()=>{if(j.isConnected)pasJudul(j)})}
 /* Unit rotasi ditulis di langit (bawah "Sore 2"), ikut tanggal yang dipilih di kalender */
 function skyUnit(sh,d){
   if(!store||!rotIkut()||sh!==cloud.me.shift)return '';
@@ -2923,12 +2917,13 @@ function skyNote(sh,d){
 }
 function renderSky(){
   const d=heroDay(),sh=heroShift(),x=duty(sh,d),t=dm(d);
-  const el=document.getElementById('sky');
-  el.className=`sky sky-${cls(x)}`;document.body.dataset.sky=cls(x);
+  const el=document.getElementById('sky'),pk=typeof penandaSky==='function'?penandaSky(d):'';
+  el.className=`sky sky-${cls(x)}${pk&&typeof penKelas==='string'?penKelas:''}`;document.body.dataset.sky=cls(x);
   el.innerHTML=`<svg class="scene" aria-hidden="true" viewBox="0 0 400 320">${SCENE[x]}</svg><div class="ground"></div>
-  <div class="sky-top">Shift ${sh} · ${d===ui.today?'Hari ini, ':''}${FULL[wd(d)]}, ${t.day} ${mname(t.m)}</div>
-  <div class="sky-word">${DUTY[x]}${x==='-'?'':` <span class="sky-ord">${cyc(sh,d)%4}</span>`}</div>${(typeof skyUnit==='function'&&skyUnit(sh,d))||`<div class="sky-note">${skyNote(sh,d)}</div>`}  <div class="sky-time">${x==='-'?'Tidak ada jadwal':JAM[x]}</div>${typeof penandaSky==='function'?penandaSky(d):''}
+  <div class="sky-top">Shift ${sh} · ${FULL[wd(d)]}, ${t.day} ${mname(t.m)}</div>
+  <div class="sky-word">${DUTY[x]}${x==='-'?'':` <span class="sky-ord">${cyc(sh,d)%4}</span>`}</div>${(typeof skyUnit==='function'&&skyUnit(sh,d))||`<div class="sky-note">${skyNote(sh,d)}</div>`}${pk}
   <div class="others">${['P','S','M','-'].filter(k=>k!==x).map(k=>`<div>${DUTY[k]}<b>${who(d,k)}</b></div>`).join('')}</div>`;
+  if(pk&&typeof penandaPas==='function')penandaPas(el);
 }
 function nextDays(){
   const sh=heroShift(),s=heroDay()+1,rows=[];
