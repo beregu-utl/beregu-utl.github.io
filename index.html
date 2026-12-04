@@ -523,7 +523,7 @@ function applyData(d){
 }
 function queueReload(){clearTimeout(cloud.reload);cloud.reload=setTimeout(()=>loadAll().catch(()=>{cloud.state='error';render()}),250)}
 /* Versi klien, dicatat lewat catat_buka (kolom privat.buka_app.versi) dan tampil di daftar Admin aplikasi */
-const APP_VERSI='v53';
+const APP_VERSI='v54';
 /* Q6: label jenis cuti hanya untuk tampilan. Nilai yang disimpan (cuti.jenis), rekap/Excel, dan HELP tetap nama asli dari jenis_cuti */
 const JENIS_LABEL={'Sidang/kwjban keanggt':'Sidang / kewajiban keanggotaan','Perkawinan Sdr Kandung':'Perkawinan saudara kandung','Perkawinan Sdr Ipar':'Perkawinan saudara ipar','Org tggn di rmh pkj wafat':'Orang serumah wafat','Sdr kandung pekerja wafat':'Saudara kandung pekerja wafat','Sdr ipar pekerja wafat':'Saudara ipar pekerja wafat','Mendampingi I/S/A Opname':'Mendampingi istri/suami/anak opname','Mengahadiri Wisuda I/S/A':'Menghadiri wisuda istri/suami/anak'};
 const jLabel=j=>JENIS_LABEL[j]||j;
@@ -1824,7 +1824,9 @@ const myCuti=()=>cloud.me?db.leaves.filter(l=>l.owner===cloud.me.id&&l.st!=='no'
 function queueInfo(jenis){
   const me=cloud.me,q=orderFor(me.shift,jenis).filter(id=>(cloud.people[id]||{}).jabatan===me.jabatan);
   if(!q.includes(me.id))return null;
-  return q.slice(0,q.indexOf(me.id)).filter(id=>!onLeave(id,ui.today)).length;
+  /* v54: yang cuti tidak kehilangan tempat (hanya dilewati untuk order di tanggal cutinya), jadi tetap dihitung */
+  const depan=q.slice(0,q.indexOf(me.id));
+  return {n:depan.length,cuti:depan.filter(id=>onLeave(id,ui.today)).length};
 }
 /* Hitungan mundur di Pengingat: "5 hari lagi", "Besok", "Hari ini", atau "Sedang cuti, hari ke-1 dari 2" */
 function kapan(a,b,kata){
@@ -1846,7 +1848,7 @@ function lemburBentrokCuti(f){
 function extraKalTop(){
   if(!store||!cloud.me)return '';
   const L=myLembur(),C=myCuti(),q4=queueInfo(4),q8=queueInfo(8);
-  const qt=n=>n===null?'Tidak masuk urutan':n===0?'Giliran Anda berikutnya':`${n} orang lagi`;
+  const qt=q=>q===null?'Tidak masuk urutan':q.n===0?'Giliran Anda berikutnya':`${q.n} orang lagi${q.cuti?` <span style="white-space:nowrap">· ${q.cuti} sedang cuti</span>`:''}`;
   const allRows=[
     ...L.map(b=>({d:b.hari,perlu:!b.diterima_at,h:`<div class="rrow rlink" role="button" tabindex="0" data-act="ntab" data-v="lembur"><div class="grow"><div class="rtop"><span class="dur j${b.lama}">${b.lama} jam</span>${kapan(b.hari)}</div><b>${fmtS(b.hari)} · <span style="white-space:nowrap">${esc(b.jam)}</span></b><div><b>${redaksi(b.shift_tujuan,b.shift_asal,b.hari,b.jam,ruleKet(b))}</b> · ${jabLabel(b.jabatan)}</div><div class="small">${esc(caraTunjuk(b))} · ${b.diterima_at?'sudah diterima':'belum dijawab, buka tab Lembur'}</div></div><span class="tag ${b.diterima_at?'ok':'warn'}">${b.diterima_at?'Siap':'Jawab'}</span></div>`})),
     ...myTukar().flatMap(t=>{const iAm=t.pemohon_id===cloud.me.id,o=cloud.people[iAm?t.mitra_id:t.pemohon_id]||{},r=[];
