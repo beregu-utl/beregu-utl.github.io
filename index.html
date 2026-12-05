@@ -526,7 +526,7 @@ function applyData(d){
 }
 function queueReload(){clearTimeout(cloud.reload);cloud.reload=setTimeout(()=>loadAll().catch(()=>{cloud.state='error';render()}),250)}
 /* Versi klien, dicatat lewat catat_buka (kolom privat.buka_app.versi) dan tampil di daftar Admin aplikasi */
-const APP_VERSI='v56';
+const APP_VERSI='v57';
 /* Q6: label jenis cuti hanya untuk tampilan. Nilai yang disimpan (cuti.jenis), rekap/Excel, dan HELP tetap nama asli dari jenis_cuti */
 const JENIS_LABEL={'Sidang/kwjban keanggt':'Sidang / kewajiban keanggotaan','Perkawinan Sdr Kandung':'Perkawinan saudara kandung','Perkawinan Sdr Ipar':'Perkawinan saudara ipar','Org tggn di rmh pkj wafat':'Orang serumah wafat','Sdr kandung pekerja wafat':'Saudara kandung pekerja wafat','Sdr ipar pekerja wafat':'Saudara ipar pekerja wafat','Mendampingi I/S/A Opname':'Mendampingi istri/suami/anak opname','Mengahadiri Wisuda I/S/A':'Menghadiri wisuda istri/suami/anak'};
 const jLabel=j=>JENIS_LABEL[j]||j;
@@ -1123,8 +1123,8 @@ function kabarCard(max){
   ${lama.length?`<details class="ordmsg" data-lama${cloud.lamaOpen?' open':''}><summary>Kabar lama (${lama.length})</summary><div class="list" style="opacity:.75">${lama.map(item).join('')}</div></details>`:''}</section>`;
 }
 const yearOf=d=>d<0?2026:2027;
-/* Cuti di tanggal merah libur nasional tidak memotong jatah (cuti bersama tetap memotong) */
-const liburNas=d=>!!(holidays[d]&&holidays[d].t==='L');
+/* v57: cuti di tanggal merah (libur nasional 'L' dan cuti bersama 'C') tidak memotong jatah; server: privat.hari_jatah + privat.cuti_bersama */
+const liburNas=d=>!!(holidays[d]&&(holidays[d].t==='L'||holidays[d].t==='C'));
 /* jatah per tahun: 2026 pakai jatah_2026 (sisa resmi + cuti 2026 yang tercatat di app) */
 const jatahThn=(p,y)=>y===2026&&p.jatah_2026!=null?p.jatah_2026:(p.jatah_cuti??17);
 function usedDays(owner,year){
@@ -1135,7 +1135,7 @@ function usedDays(owner,year){
 function quotaCard(){
   const me=cloud.people[cloud.uid];if(!me)return '';
   const years=yearOf(ui.today)===2026?[2026,2027]:[2027];
-  return `<section class="card"><h2>Sisa cuti Istirahat Tahunan</h2><div class="quota">${years.map(y=>{const u=usedDays(me.id,y),s=Math.max(0,jatahThn(me,y)-u);return `<div><small>${y}</small><b>${s} hari</b><span class="small">${y===2026&&me.jatah_2026!=null?'sudah dikurangi cuti yang diajukan':`terpakai ${u} dari ${jatahThn(me,y)}`}</span></div>`}).join('')}</div><div class="small">Hanya hari kerja shift yang dihitung, tanggal merah libur nasional tidak. Pengajuan yang menunggu ikut dihitung. Jenis cuti lain tidak memotong jatah.</div></section>`;
+  return `<section class="card"><h2>Sisa cuti Istirahat Tahunan</h2><div class="quota">${years.map(y=>{const u=usedDays(me.id,y),s=Math.max(0,jatahThn(me,y)-u);return `<div><small>${y}</small><b>${s} hari</b><span class="small">${y===2026&&me.jatah_2026!=null?'sudah dikurangi cuti yang diajukan':`terpakai ${u} dari ${jatahThn(me,y)}`}</span></div>`}).join('')}</div><div class="small">Hanya hari kerja shift yang dihitung, tanggal merah libur nasional dan cuti bersama tidak. Pengajuan yang menunggu ikut dihitung. Jenis cuti lain tidak memotong jatah.</div></section>`;
 }
 const jabLabel=j=>j==='any'?'SPV/Panelman':ROLE[j];
 const roleFits=(p,j)=>p.jabatan===j||(j==='any'&&(p.jabatan==='spv'||p.jabatan==='pm'));
