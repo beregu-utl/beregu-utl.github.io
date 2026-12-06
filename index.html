@@ -526,7 +526,7 @@ function applyData(d){
 }
 function queueReload(){clearTimeout(cloud.reload);cloud.reload=setTimeout(()=>loadAll().catch(()=>{cloud.state='error';render()}),250)}
 /* Versi klien, dicatat lewat catat_buka (kolom privat.buka_app.versi) dan tampil di daftar Admin aplikasi */
-const APP_VERSI='v62';
+const APP_VERSI='v63';
 /* Q6: label jenis cuti hanya untuk tampilan. Nilai yang disimpan (cuti.jenis), rekap/Excel, dan HELP tetap nama asli dari jenis_cuti */
 const JENIS_LABEL={'Sidang/kwjban keanggt':'Sidang / kewajiban keanggotaan','Perkawinan Sdr Kandung':'Perkawinan saudara kandung','Perkawinan Sdr Ipar':'Perkawinan saudara ipar','Org tggn di rmh pkj wafat':'Orang serumah wafat','Sdr kandung pekerja wafat':'Saudara kandung pekerja wafat','Sdr ipar pekerja wafat':'Saudara ipar pekerja wafat','Mendampingi I/S/A Opname':'Mendampingi istri/suami/anak opname','Mengahadiri Wisuda I/S/A':'Menghadiri wisuda istri/suami/anak'};
 const jLabel=j=>JENIS_LABEL[j]||j;
@@ -863,7 +863,7 @@ async function submitAuth(){
     const {data,error}=r;
     if(tsGalat(error))cloud.authMsg='Pemeriksaan keamanan belum lolos. Kalau muncul kotak centang di atas tombol, centang dulu lalu coba lagi. Kalau tetap gagal, periksa koneksi.';
     else if(daftar){
-      if(error)cloud.authMsg='Nomor atau kode aktivasi salah, kode sudah kedaluwarsa (lebih dari 30 hari), atau akun sudah aktif. Kalau kedaluwarsa, minta SPV membuat kode baru.';
+      if(error)cloud.authMsg='Nomor atau kode aktivasi salah, kode sudah kedaluwarsa (lebih dari 7 hari), atau akun sudah aktif. Kalau kedaluwarsa, minta kode baru ke admin/SPV.';
       else if(!data.session)cloud.authMsg='Akun belum bisa dipakai. Hubungi admin Beregu.';
     }else if(error)cloud.authMsg='Nomor pekerja atau PIN salah. Lupa? Tekan Lupa PIN di bawah.';
   }catch(e){cloud.authMsg='Tidak bisa terhubung. Periksa koneksi lalu coba lagi.'}
@@ -1611,8 +1611,8 @@ async function markBatal(ids){
   cloud.batal=cloud.batal.filter(b=>!ids.includes(b.id));render();
 }
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.walink[data-batal]');if(a)setTimeout(()=>markBatal(a.dataset.batal.split(',')),300)});
-const codeCard=()=>{const code=cloud.newCode;return code?`<section class="card" style="outline:2px solid var(--green)"><h2>Kode aktivasi ${esc(code.nama)}</h2><div class="small">Nomor login <b>${esc(code.nomor)}</b>. Berikan langsung ke orangnya. Kode hanya tampil sekali, hanya bisa dipakai sekali, dan berlaku 30 hari. Orangnya lalu ketuk Akun baru? Aktifkan dan membuat PIN baru.</div><div class="code">${esc(code.kode)}</div><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="mini" data-act="kodesalin">${cloud.copied==='kode'?'Tersalin ✓':'Salin kode'}</button><button class="mini" data-act="kodepesan">${cloud.copied==='pesan'?'Tersalin ✓':'Salin pesan'}</button><a class="mini walink" href="https://wa.me/?text=${encodeURIComponent(kodePesan(code))}" target="_blank" rel="noopener">Kirim WA</a><button class="mini" data-act="kodetutup">Tutup</button></div><div class="small">Kirim WA ke orangnya langsung, jangan ke grup.</div></section>`:''};
-const kodePesan=c=>`Akun Beregu ${c.nama}\nBuka: https://beregu-utl.github.io\nKetuk "Akun baru? Aktifkan"\nNomor pekerja: ${c.nomor}\nKode aktivasi: ${c.kode}\nLalu buat PIN 6 angka. Kode hanya bisa dipakai sekali dan berlaku 30 hari.`;
+const codeCard=()=>{const code=cloud.newCode;return code?`<section class="card" style="outline:2px solid var(--green)"><h2>Kode aktivasi ${esc(code.nama)}</h2><div class="small">Nomor login <b>${esc(code.nomor)}</b>. Berikan langsung ke orangnya. Kode hanya tampil sekali, hanya bisa dipakai sekali, dan berlaku 7 hari. Orangnya lalu ketuk Akun baru? Aktifkan dan membuat PIN baru.</div><div class="code">${esc(code.kode)}</div><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="mini" data-act="kodesalin">${cloud.copied==='kode'?'Tersalin ✓':'Salin kode'}</button><button class="mini" data-act="kodepesan">${cloud.copied==='pesan'?'Tersalin ✓':'Salin pesan'}</button><a class="mini walink" href="https://wa.me/?text=${encodeURIComponent(kodePesan(code))}" target="_blank" rel="noopener">Kirim WA</a><button class="mini" data-act="kodetutup">Tutup</button></div><div class="small">Kirim WA ke orangnya langsung, jangan ke grup.</div></section>`:''};
+const kodePesan=c=>`Akun Beregu ${c.nama}\nBuka: https://beregu-utl.github.io\nKetuk "Akun baru? Aktifkan"\nNomor pekerja: ${c.nomor}\nKode aktivasi: ${c.kode}\nLalu buat PIN 6 angka. Kode hanya bisa dipakai sekali dan berlaku 7 hari.`;
 const logRow=l=>{const p=cloud.people[l.pekerja_id],o=cloud.people[l.oleh_id],t=new Date(l.dibuat_at).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
   return `<div class="item"><div class="grow"><b>${esc(p?p.nama:'(dihapus)')}</b>${p?` <span class="small">· Shift ${p.shift}</span>`:''}<div class="small">${l.jenis==='reset'?'PIN direset':'Ditambahkan'} oleh ${esc(o?o.nama:'—')} (${l.peran==='admin'?'admin':'SPV'}) · ${t}</div></div></div>`};
 const lupaRow=x=>{const p=cloud.people[x.pekerja_id];if(!p)return '';const t=new Date(x.dibuat_at).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
