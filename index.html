@@ -504,6 +504,8 @@ async function loadAll(){
   /* Dibuka lewat notifikasi HP (?tab=kabar) atau sedang di Kabar saat kabar baru masuk */
   if(ui.tab==='kabar'&&!document.hidden)setTimeout(()=>{if(ui.tab==='kabar')markRead()},1500);
   loadAkun().then(()=>{if(cloud.me&&(cloud.me.jabatan==='spv'||cloud.admin))render()}).catch(()=>{});
+  /* v66 (v71): ID login milik sendiri dari server (bukan dari token yang bisa masih memuat email lama). Server lama: RPC tidak ada -> diam */
+  {const u=cloud.userId;try{sb.rpc('id_login_saya').then(r=>{if(cloud.userId!==u||!r||r.error)return;const v=r.data||null;if(v!==cloud.idLogin){cloud.idLogin=v;render()}},()=>{})}catch(e){}}
   loadKas().then(()=>{if(cloud.kas)render()}).catch(()=>{});
 }
 /* Simpan data terakhir di HP supaya jadwal tetap terbuka tanpa sinyal */
@@ -527,7 +529,7 @@ function applyData(d){
 }
 function queueReload(){clearTimeout(cloud.reload);cloud.reload=setTimeout(()=>loadAll().catch(()=>{cloud.state='error';render()}),250)}
 /* Versi klien, dicatat lewat catat_buka (kolom privat.buka_app.versi) dan tampil di daftar Admin aplikasi */
-const APP_VERSI='v65';
+const APP_VERSI='v66';
 /* Q6: label jenis cuti hanya untuk tampilan. Nilai yang disimpan (cuti.jenis), rekap/Excel, dan HELP tetap nama asli dari jenis_cuti */
 const JENIS_LABEL={'Sidang/kwjban keanggt':'Sidang / kewajiban keanggotaan','Perkawinan Sdr Kandung':'Perkawinan saudara kandung','Perkawinan Sdr Ipar':'Perkawinan saudara ipar','Org tggn di rmh pkj wafat':'Orang serumah wafat','Sdr kandung pekerja wafat':'Saudara kandung pekerja wafat','Sdr ipar pekerja wafat':'Saudara ipar pekerja wafat','Mendampingi I/S/A Opname':'Mendampingi istri/suami/anak opname','Mengahadiri Wisuda I/S/A':'Menghadiri wisuda istri/suami/anak'};
 const jLabel=j=>JENIS_LABEL[j]||j;
@@ -586,7 +588,7 @@ async function onSession(session){
   if(id===cloud.userId&&cloud.ready){if(cloud.state==='offline'&&cloud.me&&session&&session.access_token)queueReload();return} /* token baru setelah online lagi: muat ulang data */
   cloud.ready=true;cloud.userId=id;
   if(cloud.channel){sb.removeChannel(cloud.channel);cloud.channel=null}
-  cloud.admin=undefined;cloud.allAkun=[];cloud.logAkun=[];cloud.nomorLihat={};
+  cloud.admin=undefined;cloud.allAkun=[];cloud.logAkun=[];cloud.nomorLihat={};cloud.idLogin=null;
   if(!id){ /* tidak ada sesi (juga keluar paksa: reset/refresh ditolak/akun tak terhubung): hapus data simpanan seperti keluar manual.
                Fallback sesi tersimpan sudah dicoba di atas, jadi sisa token di sini memang tidak terpakai lagi. */
     try{localStorage.removeItem(CACHE_KEY);localStorage.removeItem('beregu-foto');Object.keys(localStorage).filter(k=>/^sb-.*-auth-token$/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}
@@ -852,17 +854,17 @@ function authGate(){
   if(!cloud.ready){document.getElementById('app').innerHTML='<div class="authbox"><p class="sub" role="status">Memuat…</p></div>';return true}
   const sky='<div class="authsky" aria-hidden="true"><svg viewBox="0 0 400 150"><circle cx="300" cy="150" r="72" fill="#FFD35C"/><path d="M300 58V38M222 90l-14-14M378 90l14-14" stroke="#FFD35C" stroke-width="7" stroke-linecap="round"/></svg></div>';
   if(lupa){tsBuang();document.getElementById('app').innerHTML=`<div class="authbox">${sky}
-  <h1>Lupa PIN</h1><p class="sub">Isi nomor pekerja. SPV shift Anda akan mendapat kabar dan membuatkan kode aktivasi baru.</p>
+  <h1>Lupa PIN</h1><p class="sub">Isi nomor pekerja (SPV dan admin: ID login). SPV shift Anda atau admin akan mendapat kabar dan membuatkan kode aktivasi baru.</p>
   <form id="authform" class="card" novalidate>
-  <label class="field" for="anomor">Nomor pekerja<input id="anomor" autocomplete="username" autocapitalize="none" placeholder="contoh: 7xxxxx" required></label>
+  <label class="field" for="anomor">Nomor pekerja / ID login<input id="anomor" autocomplete="username" autocapitalize="none" placeholder="contoh: 7xxxxx" required></label>
   ${cloud.authMsg?`<div class="note bad" role="alert">${esc(cloud.authMsg)}</div>`:''}${cloud.authOk?`<div class="note ok" role="status">${esc(cloud.authOk)}</div>`:''}
-  <button class="btn" type="submit" ${cloud.authBusy||cloud.authOk?'disabled':''}>${cloud.authBusy?'Mengirim…':cloud.authOk?'Terkirim':'Kirim ke SPV'}</button>
+  <button class="btn" type="submit" ${cloud.authBusy||cloud.authOk?'disabled':''}>${cloud.authBusy?'Mengirim…':cloud.authOk?'Terkirim':'Kirim permintaan'}</button>
   ${cloud.authOk?'<button class="mini" type="button" data-act="authmode" data-v="daftar">Sudah dapat kode? Aktifkan</button>':''}
   <button class="mini" type="button" data-act="authmode" data-v="masuk">Kembali ke Masuk</button></form></div>`;return true}
   document.getElementById('app').innerHTML=`<div class="authbox"><div class="authsky" aria-hidden="true"><svg viewBox="0 0 400 150"><circle cx="300" cy="150" r="72" fill="#FFD35C"/><path d="M300 58V38M222 90l-14-14M378 90l14-14" stroke="#FFD35C" stroke-width="7" stroke-linecap="round"/></svg></div>
-  <h1>Beregu</h1><p class="sub">${daftar?'Aktifkan akun dengan kode dari SPV atau admin.':'Masuk dengan nomor pekerja dan PIN.'}</p>
+  <h1>Beregu</h1><p class="sub">${daftar?'Aktifkan akun dengan kode dari SPV atau admin.':'Masuk dengan nomor pekerja (SPV dan admin: ID login) dan PIN.'}</p>
   <form id="authform" class="card" novalidate>
-  <label class="field" for="anomor">Nomor pekerja<input id="anomor" autocomplete="username" autocapitalize="none" placeholder="contoh: 7xxxxx" required></label>
+  <label class="field" for="anomor">Nomor pekerja / ID login<input id="anomor" autocomplete="username" autocapitalize="none" placeholder="contoh: 7xxxxx" required></label>
   ${daftar?'<label class="field" for="akode">Kode aktivasi<input id="akode" autocomplete="one-time-code" autocapitalize="characters" required></label>':''}
   <label class="field" for="apin">${daftar?'Buat PIN 6 angka':'PIN'}<input id="apin" type="password" inputmode="numeric" maxlength="6" autocomplete="${daftar?'new-password':'current-password'}" required></label>
   <div id="tsbox" style="display:flex;justify-content:center;min-width:0"></div><div id="tsmsg"></div>
@@ -895,11 +897,11 @@ function authPesanDiTempat(msg,kosongkanPin){ /* tampilkan pesan tanpa render ul
 }
 async function submitAuth(){
   const v=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
-  const nomor=v('anomor').toLowerCase(),pin=v('apin'),kode=v('akode').toUpperCase(),daftar=cloud.authMode==='daftar';
-  if(!/^[a-z0-9]{3,20}$/.test(nomor)){cloud.authMsg='Nomor pekerja hanya berisi huruf dan angka.';render();return}
+  const nomor=v('anomor').toLowerCase().replace(/\s+/g,''),pin=v('apin'),kode=v('akode').toUpperCase(),daftar=cloud.authMode==='daftar';
+  if(!/^[a-z0-9]{3,20}$/.test(nomor)){cloud.authMsg='Nomor pekerja / ID login hanya berisi huruf dan angka.';render();return}
   if(cloud.authMode==='lupa'){
     cloud.authBusy=true;cloud.authMsg='';render();
-    try{const {error}=await sb.rpc('minta_reset_pin',{p_nomor:nomor});if(error)throw error;cloud.authOk='Permintaan terkirim. Kalau nomor ini terdaftar, SPV shift Anda akan memberi kode aktivasi baru secara langsung.'}
+    try{const {error}=await sb.rpc('minta_reset_pin',{p_nomor:nomor});if(error)throw error;cloud.authOk='Permintaan terkirim. Kalau nomor/ID ini terdaftar, SPV shift Anda atau admin akan memberi kode aktivasi baru secara langsung.'}
     catch(e){cloud.authMsg='Tidak bisa terhubung. Periksa koneksi lalu coba lagi.'}
     cloud.authBusy=false;render();return;
   }
@@ -921,11 +923,11 @@ async function submitAuth(){
     else if(daftar){
       if(error&&galatJaringan(error))cloud.authMsg=pesanTanpaSinyal(true);
       else if(error&&galatSering(error))cloud.authMsg='Terlalu sering mencoba. Tunggu sebentar lalu coba lagi.';
-      else if(error)cloud.authMsg='Nomor atau kode aktivasi salah, kode sudah kedaluwarsa (lebih dari 7 hari), atau akun sudah aktif. Kalau kedaluwarsa, minta kode baru ke admin/SPV.';
+      else if(error)cloud.authMsg='Nomor/ID login atau kode aktivasi salah, kode sudah kedaluwarsa (lebih dari 7 hari), atau akun sudah aktif. Kalau kedaluwarsa, minta kode baru ke admin/SPV.';
       else if(!data.session)cloud.authMsg='Akun belum bisa dipakai. Hubungi admin Beregu.';
     }else if(error){
       if(error.code==='invalid_credentials'||/invalid login credentials/i.test(error.message||'')){
-        cloud.authMsg='Nomor pekerja atau PIN salah. Lupa? Tekan Lupa PIN di bawah.';
+        cloud.authMsg='Nomor pekerja/ID login atau PIN salah. Lupa? Tekan Lupa PIN di bawah.';
         /* v67: laporkan PIN salah per akun ke server (fire-and-forget, gagal diam; server selalu menjawab sama) */
         try{sb.rpc('catat_login_gagal',{p_nomor:nomor,p_versi:APP_VERSI}).then(()=>{},()=>{})}catch(e){}
       }else if(galatJaringan(error))cloud.authMsg=pesanTanpaSinyal(false);
@@ -1144,7 +1146,7 @@ function syncBadge(){
   return `<p class="sub" role="status">${t}</p>${cloud.msg?`<div class="note bad" role="alert">${esc(cloud.msg)}</div>`:''}`;
 }
 function leaveActions(l){
-  if(l.st==='ok'&&store&&isSpvOf(l.sh)&&l.b>=ui.today){
+  if(l.st==='ok'&&store&&isSpvOf(l.sh)&&l.b>=ui.today&&l.owner!==cloud.uid){ /* v66 (v71 NV-5): cuti SPV sendiri pakai aturan pemilik di bawah */
     if(cloud.askCuti===l.id)return `<span class="small">Batalkan cuti ini?</span><button class="mini danger" data-act="cutibatalya" data-v="${esc(l.id)}" ${cloud.busy?'disabled':''}>Ya, batalkan</button><button class="mini" data-act="cutibataltidak">Tidak</button>`;
     return `<span class="tag ok">Disetujui</span><button class="mini danger" data-act="cutibatal" data-v="${esc(l.id)}">Batalkan</button>`;
   }
@@ -1677,13 +1679,17 @@ async function markBatal(ids){
   cloud.batal=cloud.batal.filter(b=>!ids.includes(b.id));render();
 }
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.walink[data-batal]');if(a)setTimeout(()=>markBatal(a.dataset.batal.split(',')),300)});
-const codeCard=()=>{const code=cloud.newCode;return code?`<section class="card" style="outline:2px solid var(--green)"><h2>Kode aktivasi ${esc(code.nama)}</h2><div class="small">Nomor login <b>${esc(code.nomor)}</b>. Berikan langsung ke orangnya. Kode hanya tampil sekali, hanya bisa dipakai sekali, dan berlaku 7 hari. Orangnya lalu ketuk Akun baru? Aktifkan dan membuat PIN baru.</div><div class="code">${esc(code.kode)}</div><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="mini" data-act="kodesalin">${cloud.copied==='kode'?'Tersalin ✓':'Salin kode'}</button><button class="mini" data-act="kodepesan">${cloud.copied==='pesan'?'Tersalin ✓':'Salin pesan'}</button><a class="mini walink" href="https://wa.me/?text=${encodeURIComponent(kodePesan(code))}" target="_blank" rel="noopener">Kirim WA</a><button class="mini" data-act="kodetutup">Tutup</button></div><div class="small">Kirim WA ke orangnya langsung, jangan ke grup.</div></section>`:''};
-const kodePesan=c=>`Akun Beregu ${c.nama}\nBuka: https://beregu-utl.github.io\nKetuk "Akun baru? Aktifkan"\nNomor pekerja: ${c.nomor}\nKode aktivasi: ${c.kode}\nLalu buat PIN 6 angka. Kode hanya bisa dipakai sekali dan berlaku 7 hari.`;
+/* v66 (v70): akun SPV/admin login dengan ID login 8 angka, tampil per 4 angka; input login membuang spasi */
+const fmtId=n=>/^[1-9]\d{7}$/.test(n||'')?n.slice(0,4)+' '+n.slice(4):(n||'');
+/* ret = hasil RPC; dikenal = nomor pekerja orang itu bila diketahui; atas = SPV/admin. ID bila 8 angka dan beda dari nomor (nomor tak diketahui: hanya bila server sudah v69) */
+const idLogin=(ret,dikenal,atas)=>/^[1-9]\d{7}$/.test(ret||'')&&(dikenal?ret!==dikenal:!!(atas&&cloud.tunda));
+const codeCard=()=>{const code=cloud.newCode;return code?`<section class="card" style="outline:2px solid var(--green)"><h2>Kode aktivasi ${esc(code.nama)}</h2><div class="small">${code.id?`ID login <b>${esc(fmtId(code.nomor))}</b>. Simpan ID ini: SPV dan admin masuk dengan ID login, bukan nomor pekerja.`:`Nomor login <b>${esc(code.nomor)}</b>.`} Berikan langsung ke orangnya. Kode hanya tampil sekali, hanya bisa dipakai sekali, dan berlaku 7 hari. Orangnya lalu ketuk Akun baru? Aktifkan dan membuat PIN baru.</div><div class="code">${esc(code.kode)}</div><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="mini" data-act="kodesalin">${cloud.copied==='kode'?'Tersalin ✓':'Salin kode'}</button><button class="mini" data-act="kodepesan">${cloud.copied==='pesan'?'Tersalin ✓':'Salin pesan'}</button><a class="mini walink" href="https://wa.me/?text=${encodeURIComponent(kodePesan(code))}" target="_blank" rel="noopener">Kirim WA</a><button class="mini" data-act="kodetutup">Tutup</button></div><div class="small">Kirim WA ke orangnya langsung, jangan ke grup.</div></section>`:''};
+const kodePesan=c=>`Akun Beregu ${c.nama}\nBuka: https://beregu-utl.github.io\nKetuk "Akun baru? Aktifkan"\n${c.id?`ID login: ${fmtId(c.nomor)}`:`Nomor pekerja: ${c.nomor}`}\nKode aktivasi: ${c.kode}\nLalu buat PIN 6 angka. Kode hanya bisa dipakai sekali dan berlaku 7 hari.`;
 const logRow=l=>{const p=cloud.people[l.pekerja_id],o=cloud.people[l.oleh_id],t=new Date(l.dibuat_at).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
   return `<div class="item"><div class="grow"><b>${esc(p?p.nama:'(dihapus)')}</b>${p?` <span class="small">· Shift ${p.shift}</span>`:''}<div class="small">${l.jenis==='reset'?'PIN direset':'Ditambahkan'} oleh ${esc(o?o.nama:'—')} (${l.peran==='admin'?'admin':'SPV'}) · ${t}</div></div></div>`};
 const lupaRow=x=>{const p=cloud.people[x.pekerja_id];if(!p)return '';const t=new Date(x.dibuat_at).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
   if(cloud.askLupa===p.id)return `<div class="item"><div class="grow"><b>${esc(p.nama)}</b><div class="small">Abaikan permintaan lupa PIN ${esc(p.nama)}? Akun dan PIN-nya tidak berubah.</div><div class="row" style="gap:8px;margin-top:6px"><button class="mini danger" data-act="abaikanlupaya" data-v="${p.id}" ${cloud.busy?'disabled':''}>Ya, abaikan</button><button class="mini" data-act="abaikanlupatidak" data-v="${p.id}">Tidak</button></div></div></div>`;
-  return `<div class="item"><div class="grow"><b>${esc(p.nama)}</b><div class="small">${ROLE[p.jabatan]} · lupa PIN · ${t}</div></div><button class="mini" data-act="abaikanlupa" data-v="${p.id}" ${cloud.busy?'disabled':''}>Abaikan</button><button class="mini" data-act="resetpin" data-v="${p.id}" ${cloud.busy?'disabled':''}>Reset PIN</button></div>`};
+  return `<div class="item"><div class="grow"><b>${esc(p.nama)}</b><div class="small">${ROLE[p.jabatan]} · lupa PIN · ${t}</div></div><button class="mini" data-act="abaikanlupa" data-v="${p.id}" ${cloud.busy?'disabled':''}>Abaikan</button>${p.jabatan==='spv'?'<span class="small">Reset lewat admin</span>':`<button class="mini" data-act="resetpin" data-v="${p.id}" ${cloud.busy?'disabled':''}>Reset PIN</button>`}</div>`};
 const teamOf=()=>Object.values(cloud.people).filter(p=>p.shift===cloud.me.shift).sort((a,b)=>({spv:0,pm:1,op:2}[a.jabatan]-{spv:0,pm:1,op:2}[b.jabatan])||a.nama.localeCompare(b.nama));
 function queueOf(jab){
   if(cloud.qedit[jab])return cloud.qedit[jab];
@@ -1764,7 +1770,7 @@ function extraAtur(){
     const ak=cloud.akun[p.id],aktif=p.aktif!==false;
     return `<div class="item mem"><div class="mtop">${avatar(p.id,p.nama,36)}<div class="grow"><b>${esc(p.nama)}</b>${p.id===me.id?' <span class="small">(Anda)</span>':''}<div class="small">${ROLE[p.jabatan]}${ak?` · ${nomorAkun(ak,p.nama)} · ${ak.sudah_aktif?'akun aktif':'belum aktivasi'}`:''}${aktif?'':' · nonaktif'}</div></div>
     <div class="jt"><span class="small">Jatah 2027</span><div class="step sm"><button data-act="jatah" data-v="${p.id}.-1" aria-label="Kurangi jatah">−</button><b>${p.jatah_cuti??17}</b><button data-act="jatah" data-v="${p.id}.1" aria-label="Tambah jatah">+</button></div></div></div>
-    ${p.id===me.id?'':`<div class="acts"><button class="mini" data-act="resetpin" data-v="${p.id}">${ak&&!ak.sudah_aktif?'Kode baru':'Reset PIN'}</button><button class="mini ${aktif?'danger':''}" data-act="aktif" data-v="${p.id}.${aktif?0:1}">${aktif?'Nonaktifkan':'Aktifkan'}</button></div>`}</div>`;
+    ${p.id===me.id?'':`<div class="acts">${p.jabatan==='spv'?'<span class="small">Reset lewat admin</span>':`<button class="mini" data-act="resetpin" data-v="${p.id}">${ak&&!ak.sudah_aktif?'Kode baru':'Reset PIN'}</button>`}<button class="mini ${aktif?'danger':''}" data-act="aktif" data-v="${p.id}.${aktif?0:1}">${aktif?'Nonaktifkan':'Aktifkan'}</button></div>`}</div>`;
   }).join('');
   const jabSel=`<select data-addjab>${[['op','Operator'],['pm','Panelman'],['spv','SPV']].map(([v,l])=>`<option value="${v}" ${cloud.add.jab===v?'selected':''}>${l}</option>`).join('')}</select>`;
   return `${code?codeCard():''}
@@ -1800,7 +1806,7 @@ function adminAct(a,v){
   if(a==='abaikanlupaya'&&store&&store.demo){cloud.askLupa=null;cloud.lupa=cloud.lupa.filter(l=>l.pekerja_id!==x);cloud.msg='Permintaan lupa PIN diabaikan.';render();return true}
   if(a==='abaikanlupaya'){guarded(async()=>{need(await sb.rpc('abaikan_lupa_pin',{p_pekerja:x}));cloud.askLupa=null;await loadAkun()}).then(ok=>{if(ok)cloud.msg='Permintaan lupa PIN diabaikan.';render()});return true}
   if(a==='resetpin'&&store&&store.demo){const p=cloud.people[x];cloud.newCode={nama:p.nama,nomor:'a'+String(Object.keys(cloud.people).indexOf(x)+1).padStart(2,'0'),kode:'7F3A9C21'};cloud.lupa=cloud.lupa.filter(l=>l.pekerja_id!==x);render();window.scrollTo(0,0);return true}
-  if(a==='resetpin'){const p=cloud.people[x];guarded(async()=>{const r=need(await sb.rpc('admin_reset_pin',{p_pekerja:x}));const d=r.data[0];cloud.newCode={nama:p.nama,nomor:d.nomor_pekerja,kode:d.kode_aktivasi};await loadAkun()}).then(()=>{render();window.scrollTo(0,0)});return true}
+  if(a==='resetpin'){const p=cloud.people[x];guarded(async()=>{const r=need(await sb.rpc('admin_reset_pin',{p_pekerja:x}));const d=r.data[0],ak=cloud.akun[x];cloud.newCode={nama:p.nama,nomor:d.nomor_pekerja,kode:d.kode_aktivasi,id:idLogin(d.nomor_pekerja,ak&&ak.nomor,p.jabatan==='spv')};await loadAkun()}).then(()=>{render();window.scrollTo(0,0)});return true}
   if(a==='tambah'){const nm=cloud.add.nama.trim();if(nm.length<2){cloud.msg='Isi nama anggota baru.';render();return true}
     guarded(async()=>{const r=need(await sb.rpc('admin_tambah_pekerja',{p_nama:nm,p_jabatan:cloud.add.jab}));const d=r.data[0];cloud.newCode={nama:nm,nomor:d.nomor_pekerja,kode:d.kode_aktivasi};cloud.add.nama='';await loadAkun()}).then(()=>{render();window.scrollTo(0,0)});return true}
   if(a==='kodesalin'){copyText(cloud.newCode?cloud.newCode.kode:'').then(ok=>{cloud.copied=ok?'kode':null;render()});return true}
@@ -1818,12 +1824,13 @@ function nomorAkun(x,nama=x.nama){const me=cloud.me,n=x.nomor||(cloud.nomorLihat
   return n?`login ${esc(n)}`:`<button class="mini" style="padding:2px 8px" data-act="gnomor" data-v="${x.pekerja_id}" aria-label="Lihat nomor login ${esc(nama||'')}">lihat nomor</button>`}
 async function loadAdmin(){
   const u=cloud.userId;
-  const [a,l,g,ps]=await Promise.all([sb.rpc('admin_semua_akun'),sb.rpc('daftar_lupa_pin'),sb.rpc('riwayat_akun'),sb.rpc('admin_status_pasang')]);
+  const [a,l,g,ps,td]=await Promise.all([sb.rpc('admin_semua_akun'),sb.rpc('daftar_lupa_pin'),sb.rpc('riwayat_akun'),sb.rpc('admin_status_pasang'),sb.rpc('admin_reset_tertunda').then(r=>r,()=>({error:1}))]);
   if(cloud.userId!==u)return;
   if(!a.error)cloud.allAkun=a.data||[];
   if(!ps.error){cloud.pasang={};(ps.data||[]).forEach(x=>cloud.pasang[x.pekerja_id]=x)}
   if(!l.error)cloud.lupa=l.data||[];
   if(!g.error)cloud.logAkun=g.data||[];
+  cloud.tunda=td.error?null:(td.data||[]); /* v66: null = server belum v69 */
 }
 /* Status pasang: hanya terlihat oleh admin aplikasi */
 const tglPasang=t=>new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
@@ -1840,13 +1847,14 @@ function adminCard(){
   const item=(x,lp)=>{const self=x.pekerja_id===me.id,tanya=A.tanya===x.pekerja_id;
     if(lp===true&&cloud.askLupa===x.pekerja_id)return `<div class="item mem"><div class="grow"><b>${esc(x.nama)}</b><div class="small">Abaikan permintaan lupa PIN ${esc(x.nama)}? Akun dan PIN-nya tidak berubah.</div><div class="row" style="gap:8px;margin-top:6px"><button class="mini danger" data-act="abaikanlupaya" data-v="${x.pekerja_id}" ${cloud.busy?'disabled':''}>Ya, abaikan</button><button class="mini" data-act="abaikanlupatidak" data-v="${x.pekerja_id}">Tidak</button></div></div></div>`;
     return `<div class="item mem"><div class="mtop">${avatar(x.pekerja_id,x.nama,32)}<div class="grow"><b>${esc(x.nama)}</b>${self?' <span class="small">(Anda)</span>':''}<div class="small">Shift ${x.shift} · ${ROLE[x.jabatan]} · ${nomorAkun(x)} · ${x.sudah_aktif?'akun aktif':'belum aktivasi'}${x.aktif?'':' · nonaktif'}${x.sudah_aktif?pasangTxt(x.pekerja_id):''}</div></div></div>
-    ${self?'':tanya?`<div class="note" style="display:flex;flex-direction:column;gap:8px"><span>${x.sudah_aktif?`Buat kode baru untuk ${esc(x.nama)}? Akunnya langsung keluar dari semua HP dan harus aktivasi ulang.`:`Buat kode aktivasi baru untuk ${esc(x.nama)}? Kode lama tidak berlaku.`} ${esc(x.nama.split(' ')[0])} dan SPV Shift ${x.shift} akan dikabari.</span><div class="row" style="justify-content:flex-start"><button class="mini" data-act="gtidak">Batal</button><button class="mini danger" data-act="gya" data-v="${x.pekerja_id}" ${cloud.busy?'disabled':''}>Ya, buat kode baru</button></div></div>`
+    ${self?'':A.minta===x.pekerja_id?`<div class="note" style="display:flex;flex-direction:column;gap:8px"><span>${esc(x.nama)} admin aplikasi. Reset PIN antar-admin harus diminta dulu, lalu baru bisa dijalankan 12 jam kemudian. Admin lain dan ${esc(x.nama.split(' ')[0])} dikabari dan bisa membatalkan.</span><div class="row" style="justify-content:flex-start"><button class="mini" data-act="gmintatidak">Batal</button><button class="mini danger" data-act="gminta" data-v="${x.pekerja_id}" ${cloud.busy?'disabled':''}>Minta reset PIN</button></div></div>`:tanya?`<div class="note" style="display:flex;flex-direction:column;gap:8px"><span>${x.sudah_aktif?`Buat kode baru untuk ${esc(x.nama)}? Akunnya langsung keluar dari semua HP dan harus aktivasi ulang.`:`Buat kode aktivasi baru untuk ${esc(x.nama)}? Kode lama tidak berlaku.`} ${esc(x.nama.split(' ')[0])} dan SPV Shift ${x.shift} akan dikabari.</span><div class="row" style="justify-content:flex-start"><button class="mini" data-act="gtidak">Batal</button><button class="mini danger" data-act="gya" data-v="${x.pekerja_id}" ${cloud.busy?'disabled':''}>Ya, buat kode baru</button></div></div>`
     :`<div class="acts">${lp===true&&!self?`<button class="mini" data-act="abaikanlupa" data-v="${x.pekerja_id}" ${cloud.busy?'disabled':''}>Abaikan</button>`:''}<button class="mini" data-act="gtanya" data-v="${x.pekerja_id}">${x.sudah_aktif?'Reset PIN':'Kode baru'}</button></div>`}</div>`};
   const jabSel=`<select data-gadm="jab">${[['op','Operator'],['pm','Panelman'],['spv','SPV']].map(([v,l])=>`<option value="${v}" ${A.jab===v?'selected':''}>${l}</option>`).join('')}</select>`;
   return `${me.jabatan!=='spv'&&cloud.newCode?codeCard():''}
   <details class="fold" data-fold="admin" ${cloud.folds.admin||lupa.length?'open':''}><summary><span>Admin aplikasi <span class="small">· semua shift</span>${lupa.length?` <span class="tag bad">${lupa.length} lupa PIN</span>`:''}</span></summary>
   <section class="card foldcard"><div class="small">Buat kode aktivasi, reset PIN, dan tambah anggota untuk semua shift. Setiap tindakan tercatat, dan orangnya serta SPV shift itu dikabari.</div>
   ${cukupAdmin()}
+  ${tundaAdmin()}
   ${lupa.length?`<div class="field"><b>Minta reset PIN</b><div class="list">${lupa.map(x=>item(x,true)).join('')}</div></div>`:''}
   <label class="field">Cari nama<input data-gadm="q" value="${esc(A.q)}" autocomplete="off" inputmode="search" placeholder="Semua shift"></label>
   ${q?'':`<div class="seg" role="group" aria-label="Pilih shift">${['A','B','C','D'].map(s=>`<button class="${A.sh===s?'on':''}" data-act="gsh" data-v="${s}" aria-pressed="${A.sh===s}">Shift ${s}</button>`).join('')}</div>`}
@@ -1860,20 +1868,38 @@ function adminCard(){
   ${(cloud.logAkun||[]).length?`<div class="field"><b>Riwayat</b><div class="list">${cloud.logAkun.slice(0,10).map(logRow).join('')}</div></div>`:''}
   </section></details>`;
 }
+/* v66 (v69): daftar permintaan reset PIN antar-admin (tunggu 12 jam). Server lama (tanpa v69): cloud.tunda null -> tidak tampil */
+const jamTunda=t=>new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'})+' WIB';
+function tundaAdmin(){
+  const xs=(cloud.tunda||[]).filter(t=>t.status==='tunggu');if(!xs.length)return '';
+  const nm=id=>{const p=(cloud.allAkun||[]).find(z=>z.pekerja_id===id)||cloud.people[id];return p?esc(p.nama):'(tidak dikenal)'};
+  return `<div class="field"><b>Permintaan reset PIN admin</b><div class="list">${xs.map(t=>{const siap=Date.now()>=new Date(t.jalan_at).getTime(),milikku=cloud.me&&t.oleh_id===cloud.me.id;
+    return `<div class="item"><div class="grow"><b>${nm(t.target_id)}</b><div class="small">Diminta ${nm(t.oleh_id)} · ${siap?'sudah bisa dijalankan':'bisa dijalankan mulai '+jamTunda(t.jalan_at)}</div></div>`+
+      `<button class="mini" data-act="gbatalreset" data-v="${t.id}" ${cloud.busy?'disabled':''}>Batalkan</button>${siap&&milikku?`<button class="mini danger" data-act="gya" data-v="${t.target_id}" ${cloud.busy?'disabled':''}>Jalankan reset</button>`:''}</div>`}).join('')}</div></div>`;
+}
 function globalAct(a,v){
   if(!cloud.admin)return false;
   const A=cloud.adm,demo=store&&store.demo;
-  if(a==='gsh'){A.sh=v;A.tanya=null;render();return true}
-  if(a==='gtanya'){A.tanya=v;render();return true}
-  if(a==='gtidak'){A.tanya=null;render();return true}
+  if(a==='gsh'){A.sh=v;A.tanya=null;A.minta=null;render();return true}
+  if(a==='gtanya'){A.tanya=v;A.minta=null;render();return true}
+  if(a==='gtidak'){A.tanya=null;A.minta=null;render();return true}
   if(a==='gya'){const x=cloud.allAkun.find(z=>z.pekerja_id===v);A.tanya=null;if(!x)return true;
     if(demo){cloud.newCode={nama:x.nama,nomor:x.nomor,kode:'7F3A9C21'};cloud.lupa=cloud.lupa.filter(l=>l.pekerja_id!==v);x.sudah_aktif=false;cloud.logAkun.unshift({id:'g'+Date.now(),pekerja_id:v,oleh_id:cloud.me.id,peran:'admin',jenis:'reset',dibuat_at:new Date().toISOString()});render();window.scrollTo(0,0);return true}
-    guarded(async()=>{const r=need(await sb.rpc('admin_global_reset',{p_pekerja:v}));const d=r.data[0];cloud.newCode={nama:x.nama,nomor:d.nomor_pekerja,kode:d.kode_aktivasi}}).then(()=>{render();window.scrollTo(0,0)});return true}
+    guarded(async()=>{const r=await sb.rpc('admin_global_reset',{p_pekerja:v});
+      /* v66 (v69): reset antar-admin harus diminta dulu -> tawarkan tombol Minta reset, tanpa toast galat */
+      if(r.error&&/harus diminta dulu/i.test(r.error.message||'')){A.minta=v;return}
+      need(r);const d=r.data[0],tg=(cloud.tunda||[]).some(t=>t.target_id===v);
+      cloud.newCode={nama:x.nama,nomor:d.nomor_pekerja,kode:d.kode_aktivasi,id:idLogin(d.nomor_pekerja,x.nomor||(cloud.nomorLihat||{})[v],x.jabatan==='spv'||tg)}}).then(()=>{render();if(cloud.newCode)window.scrollTo(0,0)});return true}
+  if(a==='gmintatidak'){A.minta=null;render();return true}
+  if(a==='gminta'){const x=cloud.allAkun.find(z=>z.pekerja_id===v);if(!x||demo){A.minta=null;render();return true}
+    guarded(async()=>{const r=need(await sb.rpc('admin_minta_reset_admin',{p_pekerja:v}));A.minta=null;
+      cloud.msg=`Permintaan reset PIN ${x.nama} tercatat. Bisa dijalankan mulai ${jamTunda(r.data)}. Admin lain dan ${x.nama.split(' ')[0]} dikabari, dan bisa membatalkan.`}).then(ok=>{if(ok)showToast({judul:'Permintaan tercatat',isi:cloud.msg});render()});return true}
+  if(a==='gbatalreset'){guarded(async()=>{need(await sb.rpc('admin_batal_reset',{p_id:v}))}).then(ok=>{if(ok)showToast({judul:'Permintaan dibatalkan',isi:'Permintaan reset PIN admin dibatalkan. Admin lain dikabari.'});render()});return true}
   if(a==='gtambah'){const nm=A.nama.trim(),no=A.nomor.trim().toLowerCase();
     if(nm.length<2){cloud.msg='Isi nama anggota baru.';render();return true}
     if(no&&!/^[a-z0-9]{3,20}$/.test(no)){cloud.msg='Nomor pekerja hanya huruf dan angka.';render();return true}
     if(demo){cloud.newCode={nama:nm,nomor:no||(A.sh.toLowerCase()+'16'),kode:'B41D07E5'};A.nama='';A.nomor='';render();window.scrollTo(0,0);return true}
-    guarded(async()=>{const r=need(await sb.rpc('admin_global_tambah',{p_nama:nm,p_shift:A.sh,p_jabatan:A.jab,p_nomor:no||null}));const d=r.data[0];cloud.newCode={nama:nm,nomor:d.nomor_pekerja,kode:d.kode_aktivasi};A.nama='';A.nomor=''}).then(()=>{render();window.scrollTo(0,0)});return true}
+    guarded(async()=>{const r=need(await sb.rpc('admin_global_tambah',{p_nama:nm,p_shift:A.sh,p_jabatan:A.jab,p_nomor:no||null}));const d=r.data[0];cloud.newCode={nama:nm,nomor:d.nomor_pekerja,kode:d.kode_aktivasi,id:A.jab==='spv'&&/^[1-9]\d{7}$/.test(d.nomor_pekerja||'')&&d.nomor_pekerja!==no};A.nama='';A.nomor=''}).then(()=>{render();window.scrollTo(0,0)});return true}
   return false;
 }
 document.addEventListener('input',e=>{const t=e.target;if(t.matches&&t.matches('[data-gadm]')){const k=t.dataset.gadm;cloud.adm[k]=t.value;if(k==='q'||k==='jab'){const pos=t.selectionStart;render();const n=document.querySelector(`[data-gadm="${k}"]`);if(n&&k==='q'){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}}}});
@@ -2259,7 +2285,10 @@ const getTheme=()=>{try{return localStorage.getItem(THEME_KEY)||'auto'}catch(e){
 function applyTheme(t){if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=t}
 applyTheme(getTheme());
 const initials=n=>String(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
-function loginNo(){const a=cloud.akun[cloud.uid];return (a&&a.nomor)||cloud.nomor||''}
+function loginNo(){const a=cloud.akun[cloud.uid];return cloud.nomor||(a&&a.nomor)||''} /* v66: yang dipakai login (dari email): nomor atau ID login */
+function loginTxt(){if(cloud.idLogin)return `ID login <b>${esc(fmtId(cloud.idLogin))}</b>${cloud.nomor===cloud.idLogin?'':' (masuk berikutnya pakai ID ini + PIN yang sama)'}`;
+  const n=loginNo();if(!n)return '';const a=cloud.akun[cloud.uid],g=(cloud.allAkun||[]).find(x=>x.pekerja_id===cloud.uid),nomor=(a&&a.nomor)||(g&&g.nomor)||'';
+  return idLogin(n,nomor,false)?`ID login ${esc(fmtId(n))}`:`login ${esc(n)}`}
 /* Foto profil: dikecilkan jadi 192 px JPEG di HP, disimpan di database, tampil di Profil, urutan lembur, dan Kelola Shift */
 cloud.foto={};cloud.fotoMsg='';cloud.fotoBusy=false;
 const FOTO_KEY='beregu-foto';
@@ -2297,7 +2326,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.matches||!t.matche
   shrinkPhoto(f).then(saveFoto).catch(()=>{cloud.fotoMsg='File itu bukan foto yang bisa dibaca. Coba foto lain.';render()})});
 function profileCard(){
   const me=cloud.people[cloud.uid]||cloud.me,years=yearOf(ui.today)===2026?[2026,2027]:[2027],has=!!cloud.foto[me.id];
-  return `<section class="card"><div class="who"><label class="avatar avpick" title="Ganti foto profil">${avatar(me.id,me.nama,62)}<span class="avcam" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13"><path d="M9 4h6l1.5 2H20a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3.5z" fill="currentColor"/><circle cx="12" cy="12.5" r="3.4" fill="var(--card)"/></svg></span><input type="file" accept="image/*" data-foto class="vh" aria-label="Ganti foto profil"></label><div><h2>${esc(me.nama)}</h2><div class="small">Shift ${esc(me.shift)} · ${ROLE[me.jabatan]}${loginNo()?` · login ${esc(loginNo())}`:''}</div></div></div>
+  return `<section class="card"><div class="who"><label class="avatar avpick" title="Ganti foto profil">${avatar(me.id,me.nama,62)}<span class="avcam" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13"><path d="M9 4h6l1.5 2H20a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3.5z" fill="currentColor"/><circle cx="12" cy="12.5" r="3.4" fill="var(--card)"/></svg></span><input type="file" accept="image/*" data-foto class="vh" aria-label="Ganti foto profil"></label><div><h2>${esc(me.nama)}</h2><div class="small">Shift ${esc(me.shift)} · ${ROLE[me.jabatan]}${loginTxt()?` · ${loginTxt()}`:''}${cloud.idLogin?' <button class="mini" data-act="idsalin" aria-label="Salin ID login">Salin</button>':''}</div></div></div>
   <div class="row" style="justify-content:flex-start;gap:8px"><label class="mini avbtn" ${cloud.fotoBusy?'aria-disabled="true"':''}>${cloud.fotoBusy?'Menyimpan…':has?'Ganti foto':'Pasang foto'}<input type="file" accept="image/*" data-foto class="vh"></label>${has?`<button class="mini danger" data-act="fotohapus" ${cloud.fotoBusy?'disabled':''}>Hapus foto</button>`:''}</div>
   ${cloud.fotoMsg?`<div class="small" role="status">${esc(cloud.fotoMsg)}</div>`:''}
   <div class="quota">${years.map(y=>`<div><small>Sisa cuti ${y}</small><b>${Math.max(0,jatahThn(me,y)-usedDays(me.id,y))} hari</b></div>`).join('')}</div></section>`;
@@ -2984,6 +3013,7 @@ function extraAct(a,v){
     const i=Math.max(0,Math.min(ms.length-1,ms.indexOf(cloud.rw.m)+(+v)));cloud.rw.m=ms[i];render();return true}
   if(a==='rwmine'){cloud.rw.mine=v==='1';render();return true}
   if(catatAct(a))return true;
+  if(a==='idsalin'){const t=cloud.idLogin||'';if(!t)return true;copyText(t).then(ok=>{if(ok)okToast('ID login disalin');else{cloud.msg='Tidak bisa menyalin otomatis. Tekan lama ID login lalu salin.';render()}});return true} /* v66: salin ID login (8 angka tanpa spasi) */
   if(a==='salin'){
     const b=cloud.bantuan.find(x=>x.id===v);if(!b)return true;
     markSent(v);
