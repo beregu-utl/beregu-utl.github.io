@@ -424,7 +424,7 @@ body:has(.sheet){overflow:hidden}
 <div class="shell"><aside class="sky" id="sky" aria-label="Status shift"></aside><main class="wrap" id="app"></main></div>
 <nav class="tabs" id="tabs" aria-label="Menu utama"></nav>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js?v=65" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
 <script src="config.js"></script>
 <script>
 const MN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
@@ -500,6 +500,7 @@ async function loadAll(){
   saveCache(all);applyData(all);
   cloud.state='live';
   render();
+  if(cloud.cekAkunPerlu){cloud.cekAkunPerlu=false;cekAkun()}
   /* Dibuka lewat notifikasi HP (?tab=kabar) atau sedang di Kabar saat kabar baru masuk */
   if(ui.tab==='kabar'&&!document.hidden)setTimeout(()=>{if(ui.tab==='kabar')markRead()},1500);
   loadAkun().then(()=>{if(cloud.me&&(cloud.me.jabatan==='spv'||cloud.admin))render()}).catch(()=>{});
@@ -526,7 +527,7 @@ function applyData(d){
 }
 function queueReload(){clearTimeout(cloud.reload);cloud.reload=setTimeout(()=>loadAll().catch(()=>{cloud.state='error';render()}),250)}
 /* Versi klien, dicatat lewat catat_buka (kolom privat.buka_app.versi) dan tampil di daftar Admin aplikasi */
-const APP_VERSI='v64';
+const APP_VERSI='v65';
 /* Q6: label jenis cuti hanya untuk tampilan. Nilai yang disimpan (cuti.jenis), rekap/Excel, dan HELP tetap nama asli dari jenis_cuti */
 const JENIS_LABEL={'Sidang/kwjban keanggt':'Sidang / kewajiban keanggotaan','Perkawinan Sdr Kandung':'Perkawinan saudara kandung','Perkawinan Sdr Ipar':'Perkawinan saudara ipar','Org tggn di rmh pkj wafat':'Orang serumah wafat','Sdr kandung pekerja wafat':'Saudara kandung pekerja wafat','Sdr ipar pekerja wafat':'Saudara ipar pekerja wafat','Mendampingi I/S/A Opname':'Mendampingi istri/suami/anak opname','Mengahadiri Wisuda I/S/A':'Menghadiri wisuda istri/suami/anak'};
 const jLabel=j=>JENIS_LABEL[j]||j;
@@ -564,32 +565,63 @@ function bersihkanSesi(){
   if(cloud.kf)cloud.kf={lapor:null,tolak:null,catat:{arah:'keluar',kat:'makan',nom:'',ket:'',tgl:'',file:null,fname:''},tarif:null};
   try{Object.keys(localStorage).forEach(k=>{if(k==='beregu-wa-draft'||k.startsWith('beregu-qprev-'))localStorage.removeItem(k)})}catch(e){}
 }
+/* v65: buka app tanpa sinyal saat token sudah kedaluwarsa -> supabase-js memberi sesi null tapi sesi tetap tersimpan
+   (refresh gagal karena jaringan, bukan karena keluar). Pakai sesi tersimpan agar tetap masuk dengan data simpanan, bukan layar login. */
+function sesiTersimpan(){
+  try{for(const k of Object.keys(localStorage)){if(!/^sb-.*-auth-token$/.test(k))continue;
+    const o=JSON.parse(localStorage.getItem(k));if(o&&o.refresh_token&&o.user&&o.user.id)return {user:o.user,tersimpan:true}}}catch(e){}
+  return null;
+}
+/* Sesi null dari supabase-js tapi token masih tersimpan = refresh gagal karena jaringan (bukan ditolak): tetap pakai sesi tersimpan.
+   Refresh yang DITOLAK server membuat supabase-js menghapus token lebih dulu, jadi sesiTersimpan() null -> keluar paksa (T1). */
+function cacheMilik(uid){try{const x=JSON.parse(localStorage.getItem(CACHE_KEY));return x&&x.user===uid&&x.d&&x.d.p?x.d.p.find(p=>p.user_id===uid)||null:null}catch(e){return null}}
+const batasWaktu=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r({data:null,error:{offline:true}}),ms))]);
+/* Dibuka dari data simpanan: begitu server terjangkau lagi, pastikan akun masih terhubung ke data pekerja */
+function cekAkun(){const id=cloud.userId;if(!id)return;
+  sb.from('pekerja').select('id').eq('user_id',id).maybeSingle().then(r=>{
+    if(cloud.userId===id&&r&&!r.error&&!r.data){cloud.authMsg='Akun belum terhubung ke data pekerja atau sudah dinonaktifkan. Hubungi SPV.';signOut()}},()=>{})}
 async function onSession(session){
+  if(!(session&&session.user)){const s=sesiTersimpan();if(s&&(!cloud.userId||s.user.id===cloud.userId))session=s}
   const id=session&&session.user?session.user.id:null;
-  if(id===cloud.userId&&cloud.ready)return;
+  if(id===cloud.userId&&cloud.ready){if(cloud.state==='offline'&&cloud.me&&session&&session.access_token)queueReload();return} /* token baru setelah online lagi: muat ulang data */
   cloud.ready=true;cloud.userId=id;
   if(cloud.channel){sb.removeChannel(cloud.channel);cloud.channel=null}
   cloud.admin=undefined;cloud.allAkun=[];cloud.logAkun=[];cloud.nomorLihat={};
-  if(!id){cloud.me=null;cloud.uid=null;store=null;db={roster:seed().roster,leaves:[]};cloud.bantuan=[];cloud.notif=[];bersihkanSesi();render();return}
-  let {data,error}=await sb.from('pekerja').select('id,nama,shift,jabatan,aktif,jatah_cuti,jatah_2026').eq('user_id',id).maybeSingle().then(x=>x,()=>({data:null,error:{offline:true}}));
+  if(!id){ /* tidak ada sesi (juga keluar paksa: reset/refresh ditolak/akun tak terhubung): hapus data simpanan seperti keluar manual.
+               Fallback sesi tersimpan sudah dicoba di atas, jadi sisa token di sini memang tidak terpakai lagi. */
+    try{localStorage.removeItem(CACHE_KEY);localStorage.removeItem('beregu-foto');Object.keys(localStorage).filter(k=>/^sb-.*-auth-token$/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}
+    cloud.cekAkunPerlu=false;cloud.me=null;cloud.uid=null;store=null;db={roster:seed().roster,leaves:[]};cloud.bantuan=[];cloud.notif=[];bersihkanSesi();render();return}
+  /* v65: tanpa sinyal atau sesi tersimpan + ada data simpanan -> tampilkan langsung, jangan tunggu refresh token yang diulang supabase-js.
+     Ada data simpanan tapi server lambat -> batas 6 dtk lalu pakai data simpanan. Tanpa data simpanan: tunggu seperti biasa. */
+  const mine0=cacheMilik(id),cepat=!!(mine0&&(session.tersimpan||!navigator.onLine));
+  let data=null,error=null;
+  if(cepat){data=mine0;cloud.cekAkunPerlu=true}
+  else{const q=sb.from('pekerja').select('id,nama,shift,jabatan,aktif,jatah_cuti,jatah_2026').eq('user_id',id).maybeSingle().then(x=>x,()=>({data:null,error:{offline:true}}));
+    ({data,error}=await(mine0?batasWaktu(q,6000):q));
+    if(cloud.userId!==id)return;}
   if(error){
     const x=readCache(),mine=x&&x.d.p.find(p=>p.user_id===id);
     if(!mine){cloud.authMsg='Tidak bisa terhubung. Periksa koneksi lalu coba lagi.';cloud.userId=null;cloud.ready=true;render();return}
-    data=mine;
+    data=mine;cloud.cekAkunPerlu=true;
   }else if(!data){cloud.authMsg='Akun belum terhubung ke data pekerja atau sudah dinonaktifkan. Hubungi SPV.';await sb.auth.signOut();return}
   cloud.me=data;cloud.uid=data.id;store=sb;cloud.state='loading';cloud.outAsk=false;cloud.pinOpen=false;cloud.pinMsg='';
   cloud.nomor=((session.user.email||'').match(/^p([^@]+)@/)||[])[1]||'';
   Object.assign(ui,{view:data.shift,last:data.shift});
   Object.assign(ui.f,{sh:data.shift,role:data.jabatan,name:data.nama});
+  if(cepat||error)restoreCache(); /* langsung data simpanan, status "Tanpa sinyal" */
   render();
   restoreFoto();
+  /* Pasang sebelum memuat: sinyal yang kembali saat memuat tidak terlewat */
+  if(!cloud.onlineOn){cloud.onlineOn=true;window.addEventListener('online',()=>{if(cloud.me)queueReload()})}
+  /* Masih "Memuat" 6 dtk padahal ada data simpanan: tampilkan dulu, muat ulang tetap jalan di belakang */
+  const tunggu=setTimeout(()=>{if(cloud.userId===id&&cloud.state==='loading'&&restoreCache())render()},6000);
   await loadAll().catch(()=>{if(!restoreCache())cloud.state='error';render()});
+  clearTimeout(tunggu);
   if(cloud.userId!==id)return; /* sudah keluar akun / ganti akun selama data dimuat */
   loadFoto().catch(()=>{});
   if(cloud.channel){sb.removeChannel(cloud.channel);cloud.channel=null}
   subscribe();
   refreshPush();
-  if(!cloud.onlineOn){cloud.onlineOn=true;window.addEventListener('online',()=>{if(cloud.me)queueReload()})}
 }
 /* Mode contoh (?demo=1): data rekaan untuk melihat tampilan SPV tanpa login. Tidak ada yang disimpan. */
 function startDemo(role){
@@ -761,6 +793,8 @@ function connect(){
   if(!sb)return;
   render();
   sb.auth.onAuthStateChange((ev,session)=>{setTimeout(()=>onSession(session),0)});
+  /* Token kedaluwarsa + tanpa sinyal: supabase-js baru memberi sesi awal setelah refresh diulang ±30 dtk. Ada sesi + data simpanan -> buka duluan. */
+  setTimeout(()=>{if(cloud.ready)return;const s=sesiTersimpan();if(s&&cacheMilik(s.user.id))onSession(s)},navigator.onLine?4000:1500);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){cekGantiHari();if(cloud.me)queueReload()}});
   setInterval(cekGantiHari,60000);
 }
@@ -839,6 +873,26 @@ function authGate(){
   tsPasang();
   return true;
 }
+/* v65: tolak PIN yang mudah ditebak saat aktivasi & ganti PIN (login tetap menerima PIN lama apa pun) */
+function pinLemah(p){
+  if(!/^\d{6}$/.test(p))return '';
+  const d=[...p].map(Number),sel=d.slice(1).map((x,i)=>x-d[i]);
+  if(sel.every(x=>x===0))return 'PIN angka kembar mudah ditebak. Pilih 6 angka acak.';
+  if(sel.every(x=>x===1)||sel.every(x=>x===-1))return 'PIN angka berurutan mudah ditebak. Pilih 6 angka acak.';
+  const tgl=(h,b,t)=>{const x=new Date(t,b-1,h);return b>=1&&b<=12&&h>=1&&x.getMonth()===b-1&&x.getDate()===h},n=(a,b)=>+p.slice(a,b);
+  if(tgl(n(0,2),n(2,4),2000+n(4,6))||tgl(n(4,6),n(2,4),2000+n(0,2))||(n(2,6)>=1930&&n(2,6)<=2030&&(tgl(n(0,1),n(1,2),n(2,6))||tgl(1,n(0,2),n(2,6)))))return 'PIN mirip tanggal (misalnya tanggal lahir) mudah ditebak. Pilih 6 angka acak.';
+  return '';
+}
+/* v65: pesan galat masuk/aktivasi dipisah: tanpa sinyal ≠ PIN salah */
+const galatJaringan=e=>!navigator.onLine||!!(e&&(e.status===0||/fetch/i.test(e.name||'')||/failed to fetch|network|load failed/i.test(e.message||'')));
+const galatSering=e=>!!(e&&(e.status===429||/rate.?limit|too many/i.test((e.code||'')+' '+(e.message||''))));
+const pesanTanpaSinyal=daftar=>daftar?'Tidak ada sinyal. Aktivasi butuh internet, coba lagi saat online.':'Tidak ada sinyal. Masuk butuh internet, coba lagi saat online.';
+function authPesanDiTempat(msg,kosongkanPin){ /* tampilkan pesan tanpa render ulang: isian yang sudah diketik tetap ada */
+  cloud.authMsg=msg;const f=document.getElementById('authform'),b=f&&f.querySelector('button[type="submit"]');
+  if(!b){render();return}
+  let m=f.querySelector(':scope > .note.bad');if(!m){m=document.createElement('div');m.className='note bad';m.setAttribute('role','alert');b.before(m)}
+  m.textContent=msg;const ip=document.getElementById('apin');if(ip&&kosongkanPin){ip.value='';ip.focus()}
+}
 async function submitAuth(){
   const v=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
   const nomor=v('anomor').toLowerCase(),pin=v('apin'),kode=v('akode').toUpperCase(),daftar=cloud.authMode==='daftar';
@@ -851,6 +905,8 @@ async function submitAuth(){
   }
   if(!/^\d{6}$/.test(pin)){cloud.authMsg='PIN harus 6 angka.';render();return}
   if(daftar&&!kode){cloud.authMsg='Isi kode aktivasi.';render();return}
+  if(daftar&&pinLemah(pin)){authPesanDiTempat(pinLemah(pin),true);return} /* nomor & kode tetap, kolom PIN dikosongkan */
+  if(!navigator.onLine){authPesanDiTempat(pesanTanpaSinyal(daftar),false);return} /* jangan kirim saat jelas offline; isian tetap */
   /* v62: jangan render() sebelum mengirim, supaya widget Turnstile (dan tokennya) tidak terhapus; tombol ditandai langsung */
   cloud.authBusy=true;cloud.authMsg='';
   {const b=document.querySelector('#authform button[type="submit"]'),m=document.querySelector('#authform > .note.bad');if(b){b.disabled=true;b.textContent='Memproses…'}if(m)m.remove()}
@@ -863,10 +919,20 @@ async function submitAuth(){
     const {data,error}=r;
     if(tsGalat(error))cloud.authMsg='Pemeriksaan keamanan belum lolos. Kalau muncul kotak centang di atas tombol, centang dulu lalu coba lagi. Kalau tetap gagal, periksa koneksi.';
     else if(daftar){
-      if(error)cloud.authMsg='Nomor atau kode aktivasi salah, kode sudah kedaluwarsa (lebih dari 7 hari), atau akun sudah aktif. Kalau kedaluwarsa, minta kode baru ke admin/SPV.';
+      if(error&&galatJaringan(error))cloud.authMsg=pesanTanpaSinyal(true);
+      else if(error&&galatSering(error))cloud.authMsg='Terlalu sering mencoba. Tunggu sebentar lalu coba lagi.';
+      else if(error)cloud.authMsg='Nomor atau kode aktivasi salah, kode sudah kedaluwarsa (lebih dari 7 hari), atau akun sudah aktif. Kalau kedaluwarsa, minta kode baru ke admin/SPV.';
       else if(!data.session)cloud.authMsg='Akun belum bisa dipakai. Hubungi admin Beregu.';
-    }else if(error)cloud.authMsg='Nomor pekerja atau PIN salah. Lupa? Tekan Lupa PIN di bawah.';
-  }catch(e){cloud.authMsg='Tidak bisa terhubung. Periksa koneksi lalu coba lagi.'}
+    }else if(error){
+      if(error.code==='invalid_credentials'||/invalid login credentials/i.test(error.message||'')){
+        cloud.authMsg='Nomor pekerja atau PIN salah. Lupa? Tekan Lupa PIN di bawah.';
+        /* v67: laporkan PIN salah per akun ke server (fire-and-forget, gagal diam; server selalu menjawab sama) */
+        try{sb.rpc('catat_login_gagal',{p_nomor:nomor,p_versi:APP_VERSI}).then(()=>{},()=>{})}catch(e){}
+      }else if(galatJaringan(error))cloud.authMsg=pesanTanpaSinyal(false);
+      else if(galatSering(error))cloud.authMsg='Terlalu sering mencoba. Tunggu sebentar lalu coba lagi.';
+      else cloud.authMsg='Masuk belum berhasil. Tunggu sebentar lalu coba lagi.';
+    }
+  }catch(e){cloud.authMsg=galatJaringan(e)?pesanTanpaSinyal(daftar):'Tidak bisa terhubung. Periksa koneksi lalu coba lagi.'}
   cloud.authBusy=false;render();
 }
 document.addEventListener('submit',e=>{if(e.target.id==='authform'){e.preventDefault();submitAuth()}});
@@ -1813,12 +1879,13 @@ function globalAct(a,v){
 document.addEventListener('input',e=>{const t=e.target;if(t.matches&&t.matches('[data-gadm]')){const k=t.dataset.gadm;cloud.adm[k]=t.value;if(k==='q'||k==='jab'){const pos=t.selectionStart;render();const n=document.querySelector(`[data-gadm="${k}"]`);if(n&&k==='q'){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}}}});
 document.addEventListener('input',e=>{const t=e.target;if(t.matches('input[data-addnama]'))cloud.add.nama=t.value});
 document.addEventListener('change',e=>{const t=e.target;if(t.matches('select[data-addjab]'))cloud.add.jab=t.value});
-function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+/* v65 S2: skrip CDN dimuat dengan SRI (integrity dari hash berkas persis) + crossorigin; ?v=65 = kunci cache baru agar simpanan opaque lama tidak dipakai */
+function loadScript(src,sri){return new Promise((ok,no)=>{const s=document.createElement('script');if(sri){s.integrity=sri;s.crossOrigin='anonymous'}s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 async function downloadRekap(m){
   const me=cloud.me,a=dOf(m,1),b=dOf(m,mlen(m));
   try{
     cloud.busy=true;render();
-    if(!window.XLSX)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+    if(!window.XLSX)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js?v=65','sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw');
     let rows=cloud.hist;
     if(!(store&&store.demo)){const r=need(await sb.from('bantuan').select('hari,jam,lama,status,pengganti_id,diterima_at,shift_asal,shift_tujuan,langsung').eq('shift_tujuan',me.shift).eq('status','terisi').gte('hari',a).lte('hari',b).order('hari'));rows=r.data}
     rows=rows.filter(h=>h.status==='terisi'&&h.hari>=a&&h.hari<=b&&h.pengganti_id);
@@ -2681,6 +2748,7 @@ async function savePin(){
   const {lama,a,b}=cloud.pin;
   if(!/^\d{6}$/.test(lama||'')){cloud.pinMsg='Isi PIN lama (6 angka).';render();return}
   if(!/^\d{6}$/.test(a)){cloud.pinMsg='PIN harus 6 angka.';render();return}
+  if(pinLemah(a)){cloud.pinMsg=pinLemah(a);render();return}
   if(a!==b){cloud.pinMsg='Kedua isian PIN belum sama.';render();return}
   if(store&&store.demo){cloud.pinMsg='Mode contoh: PIN tidak diubah.';render();return}
   cloud.busy=true;cloud.pinMsg='';render();

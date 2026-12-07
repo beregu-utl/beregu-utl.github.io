@@ -1,5 +1,5 @@
 // Beregu: notifikasi HP dan cadangan tampilan saat tanpa sinyal
-const CACHE = 'beregu-v64';
+const CACHE = 'beregu-v65';
 const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const CDN = ['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs.cloudflare.com'];
 
@@ -17,8 +17,11 @@ self.addEventListener('fetch', (e) => {
   // Pustaka dan huruf dari CDN: pakai simpanan dulu, perbarui di belakang
   if (CDN.includes(url.hostname)) {
     e.respondWith(caches.open(CACHE).then(async (c) => {
-      const hit = await c.match(req);
-      const net = fetch(req).then((res) => { if (res.ok || res.type === 'opaque') c.put(req, res.clone()); return res; }).catch(() => hit);
+      // v65 S2: request cors (skrip ber-integrity) tidak boleh dilayani/menyimpan respons opaque, karena SRI menolaknya
+      const cors = req.mode === 'cors';
+      let hit = await c.match(req);
+      if (hit && cors && hit.type === 'opaque') hit = undefined;
+      const net = fetch(req).then((res) => { if (res.ok || (!cors && res.type === 'opaque')) c.put(req, res.clone()); return res; }).catch(() => hit);
       return hit || net;
     }));
     return;
