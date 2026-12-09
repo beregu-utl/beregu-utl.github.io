@@ -534,7 +534,7 @@ function applyData(d){
 }
 function queueReload(){clearTimeout(cloud.reload);cloud.reload=setTimeout(()=>loadAll().catch(()=>{cloud.state='error';render()}),250)}
 /* Versi klien, dicatat lewat catat_buka (kolom privat.buka_app.versi) dan tampil di daftar Admin aplikasi */
-const APP_VERSI='v70';
+const APP_VERSI='v71';
 /* Q6: label jenis cuti hanya untuk tampilan. Nilai yang disimpan (cuti.jenis), rekap/Excel, dan HELP tetap nama asli dari jenis_cuti */
 const JENIS_LABEL={'Sidang/kwjban keanggt':'Sidang / kewajiban keanggotaan','Perkawinan Sdr Kandung':'Perkawinan saudara kandung','Perkawinan Sdr Ipar':'Perkawinan saudara ipar','Org tggn di rmh pkj wafat':'Orang serumah wafat','Sdr kandung pekerja wafat':'Saudara kandung pekerja wafat','Sdr ipar pekerja wafat':'Saudara ipar pekerja wafat','Mendampingi I/S/A Opname':'Mendampingi istri/suami/anak opname','Mengahadiri Wisuda I/S/A':'Menghadiri wisuda istri/suami/anak'};
 const jLabel=j=>JENIS_LABEL[j]||j;
@@ -1859,7 +1859,7 @@ function nomorAkun(x,nama=x.nama,lbl='login'){const me=cloud.me,n=x.nomor||(clou
   return n?`${lbl} ${esc(n)}`:`<button class="mini" style="padding:2px 8px" data-act="gnomor" data-v="${x.pekerja_id}" aria-label="Lihat nomor login ${esc(nama||'')}">lihat nomor</button>`}
 /* v69: ID login 8 angka tiap anggota (hanya admin aplikasi, dari admin_id_login_semua). Tampil berkelompok "1234 5678", tombol Salin menyalin
    8 angka tanpa spasi. Yang punya ID: nomor pekerja tidak ditampilkan (bukan lagi cara masuk). Yang belum punya ID: tampil seperti dulu. */
-function loginAkun(x){const id=(cloud.idAll||{})[x.pekerja_id];if(!id)return nomorAkun(x,x.nama,'nopek (internal)')+' · ID dibuat saat Kode baru';const k='id:'+x.pekerja_id;
+function loginAkun(x){const id=(cloud.idAll||{})[x.pekerja_id];if(!id)return 'ID login belum ada · dibuat saat Kode baru'; /* v71: admin tidak lagi menampilkan nopek / tombol lihat nomor */const k='id:'+x.pekerja_id;
   return `ID login <b>${esc(fmtId(id))}</b> <button class="mini" style="padding:2px 8px" data-act="gsalinid" data-v="${x.pekerja_id}" aria-label="Salin ID login ${esc(x.nama||'')}">${cloud.copied===k?'Tersalin ✓':'Salin'}</button>`}
 async function loadAdmin(){
   const u=cloud.userId;
@@ -1884,7 +1884,7 @@ function pindahNote(x){const A=cloud.adm,ke=A.pindahKe,nama=esc(x.nama),depan=es
   const spvLain=x.jabatan==='spv'&&!cloud.allAkun.some(z=>z.pekerja_id!==x.pekerja_id&&z.shift===x.shift&&z.jabatan==='spv'&&z.aktif);
   return `<div class="note" style="display:flex;flex-direction:column;gap:8px"><span>Pindahkan ${nama} (Shift ${x.shift}) ke:</span>
   <div class="seg" role="group" aria-label="Shift tujuan">${['A','B','C','D'].filter(s=>s!==x.shift).map(s=>`<button class="${ke===s?'on':''}" data-act="gpindahke" data-v="${s}" aria-pressed="${ke===s}">Shift ${s}</button>`).join('')}</div>
-  ${ke?`<span class="small">ID login, PIN, dan sisa cuti ${depan} tetap. Cuti/izin yang belum dimulai dan tukar shift yang belum berjalan dibatalkan; lembur yang sudah dijadwalkan dialihkan sesuai urutan. ${depan}, SPV Shift ${x.shift}, dan SPV Shift ${ke} dikabari. Urutan lembur dan roster diatur SPV. Kas tidak berubah.${spvLain?` <b>${nama} SPV terakhir di Shift ${x.shift}.</b>`:''} Kalau ${depan} sedang cuti, pindah ditolak sampai cutinya selesai.</span>`:''}
+  ${ke?`<span class="small">ID login, PIN, dan sisa cuti ${depan} tetap. Cuti/izin yang belum dimulai dibatalkan; lembur yang sudah dijadwalkan dialihkan sesuai urutan. ${depan}, SPV Shift ${x.shift}, dan SPV Shift ${ke} dikabari. Urutan lembur dan roster diatur SPV. Kas tidak berubah.${spvLain?` <b>${nama} SPV terakhir di Shift ${x.shift}.</b>`:''} Kalau ${depan} sedang cuti, pindah ditolak sampai cutinya selesai.</span>`:''}
   <div class="row" style="justify-content:flex-start"><button class="mini" data-act="gpindahtidak">Batal</button>${ke?`<button class="mini danger" data-act="gpindahya" data-v="${x.pekerja_id}" ${cloud.busy?'disabled':''}>Pindahkan ke Shift ${ke}</button>`:''}</div></div>`}
 /* v68 (v75): admin mengirim kabar HP "versi baru" untuk rilis BESAR. Tampil hanya bila versi.json menandai versi app ini besar.
    Server membatasi satu kali per versi dan sekali per 24 jam. Jalankan hanya atas kata pemilik saat rilis besar. */
@@ -1895,7 +1895,7 @@ function kabarVersiAdmin(){const vi=cloud.versiInfo,A=cloud.adm;
 function adminCard(){
   if(!cloud.admin||!cloud.me)return '';
   const A=cloud.adm,me=cloud.me,q=A.q.trim().toLowerCase();
-  const rows=cloud.allAkun.filter(x=>q?(x.nama.toLowerCase().includes(q)||(x.nomor||'').includes(q)||(q.replace(/\s/g,'').length>=4&&((cloud.idAll||{})[x.pekerja_id]||'').includes(q.replace(/\s/g,'')))):x.shift===A.sh);
+  const rows=cloud.allAkun.filter(x=>q?(x.nama.toLowerCase().includes(q)||(q.replace(/\s/g,'').length>=4&&((cloud.idAll||{})[x.pekerja_id]||'').includes(q.replace(/\s/g,'')))):x.shift===A.sh);
   const lupa=(cloud.lupa||[]).map(l=>cloud.allAkun.find(x=>x.pekerja_id===l.pekerja_id)).filter(Boolean);
   const item=(x,lp)=>{const self=x.pekerja_id===me.id,tanya=A.tanya===x.pekerja_id;
     if(lp===true&&cloud.askLupa===x.pekerja_id)return `<div class="item mem"><div class="grow"><b>${esc(x.nama)}</b><div class="small">Abaikan permintaan lupa PIN ${esc(x.nama)}? Akun dan PIN-nya tidak berubah.</div><div class="row" style="gap:8px;margin-top:6px"><button class="mini danger" data-act="abaikanlupaya" data-v="${x.pekerja_id}" ${cloud.busy?'disabled':''}>Ya, abaikan</button><button class="mini" data-act="abaikanlupatidak" data-v="${x.pekerja_id}">Tidak</button></div></div></div>`;
@@ -1917,7 +1917,7 @@ function adminCard(){
   <div class="list team">${rows.length?rows.map(item).join(''):'<div class="small">Tidak ada yang cocok.</div>'}</div>
   <div class="field"><b>Tambah anggota ke Shift ${A.sh}</b>
   <label class="field">Nama<input data-gadm="nama" maxlength="60" autocomplete="off" value="${esc(A.nama)}"></label>
-  <div class="row" style="gap:8px;align-items:flex-end"><label class="field" style="flex:1">Nopek (opsional, bukan untuk masuk)<input data-gadm="nomor" maxlength="20" inputmode="numeric" autocomplete="off" value="${esc(A.nomor)}"></label><label class="field" style="flex:1">Jabatan${jabSel}</label></div>
+  <div class="row" style="gap:8px;align-items:flex-end"><label class="field" style="flex:1">Jabatan${jabSel}</label></div>
   <button class="btn" data-act="gtambah" ${cloud.busy?'disabled':''}>Tambah ke Shift ${A.sh} dan buat kode</button></div>
   ${(cloud.logAkun||[]).length?`<details class="ordmsg" data-fold="admriw" ${foldOpen('admriw',false)?'open':''}><summary>Riwayat (${cloud.logAkun.length})</summary><div class="list">${cloud.logAkun.map(logRow).join('')}</div></details>`:''}
   </section></details>`;
@@ -1967,9 +1967,8 @@ function globalAct(a,v){
     guarded(async()=>{const r=need(await sb.rpc('admin_minta_reset_admin',{p_pekerja:v}));A.minta=null;
       cloud.msg=`Permintaan reset PIN ${x.nama} tercatat. Bisa dijalankan mulai ${jamTunda(r.data)}. Admin lain dan ${x.nama.split(' ')[0]} dikabari, dan bisa membatalkan.`}).then(ok=>{if(ok)showToast({judul:'Permintaan tercatat',isi:cloud.msg});render()});return true}
   if(a==='gbatalreset'){guarded(async()=>{need(await sb.rpc('admin_batal_reset',{p_id:v}))}).then(ok=>{if(ok)showToast({judul:'Permintaan dibatalkan',isi:'Permintaan reset PIN admin dibatalkan. Admin lain dikabari.'});render()});return true}
-  if(a==='gtambah'){const nm=A.nama.trim(),no=A.nomor.trim().toLowerCase();
+  if(a==='gtambah'){const nm=A.nama.trim(),no=''; /* v71: nopek tidak diisi admin; server membuat nomor internal sendiri */
     if(nm.length<2){cloud.msg='Isi nama anggota baru.';render();return true}
-    if(no&&!/^[a-z0-9]{3,20}$/.test(no)){cloud.msg='Nomor pekerja hanya huruf dan angka.';render();return true}
     if(demo){cloud.newCode={nama:nm,nomor:'12345678',kode:'B41D07E5'};A.nama='';A.nomor='';render();window.scrollTo(0,0);return true}
     guarded(async()=>{const r=need(await sb.rpc('admin_global_tambah',{p_nama:nm,p_shift:A.sh,p_jabatan:A.jab,p_nomor:no||null}));const d=r.data[0];cloud.newCode={nama:nm,nomor:d.nomor_pekerja,kode:d.kode_aktivasi,id:/^[1-9]\d{7}$/.test(d.nomor_pekerja||'')&&d.nomor_pekerja!==no};A.nama='';A.nomor=''}).then(()=>{render();window.scrollTo(0,0)});return true}
   return false;
@@ -2025,6 +2024,8 @@ function jenisField(){
 }
 document.addEventListener('change',e=>{const t=e.target;if(t.matches('select[data-jenis]')){ui.f.jenis=t.value;render()}if(t.matches('input[data-jalan]')){ui.f.jalan=t.checked;render()}});
 
+/* v71: fitur Tukar shift dimatikan (aturan perusahaan). Tabel & RPC tetap ada; server v79 menolak pengajuan baru. Ubah ke true untuk menghidupkan lagi. */
+const TUKAR_AKTIF=false;
 /* Tukar shift: mitra sejabatan dari shift lain yang sedang libur masuk menggantikan; opsional tanggal balas */
 const canCover=(sh,d)=>duty(sh,d)==='-'&&cyc(sh,d)!==8;
 const busyDay=(pid,d,skip)=>onLeave(pid,d)||cloud.tukar.some(t=>t.id!==skip&&(t.pemohon_id===pid||t.mitra_id===pid)&&(t.hari===d||t.hari_balas===d));
@@ -2050,11 +2051,11 @@ function tukarRow(t){
   /* Disusun atas-bawah: teks penuh dulu, lalu status + tombol, supaya tidak sempit di HP */
   return `<div class="item" style="flex-direction:column;align-items:stretch;gap:8px"><div><div class="small">${tukarDesc(t)}</div>${t.status==='spv'&&!(cloud.people[t.mitra_id]||{}).user_id?'<div class="small">Mitra belum memakai aplikasi. SPV memastikan langsung.</div>':''}</div><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><span class="tag ${t.status==='ok'?'ok':'warn'}">${tukarStatus[t.status]}</span><span style="flex:1"></span>${act}</div></div>`;
 }
-const myTukar=()=>cloud.me?cloud.tukar.filter(t=>(t.pemohon_id===cloud.me.id||t.mitra_id===cloud.me.id)&&Math.max(t.hari,t.hari_balas??-99)>=ui.today):[];
-const tukarForSpv=()=>cloud.me&&cloud.me.jabatan==='spv'?cloud.tukar.filter(t=>{const a=cloud.people[t.pemohon_id];return a&&a.shift===cloud.me.shift&&t.pemohon_id!==cloud.me.id&&t.mitra_id!==cloud.me.id&&t.hari>=ui.today}):[];
+const myTukar=()=>TUKAR_AKTIF&&cloud.me?cloud.tukar.filter(t=>(t.pemohon_id===cloud.me.id||t.mitra_id===cloud.me.id)&&Math.max(t.hari,t.hari_balas??-99)>=ui.today):[];
+const tukarForSpv=()=>TUKAR_AKTIF&&cloud.me&&cloud.me.jabatan==='spv'?cloud.tukar.filter(t=>{const a=cloud.people[t.pemohon_id];return a&&a.shift===cloud.me.shift&&t.pemohon_id!==cloud.me.id&&t.mitra_id!==cloud.me.id&&t.hari>=ui.today}):[];
 const tukarAsk=()=>cloud.me?cloud.tukar.filter(t=>(t.status==='mitra'&&t.mitra_id===cloud.me.id)||(t.status==='spv'&&tukarForSpv().includes(t))).length:0;
 function extraCutiBottom(){
-  if(!store||!cloud.me)return '';
+  if(!TUKAR_AKTIF||!store||!cloud.me)return '';
   const me=cloud.me,f=cloud.tf;
   const d=f.hari?dayOfIso(f.hari):null,valid=d!==null&&d>=ui.today&&d<=LAST&&duty(me.shift,d)!=='-';
   const opts=valid?mitraOptions(d):[];
@@ -2155,7 +2156,7 @@ function menuGrid(){
     ['kabar','Kabar','#D6409F','kabar'],
     ['kas','Kas','#E8A400','atur::kas'],
     ['urut','Urutan Lembur','#7A5AF8','lembur:urutan'],
-    ['tukar','Tukar Shift','#0A84FF','cuti:tukar'],
+    ...(TUKAR_AKTIF?[['tukar','Tukar Shift','#0A84FF','cuti:tukar']]:[]),
     ...(me.shift==='A'?[['rotasi','Rotasi Unit','#E5484D','atur::rotasi']]:[]),
     ...(spv?[['catat','Catat dari WA','#25A55F','lembur:beri:wa']]:[])
   ];
@@ -2833,7 +2834,7 @@ function aturanLembur(){
   ${it('Lewati','Yang cuti, tidak aktif, atau sudah menolak lembur itu ikut dilewati.')}
   ${it('Tolak','Berhalangan? Tekan Tolak. Lembur pindah ke urutan berikutnya.')}
   ${it('Tukar','Lembur boleh ditukar ke teman satu shift dan satu jabatan sesuai kesepakatan. Teman itu yang lalu menekan Terima.')}
-  ${it('Cuti','Kalau yang ditunjuk lalu cuti atau tukar shift di jam itu, lembur otomatis dialihkan ke urutan berikutnya.')}
+  ${it('Cuti','Kalau yang ditunjuk lalu cuti di jam itu, lembur otomatis dialihkan ke urutan berikutnya.')}
   ${it('Manual','Kalau urutan belum ada atau habis, SPV menunjuk langsung.')}
   ${it('Kabar','Yang ditunjuk dapat kabar "Anda ditunjuk lembur". Rekan sejabatan di shift itu dapat kabar siapa yang dapat jatah, supaya bisa saling mengingatkan. SPV mendapat kabar setiap penunjukan.')}
   </div></section>`;
