@@ -420,6 +420,151 @@ body:has(.sheet){overflow:hidden}
 .ui2wa{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}.ui2wa .btn{margin:0}
 /* W3: hasil penunjukan per baris WA */
 .wahasil{margin-top:4px;color:var(--fg)}.wahasil b{color:var(--fg)}
+/* ===== v72 tampilan baru (acuan: _sumber/uiux/mockup-rapi/prototipe.html). Hanya gaya; logika sama dengan v71. ===== */
+:root{--bg:#F2F3F7;--card:#FFFFFF;--fill:#EEF0F5;--line:#E0E3EB;--fg:#12151F;--mute:#5B6276;--dim:#9AA0B2;
+  --blue:#1F2860;--on-blue:#FFFFFF;--teal:#0F8A80;--teal-bg:#DDF5F2;--red:#D9452A;--red-bg:#FFE7E0;
+  --kuning:#FFB238;--on-kuning:#2A1A00;--navbg:rgba(255,255,255,.94);--navon:#E6E9F1;--menu:#FFFFFF;
+  --glass:rgba(255,255,255,.94);--shadow:0 10px 30px rgba(20,24,36,.14)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0A0D16;--card:#151A26;--fill:#1C2231;--line:#262D3F;--fg:#F3F4F8;--mute:#8C93A8;--dim:#5D6478;
+  --blue:#FFB238;--on-blue:#2A1A00;--teal:#2EC4B6;--teal-bg:rgba(46,196,182,.15);--red:#FF6B4A;--red-bg:rgba(255,107,74,.15);
+  --amber:#FFB238;--amber-bg:rgba(255,178,56,.15);--green:#2EC4B6;--green-bg:rgba(46,196,182,.15);
+  --navbg:rgba(29,35,51,.92);--navon:#2D3549;--menu:#1B2130;--glass:rgba(29,35,51,.92);--shadow:0 10px 30px rgba(0,0,0,.5)}}
+:root[data-theme="dark"]{
+  --bg:#0A0D16;--card:#151A26;--fill:#1C2231;--line:#262D3F;--fg:#F3F4F8;--mute:#8C93A8;--dim:#5D6478;
+  --blue:#FFB238;--on-blue:#2A1A00;--teal:#2EC4B6;--teal-bg:rgba(46,196,182,.15);--red:#FF6B4A;--red-bg:rgba(255,107,74,.15);
+  --amber:#FFB238;--amber-bg:rgba(255,178,56,.15);--green:#2EC4B6;--green-bg:rgba(46,196,182,.15);
+  --navbg:rgba(29,35,51,.92);--navon:#2D3549;--menu:#1B2130;--glass:rgba(29,35,51,.92);--shadow:0 10px 30px rgba(0,0,0,.5)}
+/* latar tidak lagi berganti warna per shift: satu latar tenang */
+body[data-sky="P"],body[data-sky="S"],body[data-sky="M"],body[data-sky="O"]{--bg:#F2F3F7;--fill:#EEF0F5;--line:#E0E3EB}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body[data-sky]{--bg:#0A0D16;--card:#151A26;--fill:#1C2231;--line:#262D3F}}
+:root[data-theme="dark"] body[data-sky]{--bg:#0A0D16;--card:#151A26;--fill:#1C2231;--line:#262D3F}
+
+/* kartu & teks */
+.card{border-radius:24px;border:1px solid var(--line);padding:16px}
+h1,h2{font-family:var(--display)}h2{font-weight:800;letter-spacing:-.01em}
+.seg{background:var(--fill);border:1px solid var(--line);border-radius:22px;padding:4px}
+.seg button{border-radius:18px;min-height:38px;font-weight:700}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg);box-shadow:none}
+.btn{border-radius:24px}
+.mini{border-radius:16px}
+
+/* kepala beranda */
+.v72top{display:flex;align-items:center;gap:10px;padding:4px 2px 2px}
+.v72top .lg{width:42px;height:42px;border-radius:13px;flex:none}
+.v72top .tt{flex:1;min-width:0}.v72top .tt small{display:block;font-size:13px;font-weight:600;color:var(--mute)}
+.v72top .tt b{display:block;font-family:var(--display);font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+
+/* kartu jadwal (langit) */
+.sky.v72h{margin:12px 16px 0;border-radius:26px;min-height:0;padding:18px 20px 16px;--g:0px;color:#F3F4F8;
+  background:linear-gradient(150deg,#1F2860 0%,#171C3C 60%,#151A26 100%);border:1px solid rgba(255,255,255,.06)}
+.sky.v72h.sky-P{background:linear-gradient(150deg,#2B6CB0 0%,#1E4E86 60%,#183A63 100%)}
+.sky.v72h.sky-S{background:linear-gradient(150deg,#B4532E 0%,#7A3424 60%,#3A1E22 100%)}
+.sky.v72h.sky-O{background:linear-gradient(150deg,#3A3F5C 0%,#262B42 60%,#1B1F31 100%)}
+.sky.v72h .scene,.sky.v72h .ground{display:none}
+.sky.v72h .sky-top{color:#A9B2E0;font-size:12.5px;letter-spacing:.05em;text-transform:uppercase}
+.sky.v72h .sky-word{font-size:50px;letter-spacing:-.04em;margin-top:8px}
+.sky.v72h .sky-ord{color:var(--kuning);opacity:1;font-size:.42em;vertical-align:.95em;margin-left:2px}
+.sky.v72h .sky-note{color:#C9CEEA;max-width:70%}
+.v72astro{position:absolute;right:22px;top:20px;width:52px;height:52px;border-radius:50%;pointer-events:none}
+.v72astro.a-M{box-shadow:inset 13px -5px 0 0 #F2EBD3,0 0 0 12px rgba(255,255,255,.05);transform:rotate(-15deg)}
+.v72astro.a-P{background:#FFD35C;box-shadow:0 0 0 10px rgba(255,211,92,.18),0 0 30px rgba(255,211,92,.5)}
+.v72astro.a-S{background:#FF8A5C;box-shadow:0 0 0 10px rgba(255,138,92,.18)}
+.v72astro.a-O{background:transparent;border:3px solid rgba(255,255,255,.25)}
+.v72astro i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.7}
+.sky.v72h.ada-ilus .v72astro{display:none}
+.v72pil{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;position:relative;z-index:3}
+.v72pil span{height:32px;padding:0 13px;border-radius:16px;background:rgba(255,255,255,.1);display:inline-flex;align-items:center;font-size:13.5px;font-weight:700;color:#F3F4F8}
+.v72pil span.am{background:var(--kuning);color:var(--on-kuning)}
+.sky.v72h .others{display:flex;justify-content:space-between;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1);font-size:13px;color:#A9B2E0;position:relative;z-index:3}
+.sky.v72h .others div{display:flex;gap:4px;align-items:baseline}.sky.v72h .others b{color:#F3F4F8;font-size:14px}
+.sky.v72h .sky-time{display:none}
+@media (min-width:960px){.sky.v72h{margin:0;position:sticky;top:22px;height:auto;min-height:340px;padding:28px}
+  .sky.v72h .sky-word{font-size:72px}.sky.v72h .others{margin-top:auto}}
+
+/* mulai di sini */
+.v72mulai .hd{display:flex;align-items:center;gap:10px}.v72mulai .hd h2{flex:1}.v72mulai .hd .n{color:var(--mute);font-weight:600;font-size:14px}
+.v72x{width:34px;height:34px;border-radius:50%;background:var(--fill);display:grid;place-items:center;color:var(--mute);font-size:16px;font-weight:700}
+.v72bar{height:6px;border-radius:3px;background:var(--fill);overflow:hidden}.v72bar i{display:block;height:100%;background:linear-gradient(90deg,#2EC4B6,#FFB238);border-radius:3px}
+.v72step{display:flex;align-items:center;gap:13px;min-height:44px;font-size:15.5px;font-weight:500;width:100%;text-align:left}
+.v72step .o{width:24px;height:24px;border-radius:50%;border:2px solid var(--dim);flex:none;display:grid;place-items:center;font-size:13px;font-weight:800}
+.v72step.ok .o{border:0;background:#2EC4B6;color:#062B27}.v72step.ok .tx{color:var(--mute);text-decoration:line-through}
+.v72step .ch{margin-left:auto;color:var(--dim);font-size:20px}
+.v72step:disabled{cursor:default}
+
+/* kartu kecil telor & lembur */
+.v72mini{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.v72mini.satu{grid-template-columns:1fr}
+.v72mini .card{padding:14px;border-radius:22px;gap:4px;text-align:left;align-items:stretch}
+.v72mini .h{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:700;color:var(--mute);letter-spacing:.05em;text-transform:uppercase}
+.v72ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none}.v72ic svg{width:19px;height:19px}
+.v72mini .v{font-family:var(--display);font-size:23px;font-weight:800;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* lembar bawah: tombol tutup bulat */
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:28px}
+.sheeth b{font-family:var(--display);font-size:19px;font-weight:800}
+.sheeth .mini[data-act="sheettutup"]{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;font-size:0;background:var(--fill);border:1px solid var(--line);color:var(--fg)}
+.sheeth .mini[data-act="sheettutup"]::before{content:"✕";font-size:17px;font-weight:700}
+@media (prefers-reduced-motion:reduce){.v72menu{animation:none}.v72fab,.v72fab svg{transition:none}}
+.v72star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.7;pointer-events:none}
+.sky.v72h.ada-ilus .v72star{display:none}
+#v72top{max-width:680px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-left,0px)) 0}
+@media (min-width:960px){#v72top{grid-column:1/-1;max-width:none;margin:0;padding:0 4px}}
+body[data-tab="login"] .v72fab,body[data-tab="login"] #v72menuwrap,body[data-tab="login"] #v72top{display:none}
+.v72top .syncb,.v72top>span:last-child{flex:none}
+.v72chip{flex:none;height:38px;padding:0 13px;border-radius:19px;background:var(--card);border:1px solid var(--line);display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:13px;color:var(--mute)}
+.v72chip i{width:8px;height:8px;border-radius:50%}
+/* lembar formulir v72 */
+.sheet.v72lembar{z-index:33;max-height:88vh}
+.v72lembar~.sheetbg,.sheetbg{z-index:32}
+.v72grip{width:40px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 2px}
+.v72sh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px 12px}
+.v72sh b{flex:1;text-align:center;font-family:var(--display);font-size:19px;font-weight:800}
+.v72cb{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--fill);border:1px solid var(--line);color:var(--fg);font-size:18px;font-weight:800;flex:none}
+.v72cb.ok{background:var(--kuning);border:0;color:var(--on-kuning)}.v72cb.ok:disabled{opacity:.4}
+.v72cb.kosong{visibility:hidden}
+.v72lembar .sheetbody{padding:0 16px 18px;display:flex;flex-direction:column;gap:10px}
+/* baris Telor kecil di bawah Beranda (Shift A) */
+.v72telor{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 14px;border-radius:16px;background:var(--fill);border:1px solid var(--line);color:var(--mute);font-size:13.5px;text-align:left}
+.v72telor b{color:var(--fg)}.v72telor>svg,.v72telor .v72ic svg{width:18px;height:18px;color:#FF6B4A;flex:none}.v72telor>span:not(.v72telorke){flex:1;min-width:0}
+.v72telorke{font-size:18px;color:var(--mute)}
+/* ===== v72 BILAH BAWAH (komponen terpisah). Ganti isi berkas ini untuk varian A/B/C UI/UX.
+   Elemen: nav.tabs > button[data-v][aria-current] (.ti ikon, .tl label, .badge); tombol #v72fab.v72fab[aria-expanded]; menu #v72menuwrap > .v72dim + .v72menu > .v72mi. ===== */
+/* bilah bawah VARIAN A (pilihan user 10 Des, acuan body.nav-A prototipe): kapsul 56 px, hanya ikon, label hanya di tab aktif,
+   Beranda · Cuti · Lembur · Kabar · Profil, tombol + kuning 56 px terpisah di kanan. Ketuk ≥44 px; label tersembunyi tetap terbaca pembaca layar. */
+.tabs{left:max(12px,env(safe-area-inset-left,0px));right:auto;transform:none;width:min(290px,calc(100vw - 96px))!important;max-width:290px;height:56px;
+  background:var(--navbg);border:1px solid var(--line);border-radius:28px;padding:4px;gap:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));box-shadow:var(--shadow)}
+.tabs button{flex:1 1 0;min-width:44px;min-height:46px;height:46px;border-radius:24px;padding:0 4px;color:var(--mute);flex-direction:row!important;gap:6px!important;transition:flex .25s}
+.tabs button .tl{font-size:12.5px!important;font-weight:700;white-space:nowrap}
+.tabs button:not([aria-current="page"]) .tl{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.tabs button[aria-current="page"]{flex:2.1 1 0;background:var(--navon);color:var(--fg)}
+.tabs .ti{position:relative;display:flex}.tabs .ti svg{width:22px;height:22px}
+.tabs .ti .badge{position:absolute;top:-7px;left:12px;margin:0;min-width:17px;line-height:15px;font-size:10.5px;padding:0 4px;border:2px solid var(--navbg);z-index:1}
+.tabs button[data-v="kal"]{justify-content:center;color:var(--mute)}
+.tabs button[data-v="kal"] .ti{width:auto;height:auto;margin:0;border-radius:0;background:none;color:inherit;box-shadow:none}
+.tabs button[data-v="kal"] .ti svg{width:22px;height:22px}
+.tabs button[data-v="kal"][aria-current="page"]{background:var(--navon);color:var(--fg)}
+.v72fab{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:32;width:56px;height:56px;border-radius:50%;
+  background:var(--kuning);color:var(--on-kuning);display:grid;place-items:center;box-shadow:0 10px 30px rgba(255,178,56,.35);transition:transform .2s,background .2s}
+.v72fab svg{width:26px;height:26px;transition:transform .2s}
+.v72fab[aria-expanded="true"]{background:var(--navon);color:var(--fg);box-shadow:var(--shadow)}.v72fab[aria-expanded="true"] svg{transform:rotate(45deg)}
+.v72dim{position:fixed;inset:0;z-index:30;background:rgba(3,5,10,.6);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.v72menu{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:31;width:min(290px,calc(100vw - 28px));
+  background:var(--menu);border:1px solid var(--line);border-radius:24px;padding:6px 0;box-shadow:0 20px 50px rgba(0,0,0,.45);animation:v72muncul .16s ease-out;transform-origin:90% 100%}
+@keyframes v72muncul{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
+.v72mi{display:flex;align-items:center;gap:14px;min-height:56px;padding:0 16px;font-size:15.5px;font-weight:600;width:100%;text-align:left}
+.v72mi+.v72mi{border-top:1px solid var(--line)}
+.v72mi small{margin-left:auto;font-size:12.5px;color:var(--mute);font-weight:600;white-space:nowrap}
+html.nf .v72fab{bottom:calc(70px + env(safe-area-inset-bottom,0px))}html.nf .v72menu{bottom:calc(144px + env(safe-area-inset-bottom,0px))}
+@media (min-width:960px){.tabs{left:calc(50% - 180px);width:290px!important}.v72fab{right:calc(50% - 180px)}.v72menu{right:calc(50% - 180px)}}
+
+.v72fab[hidden]{display:none}
+body[data-tab="login"] .v72fab,body[data-tab="login"] #v72menuwrap{display:none}
+/* layar sempit: ketuk tetap ≥44 px (mengalahkan .tabs[data-n="5"] button{min-width:0}); <360 px label tab aktif ikut disembunyikan visual (aria-label tetap) */
+.tabs[data-n] button{min-width:44px}
+@media (max-width:359px){.tabs{width:calc(100vw - 88px)!important;padding:4px 3px}.tabs[data-n] button[aria-current="page"]{flex:1 1 0}
+  .tabs button[aria-current="page"] .tl{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%)}
+  .v72fab{right:max(12px,env(safe-area-inset-right,0px))}}
 </style></head><body>
 <div class="shell"><aside class="sky" id="sky" aria-label="Status shift"></aside><main class="wrap" id="app"></main></div>
 <nav class="tabs" id="tabs" aria-label="Menu utama"></nav>
@@ -534,7 +679,7 @@ function applyData(d){
 }
 function queueReload(){clearTimeout(cloud.reload);cloud.reload=setTimeout(()=>loadAll().catch(()=>{cloud.state='error';render()}),250)}
 /* Versi klien, dicatat lewat catat_buka (kolom privat.buka_app.versi) dan tampil di daftar Admin aplikasi */
-const APP_VERSI='v71';
+const APP_VERSI='v72';
 /* Q6: label jenis cuti hanya untuk tampilan. Nilai yang disimpan (cuti.jenis), rekap/Excel, dan HELP tetap nama asli dari jenis_cuti */
 const JENIS_LABEL={'Sidang/kwjban keanggt':'Sidang / kewajiban keanggotaan','Perkawinan Sdr Kandung':'Perkawinan saudara kandung','Perkawinan Sdr Ipar':'Perkawinan saudara ipar','Org tggn di rmh pkj wafat':'Orang serumah wafat','Sdr kandung pekerja wafat':'Saudara kandung pekerja wafat','Sdr ipar pekerja wafat':'Saudara ipar pekerja wafat','Mendampingi I/S/A Opname':'Mendampingi istri/suami/anak opname','Mengahadiri Wisuda I/S/A':'Menghadiri wisuda istri/suami/anak'};
 const jLabel=j=>JENIS_LABEL[j]||j;
@@ -1673,11 +1818,11 @@ function incomingCard(){
   const judul=ed?`<h2>Ubah tanggal</h2><div class="small">Sekarang: ${fmt(ed.hari).replace(/ \d{4}$/,'')} · ${esc(ed.jam)} · Shift ${ed.shift_asal}${ed.pengganti_id?`. ${esc(helperName(ed))} tetap ditunjuk kalau masih bisa, kalau tidak sistem menunjuk ulang.`:''}</div>`
     :`<h2>Catat dari WA</h2><div class="small">Pilih tanggal; shift peminta dan jam muncul sesuai aturan. Sistem langsung menunjuk sesuai urutan lembur.</div>`;
   if(!ed&&!f.manual)return `${waCard()}<section class="card"><button class="btn ghost" style="width:100%" data-act="formmanual">Atau catat manual (pilih tanggal)</button></section>`;
-  return `${ed?'':waCard()}<section class="card" style="outline:2px solid var(--blue)">${ed?judul:judul.replace('Catat dari WA','Atau catat manual')}
+  return `${ed?'':waCard()+'<section class="card"><button class="btn ghost" style="width:100%" data-act="formmanual">Atau catat manual (pilih tanggal)</button></section>'}`+v72Lembar(ed?'Ubah tanggal':'Catat manual',`${judul.replace(/<h2>[^<]*<\/h2>/,'')}
   <label class="field">Tanggal<input type="date" data-form="tgl" min="${isoOf(Math.max(todayIdx,FIRST))}" max="${isoOf(LAST)}" value="${f.tgl}"></label>
   ${list}
   ${opts.length&&!ed?`<div class="row" style="gap:10px"><label class="field" style="flex:2">Jabatan${sel('jab',[['op','Operator'],['pm','Panelman'],['spv','SPV'],['any','SPV/Panelman']],f.jab)}</label>${ed?'':`<label class="field" style="flex:1">Jumlah${sel('n',[[1,'1 orang'],[2,'2 orang'],[3,'3 orang']],f.n||1)}</label>`}</div>`:''}
-  <div class="row"><button class="mini" data-act="formtutup">Batal</button><button class="btn" style="flex:1" data-act="masuk" ${cloud.busy||!opts.length?'disabled':''}>${ed?'Simpan tanggal':(o=>!o||adaUrut(me.shift,f.jab||'op',o.lama))(opts.find(o=>optKey(o)===f.opt))?'Catat dan tunjuk otomatis':'Catat (SPV pilih orang)'}</button></div></section>`;
+  <div class="row"><button class="mini" data-act="formtutup">Batal</button><button class="btn" style="flex:1" data-act="masuk" ${cloud.busy||!opts.length?'disabled':''}>${ed?'Simpan tanggal':(o=>!o||adaUrut(me.shift,f.jab||'op',o.lama))(opts.find(o=>optKey(o)===f.opt))?'Catat dan tunjuk otomatis':'Catat (SPV pilih orang)'}</button></div>`,{tutup:'formtutup',ok:'masuk',okOff:cloud.busy||!opts.length,okLabel:ed?'Simpan tanggal':'Catat'});
 }
 /* Kelola tim (khusus SPV): anggota, kode aktivasi, jatah, urutan lembur, rekap */
 cloud.akun={};cloud.newCode=null;cloud.qedit={};cloud.folds={};cloud.add={nama:'',jab:'op'};
@@ -1812,8 +1957,8 @@ function extraAtur(){
   <details class="fold" data-fold="kelola" ${cloud.folds.kelola?'open':''}><summary><span>Kelola Shift ${me.shift} <span class="small">· ${teamOf().length} anggota</span></span></summary>
   <section class="card foldcard"><div class="small">Tambah anggota, buat kode aktivasi, reset PIN, atur jatah cuti.</div>
   <div class="list team">${rows}</div>
-  <div class="row" style="gap:8px;align-items:flex-end"><label class="field" style="flex:2">Nama anggota baru<input data-addnama maxlength="60" autocomplete="off" value="${esc(cloud.add.nama)}"></label><label class="field" style="flex:1">Jabatan${jabSel}</label></div>
-  <button class="btn" data-act="tambah" ${cloud.busy?'disabled':''}>Tambah anggota</button>
+  <button class="btn" data-act="v72tb" data-v="spv">+ Tambah anggota</button>${v72TbBuka('spv')?v72Lembar('Tambah anggota',`<div class="row" style="gap:8px;align-items:flex-end"><label class="field" style="flex:2">Nama anggota baru<input data-addnama maxlength="60" autocomplete="off" value="${esc(cloud.add.nama)}"></label><label class="field" style="flex:1">Jabatan${jabSel}</label></div>
+  <button class="btn" data-act="tambah" ${cloud.busy?'disabled':''}>Tambah anggota</button>`,{tutup:'v72tbtutup',ok:'tambah',okOff:cloud.busy,okLabel:'Tambah anggota'}):''}
   ${(cloud.logAkun||[]).length?`<div class="field"><b>Riwayat reset dan tambah akun</b><div class="small">Termasuk yang dilakukan admin aplikasi.</div><div class="list">${cloud.logAkun.slice(0,8).map(logRow).join('')}</div></div>`:''}</section></details>
   <details class="fold" data-fold="urutan" ${cloud.folds.urutan||Object.keys(cloud.qedit).length?'open':''}><summary><span>Urutan lembur Shift ${me.shift}${Object.keys(cloud.qedit).length?' <span class="small">· belum disimpan</span>':''}</span></summary>
   <section class="card foldcard"><div class="small">Satu urutan untuk 4 jam dan 8 jam. Sistem menunjuk otomatis sesuai urutan ini.</div>
@@ -1897,11 +2042,13 @@ function adminCard(){
   const A=cloud.adm,me=cloud.me,q=A.q.trim().toLowerCase();
   const rows=cloud.allAkun.filter(x=>q?(x.nama.toLowerCase().includes(q)||(q.replace(/\s/g,'').length>=4&&((cloud.idAll||{})[x.pekerja_id]||'').includes(q.replace(/\s/g,'')))):x.shift===A.sh);
   const lupa=(cloud.lupa||[]).map(l=>cloud.allAkun.find(x=>x.pekerja_id===l.pekerja_id)).filter(Boolean);
-  const item=(x,lp)=>{const self=x.pekerja_id===me.id,tanya=A.tanya===x.pekerja_id;
+  const diLupa=new Set(lupa.map(z=>z.pekerja_id));
+  /* uji v72: orang yang lupa PIN tampil di dua daftar; lembar hanya dari daftar "Minta reset PIN" supaya tidak dobel */
+  const item=(x,lp)=>{const self=x.pekerja_id===me.id,lem=lp===true||!diLupa.has(x.pekerja_id),tanya=A.tanya===x.pekerja_id&&lem;
     if(lp===true&&cloud.askLupa===x.pekerja_id)return `<div class="item mem"><div class="grow"><b>${esc(x.nama)}</b><div class="small">Abaikan permintaan lupa PIN ${esc(x.nama)}? Akun dan PIN-nya tidak berubah.</div><div class="row" style="gap:8px;margin-top:6px"><button class="mini danger" data-act="abaikanlupaya" data-v="${x.pekerja_id}" ${cloud.busy?'disabled':''}>Ya, abaikan</button><button class="mini" data-act="abaikanlupatidak" data-v="${x.pekerja_id}">Tidak</button></div></div></div>`;
     return `<div class="item mem"><div class="mtop">${avatar(x.pekerja_id,x.nama,32)}<div class="grow"><b>${esc(x.nama)}</b>${self?' <span class="small">(Anda)</span>':''}<div class="small">Shift ${x.shift} · ${ROLE[x.jabatan]} · ${loginAkun(x)} · ${x.sudah_aktif?'akun aktif':'belum aktivasi'}${x.aktif?'':' · nonaktif'}${x.sudah_aktif?pasangTxt(x.pekerja_id):''}</div></div></div>
-    ${self?(x.aktif?`<div class="acts"><button class="mini" data-act="gpindah" data-v="${x.pekerja_id}">Pindah shift</button></div>`:''):A.minta===x.pekerja_id?`<div class="note" style="display:flex;flex-direction:column;gap:8px"><span>${esc(x.nama)} admin aplikasi. Reset PIN antar-admin harus diminta dulu, lalu baru bisa dijalankan 12 jam kemudian. Admin lain dan ${esc(x.nama.split(' ')[0])} dikabari dan bisa membatalkan.</span><div class="row" style="justify-content:flex-start"><button class="mini" data-act="gmintatidak">Batal</button><button class="mini danger" data-act="gminta" data-v="${x.pekerja_id}" ${cloud.busy?'disabled':''}>Minta reset PIN</button></div></div>`:tanya?`<div class="note" style="display:flex;flex-direction:column;gap:8px"><span>${x.sudah_aktif?`Buat kode baru untuk ${esc(x.nama)}? Akunnya langsung keluar dari semua HP dan harus aktivasi ulang.`:`Buat kode aktivasi baru untuk ${esc(x.nama)}? Kode lama tidak berlaku.`} ${esc(x.nama.split(' ')[0])} dan SPV Shift ${x.shift} akan dikabari.</span><div class="row" style="justify-content:flex-start"><button class="mini" data-act="gtidak">Batal</button><button class="mini danger" data-act="gya" data-v="${x.pekerja_id}" ${cloud.busy?'disabled':''}>Ya, buat kode baru</button></div></div>`
-    :`<div class="acts">${lp===true&&!self?`<button class="mini" data-act="abaikanlupa" data-v="${x.pekerja_id}" ${cloud.busy?'disabled':''}>Abaikan</button>`:''}<button class="mini" data-act="gtanya" data-v="${x.pekerja_id}">${x.sudah_aktif?'Reset PIN':'Kode baru'}</button>${x.aktif&&lp!==true?`<button class="mini" data-act="gpindah" data-v="${x.pekerja_id}">Pindah shift</button>`:''}</div>`}${A.pindah===x.pekerja_id?pindahNote(x):''}</div>`};
+    ${self?(x.aktif?`<div class="acts"><button class="mini" data-act="gpindah" data-v="${x.pekerja_id}">Pindah shift</button></div>`:''):A.minta===x.pekerja_id&&lem?v72Lembar('Minta reset PIN',`<div class="note" style="display:flex;flex-direction:column;gap:8px"><span>${esc(x.nama)} admin aplikasi. Reset PIN antar-admin harus diminta dulu, lalu baru bisa dijalankan 12 jam kemudian. Admin lain dan ${esc(x.nama.split(' ')[0])} dikabari dan bisa membatalkan.</span><div class="row" style="justify-content:flex-start"><button class="mini" data-act="gmintatidak">Batal</button><button class="mini danger" data-act="gminta" data-v="${x.pekerja_id}" ${cloud.busy?'disabled':''}>Minta reset PIN</button></div></div>`,{tutup:'gmintatidak',ok:'gminta',okV:x.pekerja_id,okOff:cloud.busy,okLabel:'Minta reset PIN'}):tanya?v72Lembar(x.sudah_aktif?'Reset PIN':'Kode aktivasi baru',`<div class="note" style="display:flex;flex-direction:column;gap:8px"><span>${x.sudah_aktif?`Buat kode baru untuk ${esc(x.nama)}? Akunnya langsung keluar dari semua HP dan harus aktivasi ulang.`:`Buat kode aktivasi baru untuk ${esc(x.nama)}? Kode lama tidak berlaku.`} ${esc(x.nama.split(' ')[0])} dan SPV Shift ${x.shift} akan dikabari.</span><div class="row" style="justify-content:flex-start"><button class="mini" data-act="gtidak">Batal</button><button class="mini danger" data-act="gya" data-v="${x.pekerja_id}" ${cloud.busy?'disabled':''}>Ya, buat kode baru</button></div></div>`,{tutup:'gtidak',ok:'gya',okV:x.pekerja_id,okOff:cloud.busy,okLabel:'Ya, buat kode baru'})
+    :`<div class="acts">${lp===true&&!self?`<button class="mini" data-act="abaikanlupa" data-v="${x.pekerja_id}" ${cloud.busy?'disabled':''}>Abaikan</button>`:''}<button class="mini" data-act="gtanya" data-v="${x.pekerja_id}">${x.sudah_aktif?'Reset PIN':'Kode baru'}</button>${x.aktif&&lp!==true?`<button class="mini" data-act="gpindah" data-v="${x.pekerja_id}">Pindah shift</button>`:''}</div>`}${A.pindah===x.pekerja_id&&lem?v72Lembar('Pindah shift',pindahNote(x),{tutup:'gpindahtidak'}):''}</div>`};
   const jabSel=`<select data-gadm="jab">${[['op','Operator'],['pm','Panelman'],['spv','SPV']].map(([v,l])=>`<option value="${v}" ${A.jab===v?'selected':''}>${l}</option>`).join('')}</select>`;
   return `${(me.jabatan!=='spv'||cloud.sub==='admin')&&cloud.newCode?codeCard():''}
   <details class="fold" data-fold="admin" ${cloud.folds.admin||lupa.length?'open':''}><summary><span>Admin aplikasi <span class="small">· semua shift</span>${lupa.length?` <span class="tag bad">${lupa.length} lupa PIN</span>`:''}</span></summary>
@@ -1915,10 +2062,9 @@ function adminCard(){
   ${q||!cloud.pasang?'':(()=>{const ak=rows.filter(x=>x.sudah_aktif&&x.aktif),P=cloud.pasang,t=ak.filter(x=>P[x.pekerja_id]&&P[x.pekerja_id].terpasang_at).length,br=ak.filter(x=>P[x.pekerja_id]&&!P[x.pekerja_id].terpasang_at).length;
     return ak.length?`<div class="small">Shift ${A.sh}: ${t} terpasang, ${br} lewat browser, ${ak.length-t-br} belum tercatat, dari ${ak.length} akun aktif. Hanya Anda yang melihat ini.</div>`:''})()}
   <div class="list team">${rows.length?rows.map(item).join(''):'<div class="small">Tidak ada yang cocok.</div>'}</div>
-  <div class="field"><b>Tambah anggota ke Shift ${A.sh}</b>
-  <label class="field">Nama<input data-gadm="nama" maxlength="60" autocomplete="off" value="${esc(A.nama)}"></label>
+  <button class="btn" data-act="v72tb" data-v="adm">+ Tambah anggota ke Shift ${A.sh}</button>${v72TbBuka('adm')?v72Lembar('Tambah ke Shift '+A.sh,`<label class="field">Nama<input data-gadm="nama" maxlength="60" autocomplete="off" value="${esc(A.nama)}"></label>
   <div class="row" style="gap:8px;align-items:flex-end"><label class="field" style="flex:1">Jabatan${jabSel}</label></div>
-  <button class="btn" data-act="gtambah" ${cloud.busy?'disabled':''}>Tambah ke Shift ${A.sh} dan buat kode</button></div>
+  <button class="btn" data-act="gtambah" ${cloud.busy?'disabled':''}>Tambah ke Shift ${A.sh} dan buat kode</button>`,{tutup:'v72tbtutup',ok:'gtambah',okOff:cloud.busy,okLabel:'Tambah dan buat kode'}):''}
   ${(cloud.logAkun||[]).length?`<details class="ordmsg" data-fold="admriw" ${foldOpen('admriw',false)?'open':''}><summary>Riwayat (${cloud.logAkun.length})</summary><div class="list">${cloud.logAkun.map(logRow).join('')}</div></details>`:''}
   </section></details>`;
 }
@@ -2130,7 +2276,7 @@ function extraKalTop(){
   const dekat=allRows.filter(r=>r.perlu||r.d<=ui.today+PENGINGAT_HARI),jauh=allRows.length-dekat.length;
   const rows=dekat.map(r=>r.h).join('')+(jauh?`<div class="small" style="margin-top:6px">${jauh} jadwal lain lebih dari ${PENGINGAT_HARI} hari lagi, lihat di tab Lembur atau Cuti.</div>`:'');
   const queue=(q4!==null||q8!==null)?`<div class="queue"><div class="j4"><b>Urutan 4 jam</b><span>${qt(q4)}</span></div><div class="j8"><b>Urutan 8 jam</b><span>${qt(q8)}</span></div></div>`:'';
-  return `${menuGrid()}<section class="card"><div class="row"><h2>Pengingat saya</h2><span class="small">${esc(cloud.me.nama)}</span></div>
+  return `${store.demo?`<div>${syncBadge()}</div>`:cloud.msg?`<div class="note bad" role="alert">${esc(cloud.msg)}</div>`:''}${v72Mulai()}${v72Mini(L,C)}${menuGrid()}<section class="card"><div class="row"><h2>Pengingat saya</h2><span class="small">${esc(cloud.me.nama)}</span></div>
   ${rows?`<div class="remind">${rows}</div>`:'<div class="small">Belum ada jadwal lembur atau cuti.</div>'}${queue}</section>`;
 }
 /* Menu ikon di beranda (gaya kotak ikon 5 kolom): jalan pintas ke bagian yang sering dipakai */
@@ -2210,7 +2356,7 @@ function myRow(b){
   const dis=cloud.busy?'disabled':'';
   const dari=b.dialihkan_dari&&cloud.people[b.dialihkan_dari]?`<div class="small">Tukaran dari ${esc(cloud.people[b.dialihkan_dari].nama)}</div>`:'';
   let act;
-  if(cloud.ask===b.id)act=`<div class="small" style="align-self:center">Yakin berhalangan?</div><button class="mini danger" data-act="tolakya" data-v="${b.id}" ${dis}>Ya, tolak</button><button class="mini" data-act="tolakbatal" data-v="${b.id}">Batal</button>`;
+  if(cloud.ask===b.id)act=`<div class="small" style="align-self:center">Menunggu jawaban Anda…</div>`+v72Lembar('Berhalangan?',`<div class="small">Yakin berhalangan? Sistem akan menunjuk orang berikutnya.</div><div class="row"><button class="mini danger" data-act="tolakya" data-v="${b.id}" ${dis}>Ya, tolak</button><button class="mini" data-act="tolakbatal" data-v="${b.id}">Batal</button></div>`,{tutup:'tolakbatal',ok:'tolakya',okV:b.id,okOff:!!dis,okLabel:'Ya, tolak'});
   else if(cloud.tkl&&cloud.tkl.id===b.id){
     const opts=temanTukar(b),sel=cloud.tkl.teman;
     act=`<div class="tklbox">${opts.length?`<label class="field">Tukar dengan teman ${ROLE[cloud.me.jabatan]} Shift ${cloud.me.shift}<select data-tkl="teman"><option value="">Pilih teman</option>${opts.map(p=>`<option value="${p.id}" ${p.id===sel?'selected':''}>${esc(p.nama)}${p.user_id?'':' (belum pakai aplikasi)'}</option>`).join('')}</select></label>
@@ -2260,11 +2406,13 @@ function llForm(daftar){
   const grp=[['spv','SPV'],['pm','Panelman'],['op','Operator']].map(([j,l])=>{const ps=team.filter(p=>p.jabatan===j).sort((a,b)=>a.nama.localeCompare(b.nama));return ps.length?`<optgroup label="${l}">${ps.map(p=>`<option value="${p.id}" ${f.who===p.id?'selected':''}>${esc(p.nama)}</option>`).join('')}</optgroup>`:''}).join('');
   const list=opts.length?`<div class="field">Jam lembur sesuai aturan<div class="list">${opts.map((o,i)=>`<label class="item opt${f.opt===i?' on':''}"><input type="radio" name="llopt" data-llopt="${i}" ${f.opt===i?'checked':''}><div class="grow"><b>Shift ${o.asal} · ${o.jam}</b><div class="small">${redaksi(me.shift,o.asal,d,o.jam,o.bantu)} · ${o.lama} jam</div></div></label>`).join('')}</div></div>`
     :`<div class="note">${d===null?'Pilih tanggal.':`Menurut aturan, pada ${fmt(d)} Shift ${me.shift} tidak dijadwalkan membantu shift lain.`}</div>`;
-  return `<section class="card" style="outline:2px solid var(--blue)"><h2>Catat lembur langsung</h2><div class="small">Langsung tercatat tanpa tunjuk dan tanpa Terima. Bisa untuk lembur yang sudah lewat, maksimal 7 hari.</div>
+  const isi=`<div class="small">Langsung tercatat tanpa tunjuk dan tanpa Terima. Bisa untuk lembur yang sudah lewat, maksimal 7 hari.</div>
   <label class="field">Anggota<select data-ll="who"><option value="">Pilih anggota</option>${grp}</select></label>
   <label class="field">Tanggal<input type="date" data-ll="tgl" min="${isoOf(min)}" max="${isoOf(LAST)}" value="${f.tgl}"></label>
   ${list}
-  <div class="row"><button class="mini" data-act="lltutup">Batal</button><button class="btn" style="flex:1" data-act="llsimpan" ${cloud.busy||!opts.length||!f.who?'disabled':''}>Catat langsung</button></div>${daftar}</section>`;
+  <div class="row"><button class="mini" data-act="lltutup">Batal</button><button class="btn" style="flex:1" data-act="llsimpan" ${cloud.busy||!opts.length||!f.who?'disabled':''}>Catat langsung</button></div>`;
+  return `<section class="card"><div class="small">Anggota lembur tapi tidak pakai Beregu? Catat di sini, langsung masuk urutan dan jam lembur.</div><button class="btn" data-act="llbuka">+ Catat lembur langsung</button>${daftar}</section>`
+    +v72Lembar('Catat lembur langsung',isi,{tutup:'lltutup',ok:'llsimpan',okOff:cloud.busy||!opts.length||!f.who,okLabel:'Catat langsung'});
 }
 /* Data lembur dipakai tampilan lama (lemburParts) dan tampilan SPV baru (UI2), supaya hitungannya sama persis */
 function lemburData(){
@@ -2322,13 +2470,13 @@ function catatCard(){
     return g.length?`<div class="ccgh">${ROLE[j]}</div>${g.map(x=>`<label class="ccrow"><input type="checkbox" data-ccwho="${x.id}" ${f.who.includes(x.id)?'checked':''}><span>${esc(x.nama)}</span></label>`).join('')}`:''}).join('');
   const ringkas=!ppl.length?'Pilih anggota':ppl.length<=2?ppl.map(x=>esc(x.nama)).join(', '):`${ppl.slice(0,2).map(x=>esc(x.nama.split(' ')[0])).join(', ')} +${ppl.length-2} lainnya`;
   const pilih=`<details class="ccsel" data-ccsel ${f.pickOpen?'open':''}><summary${ppl.length?'':' class="kosong"'}>${ringkas}</summary><div class="ccpanel">${grp}<button class="mini" data-act="ccpilihok" style="align-self:flex-end;margin-top:6px">Selesai</button></div></details>`;
-  return `<section class="card" style="outline:2px solid var(--blue)"><h2>Catat cuti atau dinas anggota</h2><div class="small">Bisa pilih beberapa orang sekaligus untuk tanggal yang sama. Langsung tercatat disetujui.</div>
+  return `<button class="btn" data-act="ccbuka">+ Catat cuti atau dinas anggota</button>`+v72Lembar('Catat cuti atau dinas anggota',`<div class="small">Bisa pilih beberapa orang sekaligus untuk tanggal yang sama. Langsung tercatat disetujui.</div>
   <div class="field">Anggota${ppl.length>1?` (${ppl.length} orang)`:''}${pilih}</div>
   ${cloud.jenis.length?`<label class="field">Jenis cuti atau dinas<select data-cc="jenis">${jenisOpts(f.jenis||'Istirahat Tahunan')}</select></label>`:''}
   <div class="row" style="gap:10px"><label class="field" style="flex:1">Mulai<input type="date" data-cc="a" min="${isoOf(ui.today)}" max="${isoOf(LAST)}" value="${f.a}"></label><label class="field" style="flex:1">Selesai<input type="date" data-cc="b" min="${f.a||isoOf(ui.today)}" max="${isoOf(LAST)}" value="${f.b}"></label></div>
   ${batasHtml(f.jenis||'Istirahat Tahunan',p?p.shift:me.shift,valid?a:null,valid?b:null,!!f.jalan,'data-cc="jalan"')}
   ${valid?catatPreview(ppl,a,b):''}
-  <div class="row"><button class="mini" data-act="cctutup">Batal</button><button class="btn" style="flex:1" data-act="ccsimpan" ${cloud.busy||!valid||!kerja?'disabled':''}>${ppl.length>1?`Catat ${ppl.length} orang dan setujui`:'Catat dan setujui'}</button></div></section>`;
+  <div class="row"><button class="mini" data-act="cctutup">Batal</button><button class="btn" style="flex:1" data-act="ccsimpan" ${cloud.busy||!valid||!kerja?'disabled':''}>${ppl.length>1?`Catat ${ppl.length} orang dan setujui`:'Catat dan setujui'}</button></div>`,{tutup:'cctutup',ok:'ccsimpan',okOff:cloud.busy||!valid||!kerja,okLabel:ppl.length>1?`Catat ${ppl.length} orang dan setujui`:'Catat dan setujui'});
 }
 function catatAct(a){
   const f=cloud.cc;
@@ -2349,7 +2497,7 @@ document.addEventListener('change',e=>{const t=e.target.closest('[data-cc]');if(
   /* Tanggal / jenis berubah = isian baru: pesan selesai hanya menyebut orang dari isian yang sama */
   if(['a','b','jenis'].includes(t.dataset.cc))cloud.cc.tercatat=[];if(t.dataset.cc==='a'&&(!cloud.cc.b||cloud.cc.b<t.value))cloud.cc.b=t.value;render()}});
 function extraCuti(){return store?catatCard()+quotaCard():''}
-function tabList(){return store?[['cuti','Cuti'],['lembur','Lembur'],['kal','Beranda'],['kabar','Kabar'],['atur','Profil']]:[['cuti','Cuti'],['kal','Beranda'],['atur','Aturan']]}
+function tabList(){return store?[['kal','Beranda'],['cuti','Cuti'],['lembur','Lembur'],['kabar','Kabar'],['atur','Profil']]:[['cuti','Cuti'],['kal','Beranda'],['atur','Aturan']]}
 
 /* Tab Profil: kartu diri, akun, kelola tim (SPV), aturan shift, keluar */
 cloud.pinOpen=false;cloud.pin={lama:'',a:'',b:''};cloud.pinMsg='';cloud.aturOpen=false;cloud.outAsk=false;
@@ -2420,8 +2568,8 @@ function akunCard(){
   return `<section class="card"><h2>Akun</h2>
   <div class="row"><span>Notifikasi HP</span>${push}</div>${tesNotifAdmin()}
   <div class="row"><span>PIN masuk</span><button class="mini" data-act="pinbuka">${cloud.pinOpen?'Batal':'Ganti PIN'}</button></div>
-  ${cloud.pinOpen?`<label class="field">PIN lama<input type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" data-pin="lama" value="${esc(cloud.pin.lama||'')}"></label><label class="field">PIN baru (6 angka)<input type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" data-pin="a" value="${esc(cloud.pin.a)}"></label><label class="field">Ulangi PIN baru<input type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" data-pin="b" value="${esc(cloud.pin.b)}"></label><button class="btn" data-act="pinsimpan" ${cloud.busy?'disabled':''}>Simpan PIN</button>`:''}
-  ${cloud.pinMsg?`<div class="note ${cloud.pinMsg.startsWith('PIN sudah')?'ok':''}" role="status">${esc(cloud.pinMsg)}</div>`:''}
+  ${cloud.pinOpen?v72Lembar('Ganti PIN',`<label class="field">PIN lama<input type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" data-pin="lama" value="${esc(cloud.pin.lama||'')}"></label><label class="field">PIN baru (6 angka)<input type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" data-pin="a" value="${esc(cloud.pin.a)}"></label><label class="field">Ulangi PIN baru<input type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" data-pin="b" value="${esc(cloud.pin.b)}"></label><button class="btn" data-act="pinsimpan" ${cloud.busy?'disabled':''}>Simpan PIN</button>${cloud.pinMsg?`<div class="note" role="status">${esc(cloud.pinMsg)}</div>`:''}`,{tutup:'pinbuka',ok:'pinsimpan',okOff:cloud.busy,okLabel:'Simpan PIN'}):''}
+  ${cloud.pinMsg&&!cloud.pinOpen?`<div class="note ${cloud.pinMsg.startsWith('PIN sudah')?'ok':''}" role="status">${esc(cloud.pinMsg)}</div>`:''}
   <div class="field">Tampilan<div class="seg" role="group">${[['auto','Otomatis'],['light','Terang'],['dark','Gelap']].map(([v,l])=>`<button data-act="tema" data-v="${v}" aria-pressed="${v===t}">${l}</button>`).join('')}</div></div></section>`;
 }
 /* Kas Shift A: iuran bulanan, lapor mandiri + bukti, konfirmasi bendahara, pengeluaran, top up */
@@ -2512,12 +2660,12 @@ function tagihanSaya(){
     ${t.status==='belum'&&t.terbayar>0?`<div class="note">Sudah masuk ${rp(t.terbayar)}. Sisa tagihan ${rp(t.nominal)}.</div>`:''}
     ${t.status==='lapor'?`<div class="small">${t.bukti==='tunai'?`Bayar tunai ${rp(t.nominal_lapor)}. Menunggu ${esc(bend)} konfirmasi uang sudah diterima.`:`Dilaporkan ${rp(t.nominal_lapor)}. Menunggu ${esc(bend)} cek rekening.`}</div>`:''}
     ${open&&!f?`<div class="small">Bayar ke ${esc(bend)}, transfer atau tunai, lalu laporkan di sini.</div><div class="row kpilih"><button class="btn" data-act="klapor" data-v="${t.id}">Lapor transfer</button><button class="btn ghost" data-act="ktunaisaya" data-v="${t.id}">Sudah bayar tunai</button></div>`:''}
-    ${f&&f.mode==='tunai'?`<div class="kform"><label class="field">Uang tunai yang diberikan ke ${esc(bend)}<input inputmode="numeric" data-kl="nom" value="${esc(f.nom)}"></label>
+    ${f&&f.mode==='tunai'?v72Lembar('Bayar tunai · '+tagJudul(t),`<div class="kform"><label class="field">Uang tunai yang diberikan ke ${esc(bend)}<input inputmode="numeric" data-kl="nom" value="${esc(f.nom)}"></label>
       <div class="small">${esc(bend)} akan dapat kabar untuk konfirmasi uangnya sudah diterima.</div>
-      <div class="row"><button class="mini ghost" data-act="klaporbatal">Batal</button><button class="mini ok" data-act="klaporkirim" data-v="${t.id}" ${cloud.busy?'disabled':''}>${cloud.busy?'Mengirim…':'Kirim ke '+esc(bend.split(' ')[0])}</button></div></div>`:''}
-    ${f&&f.mode!=='tunai'?`<div class="kform"><label class="field">Nominal yang ditransfer<input inputmode="numeric" data-kl="nom" value="${esc(f.nom)}"></label>
+      <div class="row"><button class="mini ghost" data-act="klaporbatal">Batal</button><button class="mini ok" data-act="klaporkirim" data-v="${t.id}" ${cloud.busy?'disabled':''}>${cloud.busy?'Mengirim…':'Kirim ke '+esc(bend.split(' ')[0])}</button></div></div>${cloud.kasMsg?`<div class="note">${esc(cloud.kasMsg)}</div>`:''}`,{tutup:'klaporbatal',ok:'klaporkirim',okV:t.id,okOff:cloud.busy,okLabel:'Kirim'}):''}
+    ${f&&f.mode!=='tunai'?v72Lembar('Lapor transfer · '+tagJudul(t),`<div class="kform"><label class="field">Nominal yang ditransfer<input inputmode="numeric" data-kl="nom" value="${esc(f.nom)}"></label>
       <label class="field">Foto bukti transfer<input type="file" accept="image/*" data-kl="file"></label>${f.fname?`<div class="small">Dipilih: ${esc(f.fname)}</div>`:''}
-      <div class="row"><button class="mini ghost" data-act="klaporbatal">Batal</button><button class="mini" data-act="klaporkirim" data-v="${t.id}" ${cloud.busy||!f.file?'disabled':''}>${cloud.busy?'Mengirim…':'Kirim laporan'}</button></div></div>`:''}
+      <div class="row"><button class="mini ghost" data-act="klaporbatal">Batal</button><button class="mini" data-act="klaporkirim" data-v="${t.id}" ${cloud.busy||!f.file?'disabled':''}>${cloud.busy?'Mengirim…':'Kirim laporan'}</button></div></div>${cloud.kasMsg?`<div class="note">${esc(cloud.kasMsg)}</div>`:''}`,{tutup:'klaporbatal',ok:'klaporkirim',okV:t.id,okOff:cloud.busy||!f.file,okLabel:'Kirim laporan'}):''}
     </div></div>`}).join('')}</div>`;
 }
 function perluCek(){
@@ -2528,7 +2676,7 @@ function perluCek(){
     return `<div class="item kitem"><div class="grow"><div class="row"><b>${esc(nameOf(t.pekerja_id))}</b><span class="small">${new Date(t.lapor_at).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span></div>
     <div class="small">${tagJudul(t)} · tagihan ${rp(t.nominal)}</div><div class="knom">${rp(t.nominal_lapor)}${t.nominal_lapor!==t.nominal?` <span class="tag bad">${t.nominal_lapor<t.nominal?'kurang '+rp(t.nominal-t.nominal_lapor):'lebih '+rp(t.nominal_lapor-t.nominal)}</span>`:''}</div>
     ${buktiView(t.bukti)}
-    ${tl?`<label class="field">Alasan ditolak (opsional)<input data-kt="catatan" maxlength="120" value="${esc(tl.catatan)}"></label><div class="row"><button class="mini ghost" data-act="ktolakbatal">Batal</button><button class="mini danger" data-act="ktolakya" data-v="${t.id}" ${cloud.busy?'disabled':''}>Tolak laporan</button></div>`
+    ${tl?v72Lembar('Tolak laporan '+nameOf(t.pekerja_id),`<div class="small">${tagJudul(t)} · dilaporkan ${rp(t.nominal_lapor)}</div><label class="field">Alasan ditolak (opsional)<input data-kt="catatan" maxlength="120" value="${esc(tl.catatan)}"></label><div class="row"><button class="mini ghost" data-act="ktolakbatal">Batal</button><button class="mini danger" data-act="ktolakya" data-v="${t.id}" ${cloud.busy?'disabled':''}>Tolak laporan</button></div>`,{tutup:'ktolakbatal',ok:'ktolakya',okV:t.id,okOff:cloud.busy,okLabel:'Tolak laporan'})+`<div class="row kacts"><button class="mini danger" data-act="ktolak" data-v="${t.id}">Tolak</button><button class="mini ok" data-act="kterima" data-v="${t.id}" ${cloud.busy?'disabled':''}>Uang sudah masuk</button></div>`
       :`<div class="row kacts"><button class="mini danger" data-act="ktolak" data-v="${t.id}">Tolak</button><button class="mini ok" data-act="kterima" data-v="${t.id}" ${cloud.busy?'disabled':''}>Uang sudah masuk</button></div>`}
     </div></div>`}).join('')}</div></section>`;
 }
@@ -2536,14 +2684,16 @@ function catatForm(){
   const f=cloud.kf.catat,K=cloud.kas,noAwal=!K.sum.saldo_awal;
   const kats=f.arah==='keluar'?[['makan','Makan & minum'],['setoran','Setoran wajib (Paguyuban, Arisan, Bagian, Bidang)'],['lain','Lainnya']]:[['lain','Pemasukan lain (hadiah, dll)'],...(noAwal?[['saldo_awal','Saldo awal']]:[])];
   if(!kats.some(([v])=>v===f.kat))f.kat=kats[0][0];
-  return `<details class="fold" data-fold="kcatat" ${foldOpen('kcatat',noAwal)?'open':''}><summary><span>Catat pengeluaran / pemasukan</span></summary><section class="card foldcard">
+  if(v72.kcKirim&&!f.nom&&!f.ket){v72.kcKirim=false;v72.kcBuka=false}
+  if(!v72.kcBuka)return `<section class="card">${noAwal?'<div class="note">Saldo awal belum diisi. Pilih Masuk lalu Saldo awal.</div>':''}<button class="btn" data-act="v72kcbuka">+ Catat pengeluaran / pemasukan</button></section>`;
+  return v72Lembar('Catat pengeluaran / pemasukan',`
   ${noAwal?'<div class="note">Saldo awal belum diisi. Pilih Masuk lalu Saldo awal. Kalau saldo awal minus, isi nominalnya lalu pilih Keluar · Lainnya dengan keterangan talangan.</div>':''}
   <div class="seg" role="group">${[['keluar','Keluar'],['masuk','Masuk']].map(([v,l])=>`<button data-act="karah" data-v="${v}" aria-pressed="${f.arah===v}">${l}</button>`).join('')}</div>
   <label class="field">Jenis<select data-kc="kat">${kats.map(([v,l])=>`<option value="${v}" ${f.kat===v?'selected':''}>${l}</option>`).join('')}</select></label>
   <div class="row" style="gap:8px"><label class="field" style="flex:1">Nominal<input inputmode="numeric" data-kc="nom" placeholder="230000" value="${esc(f.nom)}"></label><label class="field" style="flex:1">Tanggal<input type="date" data-kc="tgl" value="${esc(f.tgl||new Date(Date.now()+7*36e5).toISOString().slice(0,10))}"></label></div>
   <label class="field">Keterangan<input data-kc="ket" maxlength="80" placeholder="${f.kat==='setoran'?'Paguyuban Desember':f.kat==='saldo_awal'?'Saldo akhir November':'Rames 12 bungkus'}" value="${esc(f.ket)}"></label>
   <label class="field">Foto nota (opsional)<input type="file" accept="image/*" data-kc="file"></label>${f.fname?`<div class="small">Dipilih: ${esc(f.fname)}</div>`:''}
-  <button class="btn" data-act="kcatat" ${cloud.busy?'disabled':''}>${cloud.busy?'Menyimpan…':'Simpan catatan'}</button></section></details>`;
+  <button class="btn" data-act="kcatat" ${cloud.busy?'disabled':''}>${cloud.busy?'Menyimpan…':'Simpan catatan'}</button>`,{tutup:'v72kctutup',ok:'kcatat',okOff:cloud.busy,okLabel:'Simpan catatan'});
 }
 function statusBulan(){
   const K=cloud.kas,T=kasTagihanLihat(),iur=T.filter(t=>t.jenis==='iuran');if(!iur.length)return '';
@@ -2559,8 +2709,8 @@ function tunaiBox(t){
   if(!kasBend()||!['belum','tolak','lapor'].includes(t.status))return '';
   const f=cloud.kf.tunai&&cloud.kf.tunai.id===t.id?cloud.kf.tunai:null;
   if(!f)return `<button class="mini" data-act="ktunai" data-v="${t.id}" style="align-self:flex-start">Bayar tunai</button>`;
-  return `<div class="kform"><label class="field">Uang tunai diterima<input inputmode="numeric" data-ktn="nom" value="${esc(f.nom)}"></label>
-  <div class="row"><button class="mini ghost" data-act="ktunaibatal">Batal</button><button class="mini ok" data-act="ktunaiya" data-v="${t.id}" ${cloud.busy?'disabled':''}>Catat bayar tunai</button></div></div>`;
+  return `<button class="mini" data-act="ktunai" data-v="${t.id}" style="align-self:flex-start">Bayar tunai</button>`+v72Lembar('Bayar tunai · '+nameOf(t.pekerja_id),`<div class="small">${tagJudul(t)} · tagihan ${rp(t.nominal)}</div><div class="kform"><label class="field">Uang tunai diterima<input inputmode="numeric" data-ktn="nom" value="${esc(f.nom)}"></label>
+  <div class="row"><button class="mini ghost" data-act="ktunaibatal">Batal</button><button class="mini ok" data-act="ktunaiya" data-v="${t.id}" ${cloud.busy?'disabled':''}>Catat bayar tunai</button></div></div>`,{tutup:'ktunaibatal',ok:'ktunaiya',okV:t.id,okOff:cloud.busy,okLabel:'Catat bayar tunai'});
 }
 /* Gabung iuran kas + iuran wajib (titipan) satu pembayaran jadi satu baris */
 function gabungIuran(list){
@@ -2588,14 +2738,14 @@ function riwayatKas(){
   const ed=cloud.kf.edit,del=cloud.kf.hapus;
   const KATS=[['makan','Makan & minum'],['setoran','Setoran wajib'],['lain','Lainnya'],['saldo_awal','Saldo awal']];
   const row=x=>{
-    if(ed&&ed.id===x.id)return `<div class="item kitem ktx"><div class="grow kform">
+    const lem=ed&&ed.id===x.id?v72Lembar('Ubah catatan kas',`<div class="kform">
       <div class="seg" role="group">${[['keluar','Keluar'],['masuk','Masuk']].map(([v,l])=>`<button data-act="kedarah" data-v="${v}" aria-pressed="${ed.arah===v}">${l}</button>`).join('')}</div>
       <label class="field">Jenis<select data-ke="kategori">${KATS.map(([v,l])=>`<option value="${v}" ${ed.kategori===v?'selected':''}>${l}</option>`).join('')}</select></label>
       <div class="row" style="gap:8px"><label class="field" style="flex:1">Nominal<input inputmode="numeric" data-ke="nominal" value="${esc(ed.nominal)}"></label><label class="field" style="flex:1">Tanggal<input type="date" data-ke="tanggal" value="${esc(ed.tanggal)}"></label></div>
       <label class="field">Keterangan<input data-ke="keterangan" maxlength="80" value="${esc(ed.keterangan)}"></label>
-      <div class="row"><button class="mini ghost" data-act="kedbatal">Batal</button><button class="mini ok" data-act="kedsimpan" data-v="${x.id}" ${cloud.busy?'disabled':''}>${cloud.busy?'Menyimpan…':'Simpan perubahan'}</button></div></div></div>`;
+      <div class="row"><button class="mini ghost" data-act="kedbatal">Batal</button><button class="mini ok" data-act="kedsimpan" data-v="${x.id}" ${cloud.busy?'disabled':''}>${cloud.busy?'Menyimpan…':'Simpan perubahan'}</button></div></div>`,{tutup:'kedbatal',ok:'kedsimpan',okV:x.id,okOff:cloud.busy,okLabel:'Simpan perubahan'}):'';
     const manual=bend&&!x.tagihan_id,ask=del===x.id;
-    return `<div class="item ktx"><div class="grow"><b>${esc(x.keterangan||KAT_KAS[x.kategori]||'')}</b><div class="small">${x._agg?(x.nominal==null?'Total tidak ditampilkan (kurang dari 3 orang)':'Total gabungan'):`${tglKas(x.tanggal)} · ${esc(KAT_KAS[x.kategori]||x.kategori)}${x.diubah_at?' · diubah':''}`}</div>${x.bukti?buktiView(x.bukti):''}
+    return lem+`<div class="item ktx"><div class="grow"><b>${esc(x.keterangan||KAT_KAS[x.kategori]||'')}</b><div class="small">${x._agg?(x.nominal==null?'Total tidak ditampilkan (kurang dari 3 orang)':'Total gabungan'):`${tglKas(x.tanggal)} · ${esc(KAT_KAS[x.kategori]||x.kategori)}${x.diubah_at?' · diubah':''}`}</div>${x.bukti?buktiView(x.bukti):''}
       ${manual?(ask?`<div class="row kacts"><span class="small">Hapus catatan ini?</span><button class="mini ghost" data-act="khapustidak">Tidak</button><button class="mini danger" data-act="khapusya" data-v="${x.id}" ${cloud.busy?'disabled':''}>Ya, hapus</button></div>`
         :`<div class="row" style="justify-content:flex-start;gap:8px"><button class="mini" data-act="kedit" data-v="${x.id}">Ubah</button><button class="mini danger" data-act="khapus" data-v="${x.id}">Hapus</button></div>`):''}</div>
     <div class="kamt ${x.arah}">${x.nominal==null?'':(x.arah==='masuk'?'+':'−')+rp(x.nominal)}</div></div>`};
@@ -2611,10 +2761,10 @@ function aturKas(){
   <div class="small">Ubah nominal per orang kalau ada yang naik PRL. Tagihan yang belum dibayar ikut berubah.</div><div class="list">
   ${K.anggota.map(k=>{const on=ed&&ed.id===k.pekerja_id;return `<div class="item kitem"><div class="grow"><div class="row"><b>${esc(nameOf(k.pekerja_id))}</b><span>${rp(tot(k))}</span></div>
     <div class="small">PRL ${k.prl??'-'}${k.bendahara?' · bendahara':''}${k.aktif?'':' · tidak ikut kas'}</div>
-    ${on?`<div class="kgrid">${[['prl','PRL'],...POS_KAS].map(([p,l])=>`<label class="field">${l}<input inputmode="numeric" data-kt2="${p}" value="${esc(ed.v[p])}"></label>`).join('')}</div>
+    ${on?v72Lembar('Ubah iuran '+nameOf(k.pekerja_id),`<div class="kgrid">${[['prl','PRL'],...POS_KAS].map(([p,l])=>`<label class="field">${l}<input inputmode="numeric" data-kt2="${p}" value="${esc(ed.v[p])}"></label>`).join('')}</div>
       <label class="opt chk"><input type="checkbox" data-kt2="aktif" ${ed.v.aktif?'checked':''}> Ikut kas</label>
-      <div class="row"><button class="mini ghost" data-act="ktarifbatal">Batal</button><button class="mini" data-act="ktarifsimpan" data-v="${k.pekerja_id}" ${cloud.busy?'disabled':''}>Simpan</button></div>`
-      :`<div class="row" style="justify-content:flex-start;gap:8px"><button class="mini" data-act="ktarif" data-v="${k.pekerja_id}">Ubah iuran</button>${spv?`<button class="mini ${k.bendahara?'danger':''}" data-act="kbend" data-v="${k.pekerja_id}.${k.bendahara?0:1}">${k.bendahara?'Lepas bendahara':'Jadikan bendahara'}</button>`:''}</div>`}
+      <div class="row"><button class="mini ghost" data-act="ktarifbatal">Batal</button><button class="mini" data-act="ktarifsimpan" data-v="${k.pekerja_id}" ${cloud.busy?'disabled':''}>Simpan</button></div>`,{tutup:'ktarifbatal',ok:'ktarifsimpan',okV:k.pekerja_id,okOff:cloud.busy,okLabel:'Simpan'}):''}
+      ${`<div class="row" style="justify-content:flex-start;gap:8px"><button class="mini" data-act="ktarif" data-v="${k.pekerja_id}">Ubah iuran</button>${spv?`<button class="mini ${k.bendahara?'danger':''}" data-act="kbend" data-v="${k.pekerja_id}.${k.bendahara?0:1}">${k.bendahara?'Lepas bendahara':'Jadikan bendahara'}</button>`:''}</div>`}
   </div></div>`}).join('')}</div></section></details>`;
 }
 function kasCard(){
@@ -3041,7 +3191,146 @@ function extraPage(t){
   }
   return renderKal();
 }
+/* ===== v72: tampilan baru (kepala beranda, Mulai di sini, kartu kecil, tombol + kuning) dan pemantau galat ===== */
+const v72={menu:false};
+/* Giliran telor (aturan user: HANYA Shift A). Dibaca lewat RPC v82 telor_malam_ini (server juga mengosongkan untuk shift lain).
+   Server tanpa v82 / gagal -> kartu tidak tampil. Dibaca sekali per akun per hari. */
+const TELOR_RPC=true;
+const telorBoleh=()=>!!(TELOR_RPC&&store&&cloud.me&&cloud.me.shift==='A');
+function telorMuat(){
+  if(!telorBoleh())return;const k=(cloud.userId||cloud.uid||'')+'|'+ui.today;if(cloud.telorK===k)return;cloud.telorK=k;cloud.telor=null;
+  if(store.demo){const p=Object.values(cloud.people||{}).find(x=>x&&x.shift==='A'&&x.aktif!==false);let d=ui.today;while(duty('A',d)!=='M'&&d<ui.today+40)d++;cloud.telor=p?{nama:p.nama,ada:true,malamIni:d===ui.today,hari:d,ke:3}:null;return}
+  if(!sb)return;const u=cloud.userId;
+  try{sb.rpc('telor_malam_ini').then(r=>{if(cloud.userId!==u||!r||r.error||!Array.isArray(r.data))return;
+    const x=r.data[0];cloud.telor=x?{nama:String(x.nama||''),ada:true,ke:x.antrean_saya,malamIni:x.malam_ini!==false,hari:x.hari}:{ada:false};if(ui.tab==='kal')render()},()=>{})}catch(e){}
+}
+const V72_MULAI='beregu-mulai-v72';
+const v72Simpan=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},v72Baca=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const V72PLUS='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>';
+const V72TELUR=MNI('<path d="M12 3c3.6 0 6.5 5.4 6.5 10a6.5 6.5 0 01-13 0C5.5 8.4 8.4 3 12 3z"/>');
+const V72LOGO='<svg class="lg" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="120" fill="#0E2A47"/><circle cx="256" cy="256" r="132" fill="none" stroke="#4C6A8A" stroke-width="16"/><circle cx="163" cy="163" r="34" fill="#FFB238"/><circle cx="349" cy="163" r="34" fill="#2EC4B6"/><circle cx="349" cy="349" r="34" fill="#FF6B4A"/><circle cx="163" cy="349" r="34" fill="#F2EBD3"/></svg>';
+function v72Astro(x){const c=cls(x);return `<span class="v72astro a-${c}" aria-hidden="true"></span>${c==='M'?'<i class="v72star" style="right:110px;top:30px"></i><i class="v72star" style="right:92px;top:74px"></i><i class="v72star" style="right:40px;top:96px"></i>':''}`}
+/* Lembar bawah formulir (gaya prototipe): ✕ = aksi batal formulir itu, ✓ = tombol simpan formulir itu (data-act sama, logika v71 tetap).
+   Isi formulir tidak diubah; tombol berlabel di dalam tetap ada supaya jelas. Pesan galat (cloud.msg) ikut tampil di lembar. */
+/* lembar Tambah anggota tertutup sendiri begitu kode baru muncul (alur tambah v71 tidak diubah) */
+function v72TbBuka(k){if(v72.tb!==k)return false;if(cloud.newCode&&cloud.newCode!==v72.tbKode){v72.tb=null;return false}return true}
+function v72Lembar(judul,isi,o){
+  const ok=o.ok?`<button class="v72cb ok" data-act="${o.ok}"${o.okV?` data-v="${o.okV}"`:''} ${o.okOff?'disabled':''} aria-label="${esc(o.okLabel||'Simpan')}">✓</button>`:'<span class="v72cb kosong"></span>';
+  return `<div class="sheetbg" data-act="${o.tutup}"></div><div class="sheet v72lembar" role="dialog" aria-modal="true" aria-label="${esc(judul)}">
+  <div class="v72grip" aria-hidden="true"></div><div class="v72sh"><button class="v72cb" data-act="${o.tutup}" aria-label="Tutup">✕</button><b>${esc(judul)}</b>${ok}</div>
+  <div class="sheetbody">${cloud.msg?`<div class="note bad" role="alert">${esc(cloud.msg)}</div>`:''}${isi}</div></div>`;
+}
+function v72Pil(x){return x==='-'?'':`<div class="v72pil"><span class="am">${JAM[x]}</span></div>`}
+function v72Kepala(){
+  const nm=String(cloud.me.nama||'').trim().split(/\s+/)[0]||'';
+  const d=store&&store.demo?['Contoh','var(--kuning)']:({live:['Tersinkron','#2EC4B6'],loading:['Memuat…','var(--dim)'],offline:['Tanpa sinyal','var(--kuning)'],error:['Belum terhubung','var(--red)'],local:['Di perangkat','var(--dim)']}[cloud.state]||['…','var(--dim)']);
+  return `<div class="v72top">${V72LOGO}<div class="tt"><small>Halo, ${esc(nm)} 👋</small><b>Beregu</b></div><span class="v72chip" role="status"><i style="background:${d[1]}"></i>${d[0]}</span></div>`;
+}
+function v72Langkah(){
+  const me=cloud.me;
+  return [
+    ['Aktifkan akun',true,''],
+    ['Pasang notifikasi HP',cloud.push==='on','data-act="push"'],
+    ['Pasang foto profil',!!(cloud.foto&&cloud.foto[me.id]),'data-act="menu" data-v="atur"'],
+    ['Lihat jadwal sebulan',v72Baca(V72_MULAI+'-jadwal')==='1','data-act="v72jadwal"'],
+    ['Coba ajukan cuti',db.leaves.some(l=>l.owner===me.id),'data-act="ntab" data-v="cuti"']
+  ];
+}
+function v72Mulai(){
+  if(!store||!cloud.me||v72Baca(V72_MULAI)==='tutup')return '';
+  const st=v72Langkah(),n=st.filter(s=>s[1]).length;if(n>=st.length)return '';
+  return `<section class="card v72mulai"><div class="hd"><h2>Mulai di sini</h2><span class="n">${n} dari ${st.length}</span><button class="v72x" data-act="v72mulaitutup" aria-label="Sembunyikan Mulai di sini">✕</button></div>
+  <div class="v72bar"><i style="width:${Math.round(n/st.length*100)}%"></i></div>
+  <div>${st.map(([l,ok,act])=>`<button class="v72step${ok?' ok':''}" ${ok?'disabled':act}><span class="o">${ok?'✓':''}</span><span class="tx">${l}</span>${ok?'':'<span class="ch" aria-hidden="true">›</span>'}</button>`).join('')}</div></section>`;
+}
+function v72Mini(L,C){
+  if(!store||!cloud.me)return '';
+  const kartu=(ic,warna,lbl,v,sub,act)=>`<button class="card" ${act}><span class="h"><span class="v72ic" style="color:${warna};background:color-mix(in srgb,${warna} 16%,var(--card))">${ic}</span>${lbl}</span><span class="v">${v}</span><span class="small">${sub}</span></button>`;
+  const lb=L[0],cu=C[0],bln=d=>fmtS(d).replace(/^\S+ /,'');
+  const kl=kartu(MIC.lembur,'#2EC4B6','Lembur',lb?bln(lb.hari):'–',lb?`${lb.lama} jam · ${lb.diterima_at?'sudah diterima':'belum dijawab'}`:'Belum ada lembur','data-act="ntab" data-v="lembur"');
+  const kc=kartu(MIC.cuti,'#FFB238','Cuti',cu?bln(cu.a):'–',cu?(cu.st==='ok'?'disetujui':'menunggu SPV'):'Belum ada cuti','data-act="ntab" data-v="cuti"');
+  return `<div class="v72mini">${kc}${kl}</div>`;
+}
+/* Telor (pilihan user 10 Des: "kurang penting"): satu baris kecil di bawah Beranda, khusus Shift A. Ketuk -> Kabar. */
+function v72TelorBaris(){
+  if(!store||!cloud.me)return '';telorMuat();const t=telorBoleh()?cloud.telor:null;if(!t||!t.ada)return '';
+  const tgl=typeof t.hari==='number'?fmt(t.hari).replace(/ \d{4}$/,''):'';
+  const isi=t.malamIni?`Telor malam ini: <b>${esc(t.nama)}</b>`:`Telor berikutnya: <b>${esc(t.nama)}</b>${tgl?' · '+tgl:''}`;
+  return `<button class="v72telor" data-act="tab" data-v="kabar">${V72TELUR}<span>${isi}</span><span class="v72telorke" aria-hidden="true">›</span></button>`;
+}
+function v72MenuIsi(){
+  const me=cloud.me,spv=isSpvOf(me.shift),baru=myLembur().filter(b=>!b.diterima_at).length;
+  const it=[
+    ['cuti','#FFB238','Ajukan Cuti','','ntab','cuti'],
+    ['lembur','#2EC4B6',spv?'Beri Lembur':'Jawab Lembur',baru?baru+' baru':'','menu','lembur:'+(spv?'beri':'minta')],
+    ...(me.shift==='A'?[['kas','#E8A400','Lapor Iuran Kas','','menu','atur::kas']]:[]),
+    ['urut','#8CAEFF','Urutan Lembur','','menu','lembur:urutan'],
+    ...(me.shift==='A'?[['rotasi','#FF6B4A','Rotasi Unit','','menu','atur::rotasi']]:[]),
+    ...(spv?[['catat','#25A55F','Catat dari WA','','menu','lembur:beri:wa']]:[])
+  ];
+  return it.map(([k,c,l,s,a,v])=>`<button class="v72mi" role="menuitem" data-act="${a}" data-v="${v}"><span class="v72ic" style="width:36px;height:36px;color:${c};background:color-mix(in srgb,${c} 16%,var(--menu))">${MIC[k]}</span>${l}${s?`<small>${s}</small>`:''}</button>`).join('');
+}
+/* dipanggil di akhir render(): kepala beranda di atas kartu jadwal, tombol + dan menunya */
+function v72Pasca(){
+  const sh=document.querySelector('.shell'),masuk=!!(store&&cloud.me);if(!sh)return;
+  /* bilah A: label hanya tampil di tab aktif -> tiap tab diberi aria-label (nama tab + lencana) */
+  document.querySelectorAll('#tabs button[data-v]').forEach(b=>{const l=b.querySelector('.tl'),bd=b.querySelector('.badge');b.setAttribute('aria-label',(l?l.textContent.trim():b.dataset.v)+(bd?', '+(bd.getAttribute('aria-label')||bd.textContent.trim()):''))});
+  let top=document.getElementById('v72top');
+  if(masuk&&ui.tab==='kal'){if(!top){top=document.createElement('div');top.id='v72top';sh.insertBefore(top,sh.firstChild)}top.innerHTML=v72Kepala()}else if(top)top.remove();
+  let fab=document.getElementById('v72fab');
+  if(masuk){if(!fab){fab=document.createElement('button');fab.id='v72fab';fab.className='v72fab';fab.dataset.act='v72fab';fab.setAttribute('aria-label','Menu tambah');fab.setAttribute('aria-haspopup','menu');fab.innerHTML=V72PLUS;document.body.appendChild(fab)}
+    fab.setAttribute('aria-expanded',v72.menu?'true':'false');fab.hidden=!!document.querySelector('.sheet')}else if(fab)fab.remove();
+  if(!masuk)v72.menu=false;
+  let m=document.getElementById('v72menuwrap');
+  if(v72.menu){if(!m){m=document.createElement('div');m.id='v72menuwrap';document.body.appendChild(m)}m.innerHTML=`<div class="v72dim" data-act="v72tutup"></div><div class="v72menu" role="menu" aria-label="Menu tambah">${v72MenuIsi()}</div>`}else if(m)m.remove();
+}
+function v72Act(a,v){
+  /* K2 audit v72: lembar Tambah anggota / Catat kas tidak terbawa ke tab lain atau ke akun berikutnya */
+  if(['tab','ntab','menu','logout','keluar','demorole','demoshift'].includes(a)){v72.tb=null;v72.kcBuka=false;v72.kcKirim=false}
+  if(v72.menu&&a!=='v72fab'){v72.menu=false;if(a==='v72tutup'){v72Pasca();return true}}
+  if(a==='v72kcbuka'){v72.kcBuka=true;v72.kcKirim=false;cloud.msg='';render();return true}
+  if(a==='v72kctutup'){v72.kcBuka=false;v72.kcKirim=false;cloud.msg='';render();return true}
+  if(a==='v72tb'){v72.tb=v;v72.tbKode=cloud.newCode;cloud.msg='';render();return true}
+  if(a==='v72tbtutup'){v72.tb=null;cloud.msg='';render();return true}
+  if(a==='kcatat'){const f=cloud.kf&&cloud.kf.catat;v72.kcKirim=!!(f&&(parseInt(String(f.nom).replace(/\D/g,''))||0)&&String(f.ket||'').trim())}
+  if(a==='v72fab'){v72.menu=!v72.menu;v72Pasca();if(v72.menu){const b=document.querySelector('.v72mi');if(b)b.focus({preventScroll:true})}return true}
+  if(a==='v72tutup'){v72Pasca();return true}
+  if(a==='v72mulaitutup'){v72Simpan(V72_MULAI,'tutup');render();return true}
+  if(a==='v72jadwal'){v72Simpan(V72_MULAI+'-jadwal','1');render();setTimeout(()=>{const g=document.querySelector('#app .grid');if(g)g.scrollIntoView({behavior:'smooth',block:'center'})},60);return true}
+  if(a==='month')v72Simpan(V72_MULAI+'-jadwal','1');
+  return false;
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&v72.menu){v72.menu=false;v72Pasca();const f=document.getElementById('v72fab');if(f)f.focus()}});
+/* Pemantau galat v81 (syarat audit S1: halaman hanya nama tab tetap dari daftar putih): hanya pengguna masuk; isi = pesan, versi, halaman (tanpa nama/ID). Batas 3/menit + tidak mengulang pesan sama 10 menit.
+   Server tanpa v81 -> panggilan gagal diam-diam. */
+const GALAT={menit:0,n:0,kirim:{}};
+function laporGalat(pesan){
+  try{
+    if(!sb||!cloud.me||!cloud.userId||(store&&store.demo))return;
+    let p=String(pesan||'').replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi,'#').replace(/\d{5,}/g,'#').replace(/\s+/g,' ').trim().slice(0,300);
+    if(!p||p==='Script error.')return;
+    const now=Date.now(),m=Math.floor(now/6e4);if(m!==GALAT.menit){GALAT.menit=m;GALAT.n=0}
+    if(GALAT.n>=3)return;const k=p.slice(0,120);if(GALAT.kirim[k]&&now-GALAT.kirim[k]<6e5)return;
+    GALAT.n++;GALAT.kirim[k]=now;
+    sb.rpc('lapor_galat',{p_pesan:p,p_versi:APP_VERSI,p_halaman:({kal:'beranda',cuti:'cuti',lembur:'lembur',kabar:'kabar',atur:'profil',login:'masuk'})[ui.tab]||'lain'}).then(()=>{},()=>{});
+  }catch(e){}
+}
+/* Hanya galat JS bawaan (TypeError dst.) yang dikirim pesannya. Galat lain, termasuk galat RPC/server yang bisa memuat nama rekan,
+   dikirim tanpa isi: jenis + kode saja. Input pengguna tidak pernah ditaruh di pesan. */
+const GALAT_JS=['TypeError','ReferenceError','RangeError','SyntaxError','URIError','EvalError'];
+function galatTeks(x){
+  if(x&&typeof x==='object'){
+    if(GALAT_JS.includes(x.name)&&typeof x.message==='string')return `${x.name}: ${x.message}`;
+    if(x.code!=null&&('details' in x||'hint' in x))return `galat RPC ${String(x.code).slice(0,12)}`;
+    return `${String(x.name||'Error').slice(0,30)} (isi disembunyikan)`;
+  }
+  return 'galat non-objek (isi disembunyikan)';
+}
+window.addEventListener('error',e=>{if(!e||!e.message)return;const f=String(e.filename||'').split('?')[0].split('#')[0].split('/').pop();
+  laporGalat(`${e.error?galatTeks(e.error):String(e.message).slice(0,200)} @${f}:${e.lineno||0}:${e.colno||0}`)});
+window.addEventListener('unhandledrejection',e=>{laporGalat('Promise ditolak: '+galatTeks(e&&e.reason))});
 function extraAct(a,v){
+  if(v72Act(a,v))return true;
   if((a==='tab'||a==='ntab'||a==='menu')&&String(v||'').split(':')[0]==='kal'&&ui.tab!=='kal')masukMinta=true;
   if(a==='ntab'){if(!TAB_OK[v]&&v!=='kal')return true;sheetTutup();cloud.sub=null;ui.tab=v;if(v==='lembur'&&ui2())cloud.lseg2=cloud.lseg2||null;render();window.scrollTo(0,0);return true}
   if(ui2Act(a,v))return true;
@@ -3240,10 +3529,10 @@ function skyNote(sh,d){
 function renderSky(){
   const d=heroDay(),sh=heroShift(),x=duty(sh,d),t=dm(d);
   const el=document.getElementById('sky'),pk=typeof penandaSky==='function'?penandaSky(d):'';
-  el.className=`sky sky-${cls(x)}${pk&&typeof penKelas==='string'?penKelas:''}`;document.body.dataset.sky=cls(x);
-  el.innerHTML=`<svg class="scene" aria-hidden="true" viewBox="0 0 400 320">${SCENE[x]}</svg><div class="ground"></div>
+  el.className=`sky v72h sky-${cls(x)}${pk&&typeof penKelas==='string'?penKelas:''}`;document.body.dataset.sky=cls(x);
+  el.innerHTML=`${v72Astro(x)}<div class="ground"></div>
   <div class="sky-top">Shift ${sh} · ${FULL[wd(d)]}, ${t.day} ${mname(t.m)}</div>
-  <div class="sky-word">${DUTY[x]}${x==='-'?'':` <span class="sky-ord">${cyc(sh,d)%4}</span>`}</div>${(typeof skyUnit==='function'&&skyUnit(sh,d))||`<div class="sky-note">${skyNote(sh,d)}</div>`}${pk}
+  <div class="sky-word">${DUTY[x]}${x==='-'?'':` <span class="sky-ord">${cyc(sh,d)%4}</span>`}</div>${v72Pil(x)}${(typeof skyUnit==='function'&&skyUnit(sh,d))||`<div class="sky-note">${skyNote(sh,d)}</div>`}${pk}
   <div class="others">${['P','S','M','-'].filter(k=>k!==x).map(k=>`<div>${DUTY[k]}<b>${who(d,k)}</b></div>`).join('')}</div>`;
   el.style.minHeight='';if(pk&&typeof penandaPas==='function')penandaPas(el);
 }
@@ -3364,7 +3653,7 @@ function renderKal(){
   ${ui.pick!==null&&v!=='all'&&dm(ui.pick).m===m?(typeof offCard==='function'?offCard(ui.pick,v):'')+dayDetail(ui.pick):''}
   ${extraKal()}
   ${nextDays()}
-  <section class="card"><h2>Hari libur ${mname(m)}</h2>${monthHolidays(m)}</section>`;
+  <section class="card"><h2>Hari libur ${mname(m)}</h2>${monthHolidays(m)}</section>${typeof v72TelorBaris==='function'?v72TelorBaris():''}`;
 }
 /* Ikon garis untuk tab bar dan judul kartu */
 const SV=p=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
@@ -3408,8 +3697,8 @@ function renderCuti(){
   ${rows.length?`<div class="list">${rows.map(r=>`<div class="item"><span class="tag ${cls(r.x)}">${r.x}</span><div class="grow"><b>${fmt(r.d)}</b>${holidays[r.d]?` <span class="small">· ${esc(holidays[r.d].n)}</span>`:''}${r.s.total?coverHtml(f.sh,r.d,r.s):''}</div><span class="tag ${r.s.total?'warn':'ok'}">${r.s.total?'Pengganti':'Aman'}</span></div>`).join('')}</div>`:''}
   ${(()=>{const word=(typeof isDinas==='function'&&isDinas(f.jenis))?'dinas':'cuti',end=f.b===null?f.a:f.b;
     if(dobel.length)return `<button class="btn" id="submit" disabled>Sudah diajukan</button><button class="mini" style="align-self:center" data-act="subhapus">Hapus pilihan tanggal</button>`;
-    if(f.ask&&rows.length)return `<div class="note" role="alert"><b>Ajukan ${word} ${rows.length} hari kerja</b>, ${fmt(f.a)}${end!==f.a?' s/d '+fmt(end):''}${f.jenis?' · '+esc(f.jenis):''}? Pengajuan masih bisa dibatalkan selama belum disetujui SPV.</div>
-    <div class="row" style="gap:8px"><button class="btn ghost" style="flex:1" data-act="subbatal">Batal</button><button class="btn" style="flex:2" data-act="submit" ${cloud.busy?'disabled':''}>${cloud.busy?'Menyimpan…':'Ya, ajukan'}</button></div>`;
+    if(f.ask&&rows.length)return (typeof v72Lembar==='function'?(x=>v72Lembar('Ajukan '+word,x,{tutup:'subbatal',ok:'submit',okOff:cloud.busy,okLabel:'Ya, ajukan'})):(x=>x))(`<div class="note" role="alert"><b>Ajukan ${word} ${rows.length} hari kerja</b>, ${fmt(f.a)}${end!==f.a?' s/d '+fmt(end):''}${f.jenis?' · '+esc(f.jenis):''}? Pengajuan masih bisa dibatalkan selama belum disetujui SPV.</div>
+    <div class="row" style="gap:8px"><button class="btn ghost" style="flex:1" data-act="subbatal">Batal</button><button class="btn" style="flex:2" data-act="submit" ${cloud.busy?'disabled':''}>${cloud.busy?'Menyimpan…':'Ya, ajukan'}</button></div>`);
     return `<button class="btn" id="submit" data-act="submit" ${(!f.name.trim()||!rows.length||cloud.busy)?'disabled':''}>${cloud.busy?'Menyimpan…':'Ajukan '+word}</button>${f.a!==null?'<button class="mini" style="align-self:center" data-act="subhapus">Hapus pilihan tanggal</button>':''}`})()}</section>
   ${(()=>{const w=lv.filter(l=>l.st==='wait'&&l.b>=ui.today).length,dec=lv.filter(l=>l.st==='wait'&&canDecide(l)).length,up=lv.filter(l=>l.b>=ui.today&&l.st!=='no').length;
     return `<details class="fold" data-fold="daftar" ${foldOpen('daftar',dec>0)?'open':''}><summary><span>Daftar pengajuan <span class="small">· ${dec?dec+' perlu keputusan':w?w+' menunggu':up?up+' akan datang':'kosong'}</span></span></summary><section class="card foldcard">${store?'':'<button class="mini" data-act="reset">Kembalikan contoh</button>'}`})()}
@@ -3443,7 +3732,7 @@ function render(){
   document.getElementById('app').innerHTML=ui.tab==='kal'?renderKal():ui.tab==='cuti'?renderCuti():ui.tab==='atur'?pageAtur():extraPage(ui.tab);
   const tl=tabList();document.getElementById('tabs').dataset.n=tl.length;
   document.getElementById('tabs').innerHTML=tl.map(([k,l])=>`<button data-act="tab" data-v="${k}" ${ui.tab===k?'aria-current="page"':''}><span class="ti">${TABI[k]||''}${tabBadge(k)}</span><span class="tl">${l}</span></button>`).join('');
-  document.querySelectorAll('details.wa').forEach(e=>{if(open.has(e.dataset.k))e.open=true});
+  document.querySelectorAll('details.wa').forEach(e=>{if(open.has(e.dataset.k))e.open=true});if(typeof v72Pasca==='function')v72Pasca();
   if(typing){const n=document.getElementById('fname');if(n){n.focus({preventScroll:true});n.setSelectionRange(caret,caret)}}
   window.scrollTo(0,y);
 }
