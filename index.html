@@ -467,7 +467,7 @@ h1,h2{font-family:var(--display)}h2{font-weight:800;letter-spacing:-.01em}
 .sky.v72h .sky-ord{color:var(--kuning);opacity:1;font-size:.42em;vertical-align:.95em;margin-left:2px}
 .sky.v72h .sky-note{color:#C9CEEA;max-width:70%}
 .v72astro{position:absolute;right:22px;top:20px;width:52px;height:52px;border-radius:50%;pointer-events:none}
-.v72astro.a-M{box-shadow:inset 13px -5px 0 0 #F2EBD3,0 0 0 12px rgba(255,255,255,.05);transform:rotate(-15deg)}
+.v72astro.a-M{background:transparent;box-shadow:inset 13px -5px 0 0 #FFFFFF,0 0 0 12px rgba(255,255,255,.05);transform:rotate(-15deg)} /* v72.1: bulan sabit putih seperti prototipe */
 .v72astro.a-P{background:#FFD35C;box-shadow:0 0 0 10px rgba(255,211,92,.18),0 0 30px rgba(255,211,92,.5)}
 .v72astro.a-S{background:#FF8A5C;box-shadow:0 0 0 10px rgba(255,138,92,.18)}
 .v72astro.a-O{background:transparent;border:3px solid rgba(255,255,255,.25)}
@@ -528,43 +528,177 @@ body[data-tab="login"] .v72fab,body[data-tab="login"] #v72menuwrap,body[data-tab
 .v72telor{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 14px;border-radius:16px;background:var(--fill);border:1px solid var(--line);color:var(--mute);font-size:13.5px;text-align:left}
 .v72telor b{color:var(--fg)}.v72telor>svg,.v72telor .v72ic svg{width:18px;height:18px;color:#FF6B4A;flex:none}.v72telor>span:not(.v72telorke){flex:1;min-width:0}
 .v72telorke{font-size:18px;color:var(--mute)}
+/* v73 ajakan notifikasi */
+.v73ajak .hd{display:flex;align-items:center;gap:10px}.v73ajak .hd h2{flex:1}
+.v73akt{margin-top:10px;width:100%;min-height:44px;border-radius:14px;background:var(--kuning);color:var(--on-kuning);font-weight:800;font-size:15px}
+.v73langkah{margin:10px 0 0;padding-left:20px;font-size:13.5px;color:var(--mute);line-height:1.5}.v73langkah b{color:var(--fg)}
+.v73ios{margin-top:8px}
+.v73ajak .v72x{width:44px;height:44px;margin:-5px -6px -5px 0}
+/* v72.1 (temuan user di iPhone): gambar hari peringatan tidak boleh menimpa baris Pagi/Sore/Malam/Libur di bawah.
+   Gambar (dan konfeti) berdiri DI ATAS garis pemisah baris itu (--g = tinggi baris + padding bawah); baris tetap z-index 3 + bayangan tipis.
+   penandaJarak() tetap meninggikan kartu bila judul panjang turun ke gambar. */
+.sky.v72h.ada-ilus{--g:47px}
+.sky.v72h.ada-ilus>img.hk-ilus,.sky.v72h.ada-ilus>span.hk-kf{width:150px;height:120px}
+.sky.v72h.ada-ilus.tips>img.hk-ilus{width:118px;height:94px}
+.sky.v72h.ada-ilus .hk-p,.sky.v72h.ada-ilus .hk-l{max-width:calc(100% - 140px)}
+.sky.v72h .others{text-shadow:0 1px 2px rgba(0,0,0,.35)}
+@media (min-width:960px){.sky.v72h.ada-ilus>img.hk-ilus,.sky.v72h.ada-ilus>span.hk-kf{width:220px;height:176px}}
+/* baris Pagi/Sore/Malam/Libur selalu menempel di dasar kartu (penandaJarak bisa meninggikan kartu), jadi gambar yang berdiri di --g tidak pernah turun ke baris itu */
+.sky.v72h.ada-ilus .others{margin-top:auto}.sky.v72h.ada-ilus>:has(+ .others){margin-bottom:12px}
+/* v72.1b: hari bergambar memakai i.benda (bukan .v72astro). Bulan Malam di jalur ini juga sabit putih prototipe (skala 34 px); matahari/awan tidak berubah. */
+.sky.v72h.sky-M>i.benda{background:transparent;box-shadow:inset 9px -3px 0 0 #FFFFFF,0 0 0 8px rgba(255,255,255,.05);transform:rotate(-15deg)}
+/* v73 (temuan Uji v72.1b): di hari bergambar teks catatan (hk-p/hk-l/sky-note) dibatasi supaya tidak masuk kolom gambar (gambar 150 px + jarak >=16 px) */
+.sky.v72h.ada-ilus .hk-p,.sky.v72h.ada-ilus .hk-l,.sky.v72h.ada-ilus .sky-note{max-width:calc(100% - 150px)}
+/* ===== v73 tahap 1 (selisih prototipe butir 3,4,5,7,8,9,10) ===== */
+/* butir 8: skala teks/ruang seperti prototipe */
+body{font-size:16px}
+.card{border-radius:26px;padding:18px}
+h2{font-size:20px}
+.lbl,.quota small{font-size:12px;font-weight:700;color:var(--mute);letter-spacing:.06em;text-transform:uppercase}
+/* butir 3: kepala seragam */
+header.v73hd{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:4px 2px 2px}
+header.v73hd .lg{width:44px;height:44px;border-radius:13px;flex:none}
+header.v73hd .tt{flex:1;min-width:0}header.v73hd .tt small{display:block;font-size:12.5px;font-weight:600;color:var(--mute)}
+header.v73hd h1{font-size:30px;line-height:1.05;overflow-wrap:anywhere}
+header.v73hd>.sub,header.v73hd>.note{flex-basis:100%;margin:0}
+.v73demo{gap:8px}.v73demo .seg{margin-top:0!important}
+/* butir 4: posisi di urutan */
+.v73pos{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 0}.v73pos+.v73pos{border-top:1px solid var(--line)}
+.v73pos .v72ic{width:38px;height:38px;border-radius:12px;flex:none}
+.v73pos .tx{flex:1;min-width:0}.v73pos .tx b{display:block;font-size:15.5px}.v73pos .tx span{font-size:13px;color:var(--mute)}
+.v73pos .tag{flex:none}.tag.v73gil{background:color-mix(in srgb,var(--kuning) 18%,transparent);color:var(--kuning)}
+.v73kaki{border-top:1px solid var(--line);padding-top:10px}
+.queue>div{background:var(--fill);border-left:0}
+table.urut th{font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+table.urut th.j4,table.urut th.j8{border-bottom:1px solid var(--line)}
+/* butir 5: lembar tolak */
+.v73ring{display:flex;flex-direction:column;background:var(--fill);border-radius:18px;padding:4px 14px}
+.v73ring>div{display:flex;justify-content:space-between;gap:12px;min-height:44px;align-items:center;font-size:14.5px}.v73ring>div+div{border-top:1px solid var(--line)}
+.v73ring span{color:var(--mute)}.v73ring b{text-align:right}
+.v73dua{display:flex;gap:10px;margin-top:4px}
+.v73b{flex:1;height:50px;border-radius:25px;font:inherit;font-weight:700;font-size:15px;border:1px solid var(--line);cursor:pointer}
+.v73b.abu{background:var(--fill);color:var(--fg)}
+.v73b.merah{background:rgba(255,107,74,.14);color:#FF6B4A;border-color:transparent}
+.v73b.kuning{background:var(--kuning);color:var(--on-kuning);border-color:transparent}
+.v73b:disabled{opacity:.45}
+/* butir 7: notif satu baris */
+.v73baris{display:flex;align-items:center;gap:12px}
+.v73baris .v72ic{width:38px;height:38px;border-radius:12px;flex:none}
+.v73baris .tx{flex:1;min-width:0}.v73baris .tx b{display:block;font-size:15.5px}.v73baris .tx span{font-size:13px;color:var(--mute);line-height:1.35}
+.v73kecil{flex:none;height:44px;padding:0 14px;border-radius:22px;background:var(--kuning);color:var(--on-kuning);font:inherit;font-weight:700;font-size:13.5px;border:0;cursor:pointer}
+.v73ajak{gap:8px}.v73ajak .v72x{flex:none}
+.v73cara summary{font-size:13px;color:var(--mute);cursor:pointer;min-height:44px;display:flex;align-items:center}
+/* butir 9: kabar titik + waktu kanan */
+.item.notif{border-left:0;padding-left:0;align-items:flex-start;gap:10px}
+.item.notif.baru b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#FF6B4A;margin-right:7px;vertical-align:1px}
+.item.notif .v73w{flex:none;font-size:12px;color:var(--dim);white-space:nowrap;padding-top:2px}
+.v73n{color:var(--mute);font-weight:600;font-size:14px}
+.sky.v72h.ada-ilus .v72pil{max-width:calc(100% - 150px)}
+/* ===== v73 tahap 2: kartu lembur gaya prototipe (selisih butir 1) ===== */
+.item.v73lb{flex-direction:column;align-items:stretch;gap:8px;padding:14px 0}
+.list>.item.v73lb:first-child{padding-top:4px}
+.v73lb .lbl{color:#2EC4B6}.v73lb.perlu .lbl{color:var(--kuning)}
+.v73tgl{font-family:var(--display);font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.v72pil.v73pl{margin-top:0}.v72pil.v73pl span{color:var(--fg);background:var(--fill)}.v72pil.v73pl span.am{background:var(--kuning);color:var(--on-kuning)}
+.v73lb .v73dua{margin-top:4px}
+.v73tkl{align-self:center;min-height:44px;background:none;border:0;color:var(--mute);font:inherit;font-weight:600;font-size:14px;text-decoration:underline;cursor:pointer}
+/* ===== v73 tahap 3: kalender gaya prototipe (Beranda + lembar Ajukan cuti) dan halaman Cuti ===== */
+/* halaman Cuti + lembar */
+.v73aj{gap:8px}.v73aj .v73b{width:100%;flex:none}
+.v73cf{display:flex;flex-direction:column;gap:12px}
+.v73cf>.card{padding:2px 0;border:0;background:none;box-shadow:none}
+/* v73 kalender usulan UI/UX "redam" (pilihan user 10 Des, acuan _sumber/uiux/kalender-redam.html): Beranda + lembar Ajukan cuti.
+   Latar tipis warna shift, angka netral; hari ini warna penuh; dipilih putih; rentang = pita teal lembut, ujung bergaris teal;
+   lencana 9 px tanpa cincin; ✓ ! ✕ jadi titik pojok; hiasan dan bentuk sel dibuang. Hanya tampilan; logika v71 tetap. */
+:root{--v73p:#B26A00;--v73s:#C4502A;--v73m:#3B43A8;--v73tp:rgba(255,178,56,.16);--v73ts:rgba(255,138,92,.14);--v73tm:rgba(59,67,168,.09);--v73band:rgba(46,196,182,.18);--v73teal:#138A80;--v73hijau:#1E8E3E;--v73ungu:#5E4BB6;--v73now:#3B43A8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--v73p:#FFB238;--v73s:#FF8A5C;--v73m:#8C93FF;--v73tp:rgba(255,178,56,.13);--v73ts:rgba(255,138,92,.13);--v73tm:rgba(140,147,255,.14);--v73band:rgba(46,196,182,.16);--v73teal:#2EC4B6;--v73hijau:#3DD68C;--v73ungu:#B4A2FF}}
+:root[data-theme="dark"]{--v73p:#FFB238;--v73s:#FF8A5C;--v73m:#8C93FF;--v73tp:rgba(255,178,56,.13);--v73ts:rgba(255,138,92,.13);--v73tm:rgba(140,147,255,.14);--v73band:rgba(46,196,182,.16);--v73teal:#2EC4B6;--v73hijau:#3DD68C;--v73ungu:#B4A2FF}
+.grid .cell{aspect-ratio:auto;height:52px;border-radius:14px!important;color:var(--fg);gap:1px;overflow:visible;transform:none;box-shadow:none;outline:0}
+.grid .cell .orn{display:none}
+.grid .cell .n{font-size:16.5px;font-weight:700;color:var(--fg)}
+.grid .cell .l{font-size:10px;font-weight:600}
+.grid .cell.P{background:var(--v73tp)}.grid .cell.P .l{color:var(--v73p)}
+.grid .cell.S{background:var(--v73ts)}.grid .cell.S .l{color:var(--v73s)}
+.grid .cell.M{background:var(--v73tm)}.grid .cell.M .l{color:var(--v73m)}
+.grid .cell.O{background:transparent}.grid .cell.O .n{color:var(--mute)}.grid .cell.O .l{color:var(--mute)}
+.grid .cell.ok,.grid .cell.warn,.grid .cell.bad{color:var(--fg)}
+.grid .cell.past{background:transparent;opacity:.4}
+/* hari ini warna penuh; dipilih putih (kalau hari ini juga dipilih: tetap warna penuh + cincin) */
+.grid .cell.today{background:var(--v73now)!important}.grid .cell.today .n,.grid .cell.today .l{color:#FFFFFF!important;background:none;padding:0;box-shadow:none;border-radius:0}
+.grid .cell.sel{background:var(--fg)!important}.grid .cell.sel .n,.grid .cell.sel .l{color:var(--bg)!important}
+.grid .cell.today.sel{background:var(--v73now)!important;box-shadow:inset 0 0 0 2px var(--fg)}.grid .cell.today.sel .n,.grid .cell.today.sel .l{color:#FFFFFF!important}
+/* libur nasional / cuti bersama: titik kecil tanpa cincin */
+.grid .cell.hl::after,.grid .cell.hc::after{top:5px;left:6px;width:5px;height:5px;box-shadow:none}
+/* lencana cuti/dinas 9 px tanpa cincin, di pojok kanan atas */
+.grid .cell:has(.offw){padding-bottom:0}
+.grid .cell .offw{top:3px;right:4px;left:auto;bottom:auto;gap:2px}
+.grid .cell .offn{min-width:12px;height:12px;font-size:9px;line-height:12px;padding:0 2px;border-radius:6px;box-shadow:none;background:color-mix(in srgb,var(--v73hijau) 16%,transparent);color:var(--v73hijau)}
+.grid .cell .offn.dinas{background:color-mix(in srgb,var(--v73ungu) 18%,transparent);color:var(--v73ungu)}
+.grid .cell .mk{top:3px;right:4px;font-size:8.5px;line-height:12px;padding:0 3px;border-radius:6px;box-shadow:none;color:var(--v73ungu);background:color-mix(in srgb,var(--v73ungu) 16%,transparent)}
+.grid .cell .mk.cuti{color:var(--v73hijau);background:color-mix(in srgb,var(--v73hijau) 16%,transparent)}
+.grid .cell.mycuti{opacity:1;outline:0;box-shadow:inset 0 0 0 1.5px var(--v73hijau)}
+/* ✓ ! ✕ ketersediaan jadi titik kecil di pojok */
+.grid .cell>.av{top:5px;right:6px;width:5px;height:5px;font-size:0;box-shadow:none}
+.grid .cell>.av.av-ok{background:var(--v73hijau);opacity:.55}.grid .cell>.av.av-warn{background:var(--v73p)}.grid .cell>.av.av-bad{background:var(--red)}
+.legend .av.lg{position:static;width:8px;height:8px;font-size:0;box-shadow:none}.legend .av.lg.av-ok{background:var(--v73hijau);opacity:.6}.legend .av.lg.av-warn{background:var(--v73p)}.legend .av.lg.av-bad{background:var(--red)}
+/* rentang cuti: pita teal lembut, ujung bergaris teal */
+.grid .cell.inrange{background:var(--v73band)!important;border-radius:0!important;outline:0;box-shadow:none;transform:none;z-index:auto}
+.grid .cell.inrange .n{color:var(--fg)!important}.grid .cell.inrange .l{color:inherit}
+.grid .cell.inrange:not(.v73z)::after{content:"";display:block;position:absolute;right:-4px;top:0;bottom:0;left:auto;width:4px;height:auto;border-radius:0;background:var(--v73band);box-shadow:none}
+.grid .cell.inrange.v73a{border-radius:14px 0 0 14px!important}.grid .cell.inrange.v73z{border-radius:0 14px 14px 0!important}.grid .cell.inrange.v73a.v73z{border-radius:14px!important}
+.grid .cell.inrange.v73a::before,.grid .cell.inrange.v73z::before{content:"";position:absolute;inset:3px;border-radius:11px;box-shadow:inset 0 0 0 1.5px var(--v73teal);pointer-events:none}
+/* baris "Terpilih" di atas kalender lembar */
+.v73cf .note.pilih{background:var(--fill);color:var(--mute);font-size:13.5px;border:0;border-radius:14px;padding:10px 12px}.v73cf .note.pilih b{color:var(--fg)}
+@media (max-width:360px){.grid .cell{height:46px}.grid .cell .n{font-size:15px}}
+@media (min-width:960px){.grid .cell{height:60px}.grid .cell .n{font-size:18px}.grid .cell .l{font-size:11px}}
+/* Uji e2e37133: label di dalam rentang cuti tidak boleh putih (dasar v71 memaksa #FFF). Warna shift tetap, Libur --mute. */
+.grid .cell.inrange .l{color:var(--mute)!important}
+.grid .cell.inrange.M .l{color:var(--v73m)!important}
+/* terang: Pagi/Sore di atas pita teal < 4,5:1 -> --mute; gelap: warna shift cukup kontras (≥7:1) */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .grid .cell.inrange.P .l{color:var(--v73p)!important}:root:not([data-theme="light"]) .grid .cell.inrange.S .l{color:var(--v73s)!important}}
+:root[data-theme="dark"] .grid .cell.inrange.P .l{color:var(--v73p)!important}:root[data-theme="dark"] .grid .cell.inrange.S .l{color:var(--v73s)!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .grid .cell.inrange.O .l{color:#A9B0C2!important}}
+:root[data-theme="dark"] .grid .cell.inrange.O .l{color:#A9B0C2!important}
 /* ===== v72 BILAH BAWAH (komponen terpisah). Ganti isi berkas ini untuk varian A/B/C UI/UX.
    Elemen: nav.tabs > button[data-v][aria-current] (.ti ikon, .tl label, .badge); tombol #v72fab.v72fab[aria-expanded]; menu #v72menuwrap > .v72dim + .v72menu > .v72mi. ===== */
-/* bilah bawah VARIAN A (pilihan user 10 Des, acuan body.nav-A prototipe): kapsul 56 px, hanya ikon, label hanya di tab aktif,
-   Beranda · Cuti · Lembur · Kabar · Profil, tombol + kuning 56 px terpisah di kanan. Ketuk ≥44 px; label tersembunyi tetap terbaca pembaca layar. */
-.tabs{left:max(12px,env(safe-area-inset-left,0px));right:auto;transform:none;width:min(290px,calc(100vw - 96px))!important;max-width:290px;height:56px;
-  background:var(--navbg);border:1px solid var(--line);border-radius:28px;padding:4px;gap:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));box-shadow:var(--shadow)}
-.tabs button{flex:1 1 0;min-width:44px;min-height:46px;height:46px;border-radius:24px;padding:0 4px;color:var(--mute);flex-direction:row!important;gap:6px!important;transition:flex .25s}
-.tabs button .tl{font-size:12.5px!important;font-weight:700;white-space:nowrap}
+/* bilah bawah VARIAN A, v72.1 (temuan user di iPhone 10 Des): kapsul + tombol + jadi SATU KELOMPOK di tengah layar.
+   Kapsul 64 px melebar mengisi sisa ruang (maks 340), tombol + 64 px, ikon 24 px, label tab aktif tampil.
+   --bw = lebar kapsul, --sisi = jarak kelompok dari tepi kiri/kanan (ikut safe-area). Ketuk tiap tab >=48 px bila layar >=360 px. */
+:root{--sa-l:env(safe-area-inset-left,0px);--sa-r:env(safe-area-inset-right,0px);
+  --bw:min(340px,calc(100vw - var(--sa-l) - var(--sa-r) - 88px));--sisi:calc((100vw - var(--sa-l) - var(--sa-r) - var(--bw) - 72px)/2)}
+.tabs{left:calc(var(--sa-l) + var(--sisi));right:auto;transform:none;width:var(--bw)!important;max-width:340px;height:64px;
+  background:var(--navbg);border:1px solid var(--line);border-radius:32px;padding:4px;gap:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));box-shadow:var(--shadow)}
+.tabs button{flex:1 1 0;min-width:48px;min-height:54px;height:54px;border-radius:27px;padding:0 3px;color:var(--mute);flex-direction:row!important;gap:4px!important;transition:flex .25s}
+.tabs button .tl{font-size:12px!important;font-weight:700;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .tabs button:not([aria-current="page"]) .tl{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
-.tabs button[aria-current="page"]{flex:2.1 1 0;background:var(--navon);color:var(--fg)}
-.tabs .ti{position:relative;display:flex}.tabs .ti svg{width:22px;height:22px}
-.tabs .ti .badge{position:absolute;top:-7px;left:12px;margin:0;min-width:17px;line-height:15px;font-size:10.5px;padding:0 4px;border:2px solid var(--navbg);z-index:1}
+.tabs button[aria-current="page"]{flex:2.4 1 0;background:var(--navon);color:var(--fg)}
+.tabs .ti{position:relative;display:flex;flex:none}.tabs .ti svg{width:24px;height:24px}
+.tabs .ti .badge{position:absolute;top:-7px;left:13px;margin:0;min-width:17px;line-height:15px;font-size:10.5px;padding:0 4px;border:2px solid var(--navbg);z-index:1}
 .tabs button[data-v="kal"]{justify-content:center;color:var(--mute)}
 .tabs button[data-v="kal"] .ti{width:auto;height:auto;margin:0;border-radius:0;background:none;color:inherit;box-shadow:none}
-.tabs button[data-v="kal"] .ti svg{width:22px;height:22px}
+.tabs button[data-v="kal"] .ti svg{width:24px;height:24px}
 .tabs button[data-v="kal"][aria-current="page"]{background:var(--navon);color:var(--fg)}
-.v72fab{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:32;width:56px;height:56px;border-radius:50%;
+.v72fab{position:fixed;right:calc(var(--sa-r) + var(--sisi));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:32;width:64px;height:64px;border-radius:50%;
   background:var(--kuning);color:var(--on-kuning);display:grid;place-items:center;box-shadow:0 10px 30px rgba(255,178,56,.35);transition:transform .2s,background .2s}
-.v72fab svg{width:26px;height:26px;transition:transform .2s}
+.v72fab svg{width:28px;height:28px;transition:transform .2s}
 .v72fab[aria-expanded="true"]{background:var(--navon);color:var(--fg);box-shadow:var(--shadow)}.v72fab[aria-expanded="true"] svg{transform:rotate(45deg)}
 .v72dim{position:fixed;inset:0;z-index:30;background:rgba(3,5,10,.6);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
-.v72menu{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:31;width:min(290px,calc(100vw - 28px));
+.v72menu{position:fixed;right:max(10px,calc(var(--sa-r) + var(--sisi)));bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:31;width:min(290px,calc(100vw - 28px));
   background:var(--menu);border:1px solid var(--line);border-radius:24px;padding:6px 0;box-shadow:0 20px 50px rgba(0,0,0,.45);animation:v72muncul .16s ease-out;transform-origin:90% 100%}
 @keyframes v72muncul{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
 .v72mi{display:flex;align-items:center;gap:14px;min-height:56px;padding:0 16px;font-size:15.5px;font-weight:600;width:100%;text-align:left}
 .v72mi+.v72mi{border-top:1px solid var(--line)}
 .v72mi small{margin-left:auto;font-size:12.5px;color:var(--mute);font-weight:600;white-space:nowrap}
-html.nf .v72fab{bottom:calc(70px + env(safe-area-inset-bottom,0px))}html.nf .v72menu{bottom:calc(144px + env(safe-area-inset-bottom,0px))}
-@media (min-width:960px){.tabs{left:calc(50% - 180px);width:290px!important}.v72fab{right:calc(50% - 180px)}.v72menu{right:calc(50% - 180px)}}
+html.nf .v72fab{bottom:calc(70px + env(safe-area-inset-bottom,0px))}html.nf .v72menu{bottom:calc(148px + env(safe-area-inset-bottom,0px))}
 
 .v72fab[hidden]{display:none}
 body[data-tab="login"] .v72fab,body[data-tab="login"] #v72menuwrap{display:none}
-/* layar sempit: ketuk tetap ≥44 px (mengalahkan .tabs[data-n="5"] button{min-width:0}); <360 px label tab aktif ikut disembunyikan visual (aria-label tetap) */
-.tabs[data-n] button{min-width:44px}
-@media (max-width:359px){.tabs{width:calc(100vw - 88px)!important;padding:4px 3px}.tabs[data-n] button[aria-current="page"]{flex:1 1 0}
-  .tabs button[aria-current="page"] .tl{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%)}
-  .v72fab{right:max(12px,env(safe-area-inset-right,0px))}}
+/* layar sempit: tab tidak boleh menyusut di bawah aturan dasar .tabs[data-n="5"] button{min-width:0}.
+   <360 px (mis. 320): 5 tab x 48 + tombol 64 tidak muat -> tab 44 px lebar x 52 px tinggi, label tab aktif disembunyikan visual (aria-label tetap). */
+.tabs[data-n] button{min-width:48px}
+@media (max-width:359px){:root{--bw:calc(100vw - var(--sa-l) - var(--sa-r) - 84px);--sisi:6px}.tabs{padding:4px 3px}
+  .tabs[data-n] button{min-width:44px}.tabs[data-n] button[aria-current="page"]{flex:1 1 0}
+  .tabs button[aria-current="page"] .tl{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%)}}
 </style></head><body>
 <div class="shell"><aside class="sky" id="sky" aria-label="Status shift"></aside><main class="wrap" id="app"></main></div>
 <nav class="tabs" id="tabs" aria-label="Menu utama"></nav>
@@ -679,7 +813,7 @@ function applyData(d){
 }
 function queueReload(){clearTimeout(cloud.reload);cloud.reload=setTimeout(()=>loadAll().catch(()=>{cloud.state='error';render()}),250)}
 /* Versi klien, dicatat lewat catat_buka (kolom privat.buka_app.versi) dan tampil di daftar Admin aplikasi */
-const APP_VERSI='v72';
+const APP_VERSI='v73';
 /* Q6: label jenis cuti hanya untuk tampilan. Nilai yang disimpan (cuti.jenis), rekap/Excel, dan HELP tetap nama asli dari jenis_cuti */
 const JENIS_LABEL={'Sidang/kwjban keanggt':'Sidang / kewajiban keanggotaan','Perkawinan Sdr Kandung':'Perkawinan saudara kandung','Perkawinan Sdr Ipar':'Perkawinan saudara ipar','Org tggn di rmh pkj wafat':'Orang serumah wafat','Sdr kandung pekerja wafat':'Saudara kandung pekerja wafat','Sdr ipar pekerja wafat':'Saudara ipar pekerja wafat','Mendampingi I/S/A Opname':'Mendampingi istri/suami/anak opname','Mengahadiri Wisuda I/S/A':'Menghadiri wisuda istri/suami/anak'};
 const jLabel=j=>JENIS_LABEL[j]||j;
@@ -1318,11 +1452,14 @@ async function signOut(){
   signingOut=false;
   if(cloud.me)await onSession(null);
 }
+/* v73 (selisih butir 3): pemilih peran mode contoh dipindah ke kartu di Profil; status sinkron tampil sebagai chip di kepala halaman.
+   Kalimat status hanya untuk keadaan yang perlu dibaca (tanpa sinyal / belum terjangkau). */
+function v73DemoPilih(){if(!(store&&store.demo))return '';return `<section class="card v73demo"><div class="lbl">Peran percobaan</div>${`<p class="sub" role="status">Mode contoh. Data rekaan, tidak ada yang disimpan.</p><div class="seg" role="group" style="margin-top:8px;max-width:440px"><button data-act="demorole" data-v="spv" aria-pressed="${cloud.me.jabatan==='spv'&&!cloud.admin}">Lihat sebagai SPV</button><button data-act="demorole" data-v="op" aria-pressed="${cloud.me.jabatan!=='spv'&&cloud.uid!=='o14'&&!cloud.admin}">Operator</button><button data-act="demorole" data-v="bend" aria-pressed="${cloud.uid==='o14'}">Bendahara</button><button data-act="demorole" data-v="admin" aria-pressed="${!!cloud.admin}">Admin</button></div>${cloud.nbox&&Object.values(cloud.people).some(p=>p.shift==='B'&&p.jabatan==='spv')?`<div class="seg" role="group" style="margin-top:6px;max-width:360px">${SHIFTS.map(s=>{const n=(cloud.nbox[s]||[]).filter(x=>!x.dibaca).length;return `<button data-act="demoshift" data-v="${s}" aria-pressed="${cloud.me.jabatan==='spv'&&cloud.me.shift===s}">SPV ${s}${n?` (${n})`:''}</button>`}).join('')}</div><div class="seg" role="group" style="margin-top:6px;max-width:360px">${SHIFTS.map(s=>{const n=Object.values(cloud.people).filter(p=>p.shift===s&&p.jabatan==='op').reduce((t,p)=>t+(cloud.nbox[p.id]||[]).filter(x=>!x.dibaca).length,0);return `<button data-act="demoshift" data-v="op${s}" aria-pressed="${cloud.me.jabatan==='op'&&cloud.me.shift===s}">Op ${s}${n?` (${n})`:''}</button>`}).join('')}</div>`:''}${cloud.msg?`<div class="note bad" role="alert">${esc(cloud.msg)}</div>`:''}`}</section>`.replace('>Lihat sebagai SPV<','>SPV<')}
 function syncBadge(){
-  if(store&&store.demo)return `<p class="sub" role="status">Mode contoh. Data rekaan, tidak ada yang disimpan.</p><div class="seg" role="group" style="margin-top:8px;max-width:440px"><button data-act="demorole" data-v="spv" aria-pressed="${cloud.me.jabatan==='spv'&&!cloud.admin}">Lihat sebagai SPV</button><button data-act="demorole" data-v="op" aria-pressed="${cloud.me.jabatan!=='spv'&&cloud.uid!=='o14'&&!cloud.admin}">Operator</button><button data-act="demorole" data-v="bend" aria-pressed="${cloud.uid==='o14'}">Bendahara</button><button data-act="demorole" data-v="admin" aria-pressed="${!!cloud.admin}">Admin</button></div>${cloud.nbox&&Object.values(cloud.people).some(p=>p.shift==='B'&&p.jabatan==='spv')?`<div class="seg" role="group" style="margin-top:6px;max-width:360px">${SHIFTS.map(s=>{const n=(cloud.nbox[s]||[]).filter(x=>!x.dibaca).length;return `<button data-act="demoshift" data-v="${s}" aria-pressed="${cloud.me.jabatan==='spv'&&cloud.me.shift===s}">SPV ${s}${n?` (${n})`:''}</button>`}).join('')}</div><div class="seg" role="group" style="margin-top:6px;max-width:360px">${SHIFTS.map(s=>{const n=Object.values(cloud.people).filter(p=>p.shift===s&&p.jabatan==='op').reduce((t,p)=>t+(cloud.nbox[p.id]||[]).filter(x=>!x.dibaca).length,0);return `<button data-act="demoshift" data-v="op${s}" aria-pressed="${cloud.me.jabatan==='op'&&cloud.me.shift===s}">Op ${s}${n?` (${n})`:''}</button>`}).join('')}</div>`:''}${cloud.msg?`<div class="note bad" role="alert">${esc(cloud.msg)}</div>`:''}`;
+  if(store&&store.demo)return cloud.msg?`<div class="note bad" role="alert">${esc(cloud.msg)}</div>`:'';
   const jam=cloud.cacheT?new Date(cloud.cacheT).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
-  const t={local:'Mode contoh. Data hanya ada di perangkat ini.',loading:'Memuat data tim…',live:'Tersinkron dengan tim',offline:`Tanpa sinyal. Menampilkan data terakhir (${jam}). Perubahan belum bisa dikirim.`,error:'Data tim belum terjangkau. Periksa koneksi lalu muat ulang.'}[cloud.state];
-  return `<p class="sub" role="status">${t}</p>${cloud.msg?`<div class="note bad" role="alert">${esc(cloud.msg)}</div>`:''}`;
+  const t={local:'',loading:'',live:'',offline:`Tanpa sinyal. Menampilkan data terakhir (${jam}). Perubahan belum bisa dikirim.`,error:'Data tim belum terjangkau. Periksa koneksi lalu muat ulang.'}[cloud.state];
+  return `${t?`<p class="sub" role="status">${t}</p>`:''}${cloud.msg?`<div class="note bad" role="alert">${esc(cloud.msg)}</div>`:''}`;
 }
 function leaveActions(l){
   if(l.st==='ok'&&store&&isSpvOf(l.sh)&&l.b>=ui.today&&l.owner!==cloud.uid){ /* v66 (v71 NV-5): cuti SPV sendiri pakai aturan pemilik di bawah */
@@ -1385,8 +1522,8 @@ async function enablePush(){
 }
 function pushCard(){
   if(cloud.push==='on')return '';
-  const t={off:'Aktifkan supaya pengajuan, keputusan cuti, dan permintaan lembur muncul di HP walau aplikasi tertutup.',blocked:'Notifikasi diblokir di browser ini. Buka pengaturan situs, izinkan notifikasi, lalu muat ulang.',no:'Browser ini belum mendukung notifikasi. Di iPhone, pasang dulu lewat Bagikan > Tambahkan ke Layar Utama, lalu buka dari ikon itu.','?':'Memeriksa notifikasi…'}[cloud.push];
-  return `<section class="card"><div class="row"><h2>Notifikasi HP</h2>${cloud.push==='off'?'<button class="mini" data-act="push">Aktifkan</button>':''}</div><div class="small">${t}</div>${cloud.pushMsg?`<div class="note bad">${esc(cloud.pushMsg)}</div>`:''}</section>`;
+  const t={off:'Nyalakan supaya kabar langsung masuk HP walau aplikasi tertutup.',blocked:'Notifikasi diblokir di browser ini. Buka pengaturan situs, izinkan notifikasi, lalu muat ulang.',no:'Browser ini belum mendukung notifikasi. Di iPhone, pasang dulu lewat Bagikan > Tambahkan ke Layar Utama, lalu buka dari ikon itu.','?':'Memeriksa notifikasi…'}[cloud.push];
+  return `<section class="card"><div class="v73baris"><span class="v72ic" style="color:#2EC4B6;background:color-mix(in srgb,#2EC4B6 16%,var(--card))">${MIC.kabar}</span><span class="tx"><b>Notifikasi HP</b><span>${t}</span></span>${cloud.push==='off'?'<button class="v73kecil" data-act="push">Aktifkan</button>':''}</div>${cloud.pushMsg?`<div class="note bad">${esc(cloud.pushMsg)}</div>`:''}</section>`;
 }
 
 /* Kabar, jatah cuti, permintaan bantuan */
@@ -1394,7 +1531,7 @@ const unread=()=>cloud.notif.filter(n=>!n.dibaca).length;
 /* Q4/Q5: kartu Kabar & baris Pengingat membuka tab terkait. Tujuan dari kolom notifikasi.tab (DB), disaring daftar putih */
 const TAB_OK={cuti:'cuti',lembur:'lembur',kal:'kal',atur:'atur',profil:'atur'};
 const tabKabar=n=>{const t=n&&typeof n.tab==='string'?TAB_OK[n.tab]:'';return t&&tabList().some(([k])=>k===t)?t:''};
-const kabarItem=n=>{const t=tabKabar(n),isi=`<div class="grow"><b>${esc(n.judul)}</b><div class="small">${esc(n.isi)}</div><div class="small">${when(n.dibuat_at)}</div></div>`;
+const kabarItem=n=>{const t=tabKabar(n),isi=`<div class="grow"><b>${esc(n.judul)}</b><div class="small">${esc(n.isi)}</div></div><time class="v73w">${when(n.dibuat_at)}</time>`;
   return t?`<div class="item notif nlink ${n.dibaca?'':'baru'}" role="button" tabindex="0" data-act="ntab" data-v="${t}">${isi}<span class="l1c" aria-hidden="true">›</span></div>`:`<div class="item notif ${n.dibaca?'':'baru'}">${isi}</div>`};
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[role="button"][data-act]')){e.preventDefault();e.target.click()}});
 function tabBadge(k){
@@ -1421,7 +1558,7 @@ function kabarCard(max){
   const all=cloud.notif.slice(0,30),lama=all.filter(kabarLama),baru=all.filter(n=>!kabarLama(n));
   const list=baru.slice(0,max||6);
   const item=kabarItem;
-  return `<section class="card"><div class="row"><h2>Kabar</h2>${unread()?`<span class="tag bad">${unread()} baru</span>`:''}</div>
+  return `<section class="card"><div class="row"><h2>Kabar</h2>${unread()?`<span class="v73n">${unread()} baru</span>`:''}</div>
   ${list.length?`<div class="list">${list.map(item).join('')}</div>`:`<div class="small">${lama.length?'Tidak ada kabar baru dalam 24 jam.':'Belum ada kabar.'}</div>`}
   ${lama.length?`<details class="ordmsg" data-lama${cloud.lamaOpen?' open':''}><summary>Kabar lama (${lama.length})</summary><div class="list" style="opacity:.75">${lama.map(item).join('')}</div></details>`:''}</section>`;
 }
@@ -1563,10 +1700,17 @@ function urutanCard(){
     const nx=[n4&&first(n4)?`4 jam ${first(n4)}`:'',n8&&first(n8)?`8 jam ${first(n8)}`:''].filter(Boolean).join(' · ');
     return `<details class="fold grpfold" data-fold="${k}" ${open?'open':''}><summary><span>${label} <span class="small">· ${ppl.length} orang${nx?` · ▶ ${nx}`:''}</span></span></summary>${note}<div class="tw"><table class="urut"><thead><tr><th>No</th><th>Nama</th><th class="j4">4 jam</th><th class="j8">8 jam</th><th class="num" title="Jam lembur bulan ini">Jam</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
   };
-  return `<section class="card">${judulInfo('Urutan lembur Shift '+me.shift,'urut')}${info('urut','No = urutan tetap. Yang ditunjuk berikutnya = yang paling sedikit dapat lembur (angka ×); kalau sama, nomor terkecil. Habis lembur, nomornya tidak pindah, angka ×-nya yang naik.')}
-  <div class="jlegend"><div class="j4"><b>4 jam</b><span>16–20 · 20–00</span></div><div class="j8"><b>8 jam</b><span>08–16 · 16–00 · 00–08</span></div></div>
-  <div class="small">Yang gilirannya paling sedikit ditunjuk lebih dulu, kalau sama ikut nomor urut. 4 jam dan 8 jam dihitung terpisah. Yang baru lembur (4 atau 8 jam) dilewati dulu sampai 48 jam, tanpa turun urutan. ▶ menandai orang berikutnya. Saat ada yang ditunjuk, rekan sejabatan di shift ini ikut dapat kabar siapa yang dapat jatah, supaya bisa saling mengingatkan.</div>
-  ${[['op','Operator'],['pm','Panelman'],['spv','SPV']].sort((a,b)=>(b[0]===me.jabatan)-(a[0]===me.jabatan)).map(([j,l])=>group(j,l)).join('')}</section>`;
+  return `${v73Posisi()}<section class="card"><h2>Urutan lembur Shift ${me.shift}</h2>
+  ${[['op','Operator'],['pm','Panelman'],['spv','SPV']].sort((a,b)=>(b[0]===me.jabatan)-(a[0]===me.jabatan)).map(([j,l])=>group(j,l)).join('')}
+  <div class="small v73kaki">▶ = orang berikutnya. Yang paling sedikit dapat lembur (angka ×) ditunjuk dulu, kalau sama nomor terkecil; 4 jam dan 8 jam dihitung terpisah, yang baru lembur dilewati 48 jam tanpa turun urutan.</div></section>`;
+}
+/* v73 butir 4: posisi saya di urutan (angka sama dengan Pengingat Beranda, queueInfo v71) */
+function v73Posisi(){
+  const me=cloud.me;if(!me)return '';const q4=queueInfo(4),q8=queueInfo(8);if(q4===null&&q8===null)return '';
+  const tg=q=>q===null?'<span class="tag">Tidak masuk urutan</span>':q.n===0?'<span class="tag v73gil">▶ Giliran berikutnya</span>':`<span class="tag">${q.n} orang lagi</span>`;
+  const r=(l,jam,q,c)=>`<div class="v73pos"><span class="v72ic" style="color:${c};background:color-mix(in srgb,${c} 16%,var(--card))">${MIC.lembur}</span><span class="tx"><b>${l}</b><span>${jam}</span></span>${tg(q)}</div>`;
+  const cuti=[q4,q8].map(q=>q&&q.cuti||0).reduce((a,b)=>Math.max(a,b),0);
+  return `<section class="card"><h2>Posisi saya di urutan</h2><div>${r('4 jam','16–20 · 20–00',q4,'#2EC4B6')}${r('8 jam','08–16 · 16–00 · 00–08',q8,'#FFB238')}</div>${cuti?`<div class="small">${cuti} orang di depan sedang cuti, tetap dihitung.</div>`:''}</section>`;
 }
 const orderText=b=>`Permintaan bantuan man power\nShift ${b.shift_asal} ${phaseName(cyc(b.shift_asal,b.hari))} kurang 1 ${jabLabel(b.jabatan)}\n${FULL[wd(b.hari)]}, ${dm(b.hari).day} ${mname(dm(b.hari).m)} · ${b.jam} (${b.lama} jam)\n\nSesuai aturan, Shift ${b.shift_tujuan} ${ruleKet(b)}. Mohon siapkan 1 ${jabLabel(b.jabatan)} pengganti dan kabari namanya.\nTerima kasih.`;
 function waOrder(b){
@@ -2276,7 +2420,7 @@ function extraKalTop(){
   const dekat=allRows.filter(r=>r.perlu||r.d<=ui.today+PENGINGAT_HARI),jauh=allRows.length-dekat.length;
   const rows=dekat.map(r=>r.h).join('')+(jauh?`<div class="small" style="margin-top:6px">${jauh} jadwal lain lebih dari ${PENGINGAT_HARI} hari lagi, lihat di tab Lembur atau Cuti.</div>`:'');
   const queue=(q4!==null||q8!==null)?`<div class="queue"><div class="j4"><b>Urutan 4 jam</b><span>${qt(q4)}</span></div><div class="j8"><b>Urutan 8 jam</b><span>${qt(q8)}</span></div></div>`:'';
-  return `${store.demo?`<div>${syncBadge()}</div>`:cloud.msg?`<div class="note bad" role="alert">${esc(cloud.msg)}</div>`:''}${v72Mulai()}${v72Mini(L,C)}${menuGrid()}<section class="card"><div class="row"><h2>Pengingat saya</h2><span class="small">${esc(cloud.me.nama)}</span></div>
+  return `${cloud.msg?`<div class="note bad" role="alert">${esc(cloud.msg)}</div>`:''}${(m=>m||v73AjakNotif())(v72Mulai())}${v72Mini(L,C)}${menuGrid()}<section class="card"><div class="row"><h2>Pengingat saya</h2><span class="small">${esc(cloud.me.nama)}</span></div>
   ${rows?`<div class="remind">${rows}</div>`:'<div class="small">Belum ada jadwal lembur atau cuti.</div>'}${queue}</section>`;
 }
 /* Menu ikon di beranda (gaya kotak ikon 5 kolom): jalan pintas ke bagian yang sering dipakai */
@@ -2356,16 +2500,21 @@ function myRow(b){
   const dis=cloud.busy?'disabled':'';
   const dari=b.dialihkan_dari&&cloud.people[b.dialihkan_dari]?`<div class="small">Tukaran dari ${esc(cloud.people[b.dialihkan_dari].nama)}</div>`:'';
   let act;
-  if(cloud.ask===b.id)act=`<div class="small" style="align-self:center">Menunggu jawaban Anda…</div>`+v72Lembar('Berhalangan?',`<div class="small">Yakin berhalangan? Sistem akan menunjuk orang berikutnya.</div><div class="row"><button class="mini danger" data-act="tolakya" data-v="${b.id}" ${dis}>Ya, tolak</button><button class="mini" data-act="tolakbatal" data-v="${b.id}">Batal</button></div>`,{tutup:'tolakbatal',ok:'tolakya',okV:b.id,okOff:!!dis,okLabel:'Ya, tolak'});
+  if(cloud.ask===b.id)act=`<div class="small" style="align-self:center">Menunggu jawaban Anda…</div>`+v72Lembar('Tolak lembur?',`<div class="v73ring"><div><span>Tanggal</span><b>${fmt(b.hari)}</b></div><div><span>Jam</span><b>${esc(b.jam)} · ${b.lama} jam</b></div><div><span>Membantu</span><b>Shift ${esc(b.shift_asal)} · ${esc(jabLabel(b.jabatan))}</b></div></div><div class="small">Sistem akan menunjuk orang berikutnya di urutan, dan SPV ikut dikabari.</div><div class="v73dua"><button class="v73b abu" data-act="tolakbatal" data-v="${b.id}">Batal</button><button class="v73b merah" data-act="tolakya" data-v="${b.id}" ${dis}>Ya, tolak</button></div>`,{tutup:'tolakbatal'});
   else if(cloud.tkl&&cloud.tkl.id===b.id){
     const opts=temanTukar(b),sel=cloud.tkl.teman;
     act=`<div class="tklbox">${opts.length?`<label class="field">Tukar dengan teman ${ROLE[cloud.me.jabatan]} Shift ${cloud.me.shift}<select data-tkl="teman"><option value="">Pilih teman</option>${opts.map(p=>`<option value="${p.id}" ${p.id===sel?'selected':''}>${esc(p.nama)}${p.user_id?'':' (belum pakai aplikasi)'}</option>`).join('')}</select></label>
       <div class="small">Pastikan sudah sepakat dengan teman. Lembur pindah ke dia, dia tinggal tekan Terima, SPV ikut dikabari.</div>`:'<div class="note">Tidak ada teman sejabatan yang bisa di tanggal itu.</div>'}
       <div class="row">${opts.length?`<button class="mini" data-act="tklya" data-v="${b.id}" ${sel?'':'disabled'} ${dis}>Tukar</button>`:''}<button class="mini ghost" data-act="tklbatal">Batal</button></div></div>`;
   }
-  else act=`${b.diterima_at?'':`<button class="mini" data-act="terima" data-v="${b.id}" ${dis}>Terima</button>`}<button class="mini" data-act="tkl" data-v="${b.id}" ${dis}>Tukar</button><button class="mini danger" data-act="tolak" data-v="${b.id}" ${dis}>Tolak</button>`;
-  return `<div class="item lmy"><div class="grow"><span class="dur j${b.lama}">${b.lama} jam</span><b>${fmt(b.hari).replace(/ \d{4}$/,'')} · ${esc(b.jam)}</b><div><b>${redaksi(b.shift_tujuan,b.shift_asal,b.hari,b.jam,ruleKet(b))}</b> · ${jabLabel(b.jabatan)}</div><div class="small">${esc((c=>c==='Sesuai urutan'?'Ditunjuk otomatis sesuai urutan':c)(caraTunjuk(b)))}</div>${b.diterima_at?'<span class="tag ok">Sudah diterima</span>':'<span class="tag warn">Belum dijawab</span>'}</div>
-  <div class="acts">${act}</div></div>`;
+  /* v73 tahap 2: kartu lembur gaya prototipe (tanggal besar, pil jam, Terima/Tolak besar). data-act sama dengan v71.
+     Tukar lembur dengan teman (fitur v71, beda dengan Tukar Shift) tetap ada sebagai tautan kecil di bawah tombol. */
+  else act=`<div class="v73dua">${b.diterima_at?'':`<button class="v73b kuning" data-act="terima" data-v="${b.id}" ${dis}>Terima</button>`}<button class="v73b abu" data-act="tolak" data-v="${b.id}" ${dis}>${b.diterima_at?'Berhalangan? Tolak':'Tolak'}</button></div><button class="v73tkl" data-act="tkl" data-v="${b.id}" ${dis}>Tukar dengan teman</button>`;
+  const cara=(c=>c==='Sesuai urutan'?'Ditunjuk otomatis':c)(caraTunjuk(b)),tg=fmt(b.hari).replace(/^\S+ /,'').replace(/ \d{4}$/,'');
+  return `<div class="item lmy v73lb${b.diterima_at?'':' perlu'}"><div class="lbl">${esc(cara)} · ${b.diterima_at?'sudah diterima':'belum dijawab'}</div>
+  <div class="v73tgl">${FULL[wd(b.hari)]}, ${tg}</div>
+  <div class="v72pil v73pl"><span class="am">${esc(b.jam)} · ${b.lama} jam</span><span>Shift ${esc(b.shift_asal)} · ${jabLabel(b.jabatan)}</span></div><div class="small">${redaksi(b.shift_tujuan,b.shift_asal,b.hari,b.jam,ruleKet(b))}</div>${dari}
+  ${act}</div>`;
 }
 document.addEventListener('change',e=>{const t=e.target.closest('[data-tkl]');if(t&&cloud.tkl){cloud.tkl.teman=t.value;render()}});
 function extraKal(){
@@ -2920,14 +3069,19 @@ function pasJudul(el){const K=['','p2','p3','p4'];let i=K.findIndex(k=>k&&el.cla
 function penandaJarak(el,j){const im=el.querySelector('img.hk-ilus');el.style.minHeight='';if(!im)return;const k=j.offsetTop+j.offsetHeight+6-im.offsetTop;if(k>0)el.style.minHeight=(el.offsetHeight+k)+'px'}
 function penandaPas(el){if(el)el.style.minHeight='';const j=el&&el.querySelector('.hk-judul');if(!j)return;pasJudul(j);penandaJarak(el,j);if(document.fonts&&document.fonts.status!=='loaded')document.fonts.ready.then(()=>{if(j.isConnected){pasJudul(j);penandaJarak(el,j)}})}
 /* Unit rotasi ditulis di langit (bawah "Sore 2"), ikut tanggal yang dipilih di kalender */
+/* v73 butir 10: unit tampil sebagai pil di samping jam; baris catatan hanya memberi tahu pindah unit (<=7 hari), selain itu catatan shift biasa */
+function v73UnitTeks(sh,d){
+  if(!store||!cloud.me||!rotIkut()||sh!==cloud.me.shift)return '';
+  const tg=new Date(2027,0,1+d),k=Math.floor((tg.getFullYear()*12+tg.getMonth()-ROT.awal)/2);if(k<0)return '';
+  const r=rotSaya(k);return r?(r.teks==='Magang Panelman'?'Magang panelman':r.teks):'';
+}
 function skyUnit(sh,d){
   if(!store||!rotIkut()||sh!==cloud.me.shift)return '';
   const tg=new Date(2027,0,1+d),k=Math.floor((tg.getFullYear()*12+tg.getMonth()-ROT.awal)/2);if(k<0)return '';
   const r=rotSaya(k);if(!r)return '';
   const mulai=rotMulai(k+1),sisa=Math.round((mulai-tg)/864e5),nx=rotSaya(k+1);
-  const isi=r.teks==='Magang Panelman'?'Magang panelman':r.teks;
-  const ket=sisa<=7?` · ${sisa<=1?'besok':sisa+' hari lagi'} pindah ke ${nx.teks==='Magang Panelman'?'magang':nx.teks}`:'';
-  return `<div class="sky-note" style="font-weight:700">${isi}${ket}</div>`;
+  if(sisa>7)return '';
+  return `<div class="sky-note" style="font-weight:700">${sisa<=1?'Besok':sisa+' hari lagi'} pindah ke ${nx.teks==='Magang Panelman'?'magang':esc(nx.teks)}</div>`;
 }
 function rotKartu(){
   if(!rotIkut())return '';
@@ -2992,7 +3146,7 @@ function aturanLembur(){
 function pageAtur(){
   if(!store||!cloud.me)return renderAturan();
   if(ui2()&&cloud.sub){const sp=subPage();if(sp)return sp}
-  return `<header><h1>Profil</h1>${syncBadge()}</header>${profileCard()}${rotCard()}${kasCard()}${akunCard()}${ui2()?profilNav():extraAtur()+adminCard()}
+  return `<header><h1>Profil</h1>${syncBadge()}</header>${profileCard()}${v73DemoPilih()}${rotCard()}${kasCard()}${akunCard()}${ui2()?profilNav():extraAtur()+adminCard()}
   <details class="fold" data-fold="atur" ${cloud.aturOpen?'open':''}><summary>Aturan shift</summary><div class="foldbody">${aturanBody()}${aturanLembur()}</div></details>
   ${cloud.outAsk?`<section class="card"><b>Keluar dari akun ini?</b><div class="row"><button class="mini" data-act="keluarbatal">Batal</button><button class="mini danger" data-act="logout">Ya, keluar</button></div></section>`:'<button class="btn" style="background:var(--red-bg);color:var(--red)" data-act="keluar">Keluar</button>'}`;
 }
@@ -3100,7 +3254,7 @@ function kabarUi2(){
     if(!k||g.length<2){rows.push(kabarItem(n));return}
     if(seen[k])return;seen[k]=1;const ub=g.filter(x=>!x.dibaca).length,lbl=KGRUP.find(x=>x[0]===k)[2];
     rows.push(l1('n:'+k,k==='lembur'?`${g.length} ${lbl}`:`${lbl} · ${g.length} kabar`,when(g.map(x=>x.dibuat_at).sort().pop()),ub?`<span class="tag bad">${ub} baru</span>`:'','sheet',ub?'baru':''))});
-  const kab=`<section class="card"><div class="row"><h2>Kabar</h2>${unread()?`<span class="tag bad">${unread()} baru</span>`:''}</div>
+  const kab=`<section class="card"><div class="row"><h2>Kabar</h2>${unread()?`<span class="v73n">${unread()} baru</span>`:''}</div>
   ${rows.length?`<div class="list">${rows.join('')}</div>`:`<div class="small">${lama.length?'Tidak ada kabar baru dalam 24 jam.':'Belum ada kabar.'}</div>`}
   ${lama.length?`<details class="ordmsg" data-lama${cloud.lamaOpen?' open':''}><summary>Kabar lama (${lama.length})</summary><div class="list" style="opacity:.75">${lama.map(kabarItem).join('')}</div></details>`:''}</section>`;
   return `<header><h1>Kabar</h1>${syncBadge()}</header>${codeCard()}${top}${kasKabar()}${pushCard()}${kab}${sheetHtml()}`;
@@ -3220,11 +3374,24 @@ function v72Lembar(judul,isi,o){
   <div class="v72grip" aria-hidden="true"></div><div class="v72sh"><button class="v72cb" data-act="${o.tutup}" aria-label="Tutup">✕</button><b>${esc(judul)}</b>${ok}</div>
   <div class="sheetbody">${cloud.msg?`<div class="note bad" role="alert">${esc(cloud.msg)}</div>`:''}${isi}</div></div>`;
 }
-function v72Pil(x){return x==='-'?'':`<div class="v72pil"><span class="am">${JAM[x]}</span></div>`}
+function v72Pil(x,sh,d){const u=sh!==undefined?v73UnitTeks(sh,d):'';return x==='-'&&!u?'':`<div class="v72pil">${x==='-'?'':`<span class="am">${JAM[x]}</span>`}${u?`<span>${esc(u)}</span>`:''}</div>`}
 function v72Kepala(){
   const nm=String(cloud.me.nama||'').trim().split(/\s+/)[0]||'';
+  return `<div class="v72top">${V72LOGO}<div class="tt"><small>Halo, ${esc(nm)} 👋</small><b>Beregu</b></div>${v73Chip()}</div>`;
+}
+function v73Chip(){
   const d=store&&store.demo?['Contoh','var(--kuning)']:({live:['Tersinkron','#2EC4B6'],loading:['Memuat…','var(--dim)'],offline:['Tanpa sinyal','var(--kuning)'],error:['Belum terhubung','var(--red)'],local:['Di perangkat','var(--dim)']}[cloud.state]||['…','var(--dim)']);
-  return `<div class="v72top">${V72LOGO}<div class="tt"><small>Halo, ${esc(nm)} 👋</small><b>Beregu</b></div><span class="v72chip" role="status"><i style="background:${d[1]}"></i>${d[0]}</span></div>`;
+  return `<span class="v72chip" role="status"><i style="background:${d[1]}"></i>${d[0]}</span>`;
+}
+/* v73 butir 3: kepala seragam di tab selain Beranda (logo + keterangan kecil + judul + chip). Dipasang sesudah render, isi header lama tetap. */
+function v73Kepala(){
+  const h=document.querySelector('.shell header');if(!h||h.classList.contains('v73hd')||!cloud.me)return;
+  const h1=h.querySelector('h1');if(!h1)return;
+  const me=cloud.me,ket=`Shift ${me.shift} · ${cloud.admin?'Admin':ROLE[me.jabatan]||''}`;
+  const tt=document.createElement('div');tt.className='tt';tt.innerHTML=`<small>${esc(ket)}</small>`;
+  h.insertBefore(tt,h1);tt.appendChild(h1);
+  tt.insertAdjacentHTML('beforebegin',V72LOGO);tt.insertAdjacentHTML('afterend',v73Chip());
+  h.classList.add('v73hd');
 }
 function v72Langkah(){
   const me=cloud.me;
@@ -3235,6 +3402,53 @@ function v72Langkah(){
     ['Lihat jadwal sebulan',v72Baca(V72_MULAI+'-jadwal')==='1','data-act="v72jadwal"'],
     ['Coba ajukan cuti',db.leaves.some(l=>l.owner===me.id),'data-act="ntab" data-v="cuti"']
   ];
+}
+/* v73 tahap 3 (selisih butir 2): halaman Cuti = kartu sisa cuti + tombol "Ajukan cuti" + daftar pengajuan.
+   Formulir, kalender, dan hasil cek v71 dipindah ke lembar bawah (✕/✓). renderCutiV71 dipanggil apa adanya lalu hanya
+   disusun ulang, jadi logika, validasi, dan RPC tidak berubah. Lembar tertutup sendiri begitu pengajuan baru tercatat. */
+const v73={cuti:false,cutiN:0};
+const v73CutiKu=()=>cloud.me?db.leaves.filter(l=>l.owner===cloud.me.id).length:0;
+function renderCuti(){
+  const h=renderCutiV71();
+  if(!store||!cloud.me)return h;
+  if(v73.cuti&&v73CutiKu()>v73.cutiN)v73.cuti=false;
+  const t=document.createElement('template');t.innerHTML=h;const R=t.content;
+  const kal=R.querySelector('[data-act=range]'),fk=kal&&kal.closest('section.card');
+  const hs=[...R.querySelectorAll('section.card')].find(x=>x!==fk&&x.querySelector('#submit,[data-act=submit]'));
+  if(!fk||!hs)return h;
+  const f=ui.f,end=f.b===null?f.a:f.b;
+  fk.querySelectorAll('[data-act=range]').forEach(b=>{const d=+b.dataset.v;if(f.a!==null){if(d===f.a)b.classList.add('v73ujung','v73a');if(d===end)b.classList.add('v73ujung','v73z')}});
+  /* v73: satu baris status di atas kalender lembar (tahun hanya bila lintas tahun); hitungan hari shift sama dengan Hasil cek */
+  const st=[...fk.children].find(e=>e.matches('.note.pilih')||(e.matches('.small')&&/Ketuk tanggal mulai/.test(e.textContent)));
+  if(st){const th=f.a!==null&&yearOf(f.a)!==yearOf(end),t=d=>fmtS(d)+(th?' '+yearOf(d):'');let n=0;if(f.a!==null)for(let d=f.a;d<=end;d++)if(duty(f.sh,d)!=='-')n++;
+    const k=document.createElement('div');k.className='note pilih v73baris1';k.setAttribute('role','status');
+    k.innerHTML=f.a===null?'Ketuk tanggal mulai':f.b===null?`Dari <b>${t(f.a)}</b> · ketuk tanggal selesai`:f.a===end?`<b>${t(f.a)}</b> · ${n} hari shift`:`Dari <b>${t(f.a)}</b> sampai <b>${t(end)}</b> · ${n} hari shift`;
+    st.replaceWith(k)}
+  const konf=[...hs.children].filter(e=>e.matches('.sheetbg,.sheet'));konf.forEach(e=>e.remove());
+  const sub=hs.querySelector('#submit'),okOff=!sub||sub.disabled;
+  fk.remove();hs.remove();
+  const dft=R.querySelector('details[data-fold=daftar]');
+  if(dft&&!('daftar' in (cloud.folds||{})))dft.setAttribute('open','');
+  const aj=document.createElement('div');aj.innerHTML=`<section class="card v73aj"><button class="v73b kuning" data-act="v73cuti">Ajukan cuti</button><div class="small">Pilih jenis dan tanggal di lembar berikutnya. Hasil cek man power langsung terlihat.</div></section>`;
+  if(dft)dft.before(aj.firstChild);else R.appendChild(aj.firstChild);
+  const w=document.createElement('div');w.appendChild(R);
+  let out=w.innerHTML;
+  if(konf.length)out+=konf.map(e=>e.outerHTML).join('');
+  else if(v73.cuti)out+=v72Lembar('Ajukan cuti',`<div class="v73cf">${fk.outerHTML}${hs.outerHTML}</div>`,{tutup:'v73cutitutup',ok:'submit',okOff,okLabel:'Ajukan'});
+  return out;
+}
+/* v73: ajakan nyalakan notifikasi di Beranda untuk yang belum berlangganan push. Memakai enablePush() v71 apa adanya
+   (sw.js/config/VAPID/handler push tidak disentuh). Bisa ditutup; muncul lagi setelah 7 hari. */
+const V73_AJAK='beregu-ajak-notif-v73';
+function v73AjakNotif(){
+  if(!store||!cloud.me||cloud.push==='on'||cloud.push==='?'||!cloud.push)return '';
+  const t=Number(v72Baca(V73_AJAK))||0;if(t&&Date.now()-t<7*864e5)return '';
+  const ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/.test(ua),pasang=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  const isi=cloud.push==='blocked'?'Notifikasi diblokir di browser ini. Buka pengaturan situs, izinkan notifikasi, lalu muat ulang.'
+    :cloud.push==='no'?(ios?'Di iPhone, notifikasi hanya jalan dari ikon di Layar Utama.':'Browser ini belum mendukung notifikasi. Coba buka Beregu di Chrome.')
+    :'Lembur, cuti, dan kabar langsung masuk HP.';
+  const iphone=ios&&!pasang?`<details class="v73cara"><summary>Pakai iPhone? Lihat caranya</summary><ol class="v73langkah"><li>Ketuk <b>Bagikan</b> di Safari</li><li>Pilih <b>Tambah ke Layar Utama</b></li><li>Buka Beregu dari ikon itu, lalu ketuk Aktifkan</li></ol></details>`:'';
+  return `<section class="card v73ajak" aria-label="Nyalakan notifikasi"><div class="v73baris"><span class="v72ic" style="color:#2EC4B6;background:color-mix(in srgb,#2EC4B6 16%,var(--card))">${MIC.kabar}</span><span class="tx"><b>Nyalakan notifikasi</b><span>${isi}</span></span>${cloud.push==='off'?'<button class="v73kecil" data-act="push">Aktifkan</button>':''}<button class="v72x" data-act="v73ajaktutup" aria-label="Tutup ajakan notifikasi">✕</button></div>${cloud.push==='blocked'?'':iphone}${cloud.pushMsg?`<div class="note bad">${esc(cloud.pushMsg)}</div>`:''}</section>`;
 }
 function v72Mulai(){
   if(!store||!cloud.me||v72Baca(V72_MULAI)==='tutup')return '';
@@ -3261,7 +3475,7 @@ function v72TelorBaris(){
 function v72MenuIsi(){
   const me=cloud.me,spv=isSpvOf(me.shift),baru=myLembur().filter(b=>!b.diterima_at).length;
   const it=[
-    ['cuti','#FFB238','Ajukan Cuti','','ntab','cuti'],
+    ['cuti','#FFB238','Ajukan Cuti','','v73cuti',''],
     ['lembur','#2EC4B6',spv?'Beri Lembur':'Jawab Lembur',baru?baru+' baru':'','menu','lembur:'+(spv?'beri':'minta')],
     ...(me.shift==='A'?[['kas','#E8A400','Lapor Iuran Kas','','menu','atur::kas']]:[]),
     ['urut','#8CAEFF','Urutan Lembur','','menu','lembur:urutan'],
@@ -3275,6 +3489,7 @@ function v72Pasca(){
   const sh=document.querySelector('.shell'),masuk=!!(store&&cloud.me);if(!sh)return;
   /* bilah A: label hanya tampil di tab aktif -> tiap tab diberi aria-label (nama tab + lencana) */
   document.querySelectorAll('#tabs button[data-v]').forEach(b=>{const l=b.querySelector('.tl'),bd=b.querySelector('.badge');b.setAttribute('aria-label',(l?l.textContent.trim():b.dataset.v)+(bd?', '+(bd.getAttribute('aria-label')||bd.textContent.trim()):''))});
+  if(masuk&&ui.tab!=='kal')v73Kepala();
   let top=document.getElementById('v72top');
   if(masuk&&ui.tab==='kal'){if(!top){top=document.createElement('div');top.id='v72top';sh.insertBefore(top,sh.firstChild)}top.innerHTML=v72Kepala()}else if(top)top.remove();
   let fab=document.getElementById('v72fab');
@@ -3286,7 +3501,9 @@ function v72Pasca(){
 }
 function v72Act(a,v){
   /* K2 audit v72: lembar Tambah anggota / Catat kas tidak terbawa ke tab lain atau ke akun berikutnya */
-  if(['tab','ntab','menu','logout','keluar','demorole','demoshift'].includes(a)){v72.tb=null;v72.kcBuka=false;v72.kcKirim=false}
+  if(['tab','ntab','menu','logout','keluar','demorole','demoshift'].includes(a)){v72.tb=null;v72.kcBuka=false;v72.kcKirim=false;v73.cuti=false}
+  if(a==='v73cuti'){v72.menu=false;sheetTutup();cloud.sub=null;ui.tab='cuti';ui.f.ask=false;cloud.msg='';v73.cuti=true;v73.cutiN=v73CutiKu();render();window.scrollTo(0,0);return true}
+  if(a==='v73cutitutup'){v73.cuti=false;ui.f.ask=false;cloud.msg='';render();return true}
   if(v72.menu&&a!=='v72fab'){v72.menu=false;if(a==='v72tutup'){v72Pasca();return true}}
   if(a==='v72kcbuka'){v72.kcBuka=true;v72.kcKirim=false;cloud.msg='';render();return true}
   if(a==='v72kctutup'){v72.kcBuka=false;v72.kcKirim=false;cloud.msg='';render();return true}
@@ -3295,6 +3512,7 @@ function v72Act(a,v){
   if(a==='kcatat'){const f=cloud.kf&&cloud.kf.catat;v72.kcKirim=!!(f&&(parseInt(String(f.nom).replace(/\D/g,''))||0)&&String(f.ket||'').trim())}
   if(a==='v72fab'){v72.menu=!v72.menu;v72Pasca();if(v72.menu){const b=document.querySelector('.v72mi');if(b)b.focus({preventScroll:true})}return true}
   if(a==='v72tutup'){v72Pasca();return true}
+  if(a==='v73ajaktutup'){v72Simpan(V73_AJAK,String(Date.now()));render();return true}
   if(a==='v72mulaitutup'){v72Simpan(V72_MULAI,'tutup');render();return true}
   if(a==='v72jadwal'){v72Simpan(V72_MULAI+'-jadwal','1');render();setTimeout(()=>{const g=document.querySelector('#app .grid');if(g)g.scrollIntoView({behavior:'smooth',block:'center'})},60);return true}
   if(a==='month')v72Simpan(V72_MULAI+'-jadwal','1');
@@ -3532,7 +3750,7 @@ function renderSky(){
   el.className=`sky v72h sky-${cls(x)}${pk&&typeof penKelas==='string'?penKelas:''}`;document.body.dataset.sky=cls(x);
   el.innerHTML=`${v72Astro(x)}<div class="ground"></div>
   <div class="sky-top">Shift ${sh} · ${FULL[wd(d)]}, ${t.day} ${mname(t.m)}</div>
-  <div class="sky-word">${DUTY[x]}${x==='-'?'':` <span class="sky-ord">${cyc(sh,d)%4}</span>`}</div>${v72Pil(x)}${(typeof skyUnit==='function'&&skyUnit(sh,d))||`<div class="sky-note">${skyNote(sh,d)}</div>`}${pk}
+  <div class="sky-word">${DUTY[x]}${x==='-'?'':` <span class="sky-ord">${cyc(sh,d)%4}</span>`}</div>${v72Pil(x,sh,d)}${(typeof skyUnit==='function'&&skyUnit(sh,d))||`<div class="sky-note">${skyNote(sh,d)}</div>`}${pk}
   <div class="others">${['P','S','M','-'].filter(k=>k!==x).map(k=>`<div>${DUTY[k]}<b>${who(d,k)}</b></div>`).join('')}</div>`;
   el.style.minHeight='';if(pk&&typeof penandaPas==='function')penandaPas(el);
 }
@@ -3673,7 +3891,7 @@ const foldHead=(icon,title,sub)=>`<span class="fh"><span class="fhi">${icon}</sp
 const FOLDS={};
 function foldOpen(k,def){const m=(typeof cloud!=='undefined'&&cloud.folds)?cloud.folds:FOLDS;return k in m?!!m[k]:def}
 document.addEventListener('toggle',e=>{const t=e.target;if(t.matches&&t.matches('details[data-fold]')&&!(typeof cloud!=='undefined'&&cloud.folds))FOLDS[t.dataset.fold]=t.open},true);
-function renderCuti(){
+function renderCutiV71(){
   const f=ui.f,m=f.m;let cells='';
   for(let i=1;i<=mlen(m);i++){const d=dOf(m,i);if(d<FIRST){cells+=pastCell(i);continue}const x=duty(f.sh,d);let c='O';
     if(x!=='-'){const now=shortage(strength(f.sh,d)).total,after=shortage(strength(f.sh,d,f.role)).total;c=now?'bad':after?'warn':'ok'}
