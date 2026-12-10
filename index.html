@@ -277,7 +277,7 @@ th.today{background:var(--red);color:#FFFFFF;border-radius:8px}
 .cell.today .n{background:var(--red);color:#FFFFFF;border-radius:999px;padding:1px 7px;box-shadow:0 0 0 2px #FFFFFF}
 .todaybar{display:flex;justify-content:center;margin:-4px 0 8px}
 .legend .tdot{display:inline-block;width:18px;height:12px;border-radius:999px;background:var(--red);box-shadow:0 0 0 1.5px #FFFFFF;vertical-align:-1px;margin-right:6px}
-body[data-tab="login"] .sky{display:none!important}body[data-tab="login"] .shell{display:block;max-width:none}.authbox{max-width:420px;margin:0 auto;padding:24px 16px;display:flex;flex-direction:column;gap:12px}.authsky{height:150px;border-radius:24px;overflow:hidden;background:#8FD3FF}.authsky svg{display:block;width:100%;height:100%}#authform .mini{align-self:center}
+body[data-tab="login"] .sky{display:none!important}body[data-tab="login"] .shell{display:block;max-width:none}.authbox{max-width:420px;margin:0 auto;padding:24px 16px;display:flex;flex-direction:column;gap:12px}.authjam{display:flex;align-items:center;gap:8px;margin-top:6px;color:var(--mute);font-size:13px;font-weight:600}.authjam .ik{display:block;width:40px;height:40px;flex:none;color:var(--v74ik)}.authjam .ik svg{display:block;width:40px;height:40px}.authjam.sore .ik{color:var(--v74iks)}body[data-tab="login"] .tabs{display:none!important}#authform .mini{align-self:center}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* Langit: panel status yang berubah mengikuti shift */
 .sky{--g:22px;position:relative;overflow:hidden;min-height:184px;display:flex;flex-direction:column;padding:16px max(20px,env(safe-area-inset-right,0px)) calc(var(--g) + 14px) max(20px,env(safe-area-inset-left,0px));background:var(--sky);color:var(--sky-fg)}
@@ -610,9 +610,9 @@ table.urut th.j4,table.urut th.j8{border-bottom:1px solid var(--line)}
 /* v73 kalender usulan UI/UX "redam" (pilihan user 10 Des, acuan _sumber/uiux/kalender-redam.html): Beranda + lembar Ajukan cuti.
    Latar tipis warna shift, angka netral; hari ini warna penuh; dipilih putih; rentang = pita teal lembut, ujung bergaris teal;
    lencana 9 px tanpa cincin; ✓ ! ✕ jadi titik pojok; hiasan dan bentuk sel dibuang. Hanya tampilan; logika v71 tetap. */
-:root{--v73p:#B26A00;--v73s:#C4502A;--v73m:#3B43A8;--v73tp:rgba(255,178,56,.16);--v73ts:rgba(255,138,92,.14);--v73tm:rgba(59,67,168,.09);--v73band:rgba(46,196,182,.18);--v73teal:#138A80;--v73hijau:#1E8E3E;--v73ungu:#5E4BB6;--v73now:#3B43A8}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--v73p:#FFB238;--v73s:#FF8A5C;--v73m:#8C93FF;--v73tp:rgba(255,178,56,.13);--v73ts:rgba(255,138,92,.13);--v73tm:rgba(140,147,255,.14);--v73band:rgba(46,196,182,.16);--v73teal:#2EC4B6;--v73hijau:#3DD68C;--v73ungu:#B4A2FF}}
-:root[data-theme="dark"]{--v73p:#FFB238;--v73s:#FF8A5C;--v73m:#8C93FF;--v73tp:rgba(255,178,56,.13);--v73ts:rgba(255,138,92,.13);--v73tm:rgba(140,147,255,.14);--v73band:rgba(46,196,182,.16);--v73teal:#2EC4B6;--v73hijau:#3DD68C;--v73ungu:#B4A2FF}
+:root{--v73p:#965800;--v74ik:#FFB238;--v74iks:#FF8A5C;--v73s:#B04420;--v73m:#3B43A8;--v73tp:rgba(255,178,56,.16);--v73ts:rgba(255,138,92,.14);--v73tm:rgba(59,67,168,.09);--v73band:rgba(46,196,182,.18);--v73teal:#138A80;--v73hijau:#1E8E3E;--v73ungu:#5E4BB6;--v73now:#3B43A8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--v74ik:#FFFFFF;--v74iks:#FFFFFF;--v73p:#FFB238;--v73s:#FF8A5C;--v73m:#8C93FF;--v73tp:rgba(255,178,56,.13);--v73ts:rgba(255,138,92,.13);--v73tm:rgba(140,147,255,.14);--v73band:rgba(46,196,182,.16);--v73teal:#2EC4B6;--v73hijau:#3DD68C;--v73ungu:#B4A2FF}}
+:root[data-theme="dark"]{--v74ik:#FFFFFF;--v74iks:#FFFFFF;--v73p:#FFB238;--v73s:#FF8A5C;--v73m:#8C93FF;--v73tp:rgba(255,178,56,.13);--v73ts:rgba(255,138,92,.13);--v73tm:rgba(140,147,255,.14);--v73band:rgba(46,196,182,.16);--v73teal:#2EC4B6;--v73hijau:#3DD68C;--v73ungu:#B4A2FF}
 .grid .cell{aspect-ratio:auto;height:52px;border-radius:14px!important;color:var(--fg);gap:1px;overflow:visible;transform:none;box-shadow:none;outline:0}
 .grid .cell .orn{display:none}
 .grid .cell .n{font-size:16.5px;font-weight:700;color:var(--fg)}
@@ -813,7 +813,7 @@ function applyData(d){
 }
 function queueReload(){clearTimeout(cloud.reload);cloud.reload=setTimeout(()=>loadAll().catch(()=>{cloud.state='error';render()}),250)}
 /* Versi klien, dicatat lewat catat_buka (kolom privat.buka_app.versi) dan tampil di daftar Admin aplikasi */
-const APP_VERSI='v73';
+const APP_VERSI='v74';
 /* Q6: label jenis cuti hanya untuk tampilan. Nilai yang disimpan (cuti.jenis), rekap/Excel, dan HELP tetap nama asli dari jenis_cuti */
 const JENIS_LABEL={'Sidang/kwjban keanggt':'Sidang / kewajiban keanggotaan','Perkawinan Sdr Kandung':'Perkawinan saudara kandung','Perkawinan Sdr Ipar':'Perkawinan saudara ipar','Org tggn di rmh pkj wafat':'Orang serumah wafat','Sdr kandung pekerja wafat':'Saudara kandung pekerja wafat','Sdr ipar pekerja wafat':'Saudara ipar pekerja wafat','Mendampingi I/S/A Opname':'Mendampingi istri/suami/anak opname','Mengahadiri Wisuda I/S/A':'Menghadiri wisuda istri/suami/anak'};
 const jLabel=j=>JENIS_LABEL[j]||j;
@@ -1158,6 +1158,13 @@ function tsAmbil(ms=10000){if(ts.token||!ts.aktif)return Promise.resolve(ts.toke
 function tsBaru(){if(ts.id!=null&&window.turnstile){ts.token='';try{turnstile.reset(ts.id)}catch(e){}}return tsAmbil()}
 const tsGalat=e=>!!e&&(e.code==='captcha_failed'||/captcha/i.test(e.message||''));
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-ts="ulang"]')){e.preventDefault();tsPesan('');tsPasang()}});
+/* v74: ikon + sapaan di Masuk/Aktifkan/Lupa PIN mengikuti jam shift HP (08–16 pagi, 16–24 sore, 00–08 malam) */
+function authJam(){
+  const h=new Date().getHours(),k=h>=8&&h<16?'pagi':h>=16?'sore':'malam';
+  const sun='<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="7.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M20 4v4M20 32v4M4 20h4M32 20h4M8.7 8.7l2.8 2.8M28.5 28.5l2.8 2.8M8.7 31.3l2.8-2.8M28.5 11.5l2.8-2.8"/></g></svg>';
+  const moon='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M26 6.5a14 14 0 1 0 8 22.6A12 12 0 0 1 26 6.5z" fill="currentColor"/></svg>';
+  return `<div class="authjam ${k}"><span class="ik" aria-hidden="true">${k==='malam'?moon:sun}</span><span>Selamat ${k}</span></div>`;
+}
 function authGate(){
   if(!sb||cloud.me){if(ts.aktif||ts.id!=null)tsBuang();return false}
   document.body.dataset.tab='login';
@@ -1165,7 +1172,7 @@ function authGate(){
   document.getElementById('tabs').innerHTML='';
   const daftar=cloud.authMode==='daftar',lupa=cloud.authMode==='lupa';
   if(!cloud.ready){document.getElementById('app').innerHTML='<div class="authbox"><p class="sub" role="status">Memuat…</p></div>';return true}
-  const sky='<div class="authsky" aria-hidden="true"><svg viewBox="0 0 400 150"><circle cx="300" cy="150" r="72" fill="#FFD35C"/><path d="M300 58V38M222 90l-14-14M378 90l14-14" stroke="#FFD35C" stroke-width="7" stroke-linecap="round"/></svg></div>';
+  const sky=authJam();
   if(lupa){tsBuang();document.getElementById('app').innerHTML=`<div class="authbox">${sky}
   <h1>Lupa PIN</h1><p class="sub">Isi ID login Anda (8 angka). SPV shift Anda atau admin akan mendapat kabar dan membuatkan kode aktivasi baru.</p>
   <form id="authform" class="card" novalidate>
@@ -1174,7 +1181,7 @@ function authGate(){
   <button class="btn" type="submit" ${cloud.authBusy||cloud.authOk?'disabled':''}>${cloud.authBusy?'Mengirim…':cloud.authOk?'Terkirim':'Kirim permintaan'}</button>
   ${cloud.authOk?'<button class="mini" type="button" data-act="authmode" data-v="daftar">Sudah dapat kode? Aktifkan</button>':''}
   <button class="mini" type="button" data-act="authmode" data-v="masuk">Kembali ke Masuk</button></form></div>`;return true}
-  document.getElementById('app').innerHTML=`<div class="authbox"><div class="authsky" aria-hidden="true"><svg viewBox="0 0 400 150"><circle cx="300" cy="150" r="72" fill="#FFD35C"/><path d="M300 58V38M222 90l-14-14M378 90l14-14" stroke="#FFD35C" stroke-width="7" stroke-linecap="round"/></svg></div>
+  document.getElementById('app').innerHTML=`<div class="authbox">${sky}
   <h1>Beregu</h1><p class="sub">${daftar?'Aktifkan akun dengan kode dari SPV atau admin.':'Masuk dengan ID login (8 angka) dan PIN.'}</p>
   <form id="authform" class="card" novalidate>
   <label class="field" for="anomor">ID login (8 angka)<input id="anomor" autocomplete="username" autocapitalize="none" inputmode="numeric" maxlength="12" placeholder="contoh: 1234 5678" required></label>
