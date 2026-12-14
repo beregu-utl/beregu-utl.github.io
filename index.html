@@ -401,7 +401,7 @@ body[data-tab="cuti"] .sky,body[data-tab="atur"] .sky,body[data-tab="lembur"] .s
 .more>summary::-webkit-details-marker{display:none}
 .more .menu{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
 .sheetbg{position:fixed;inset:0;background:rgba(10,10,30,.45);z-index:30}
-.sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:680px;z-index:31;background:var(--bg);color:var(--fg);border-radius:18px 18px 0 0;max-height:85vh;display:flex;flex-direction:column;box-shadow:var(--shadow);padding-bottom:env(safe-area-inset-bottom,0px)}
+.sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:680px;z-index:33;background:var(--bg);color:var(--fg);border-radius:18px 18px 0 0;max-height:85vh;display:flex;flex-direction:column;box-shadow:var(--shadow);padding-bottom:env(safe-area-inset-bottom,0px)}
 .sheeth{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px 8px}
 .sheetbody{overflow:auto;padding:0 12px 18px;overscroll-behavior:contain}
 .sheetbody .item{background:var(--card)}
@@ -820,7 +820,7 @@ function applyData(d){
 }
 function queueReload(){clearTimeout(cloud.reload);cloud.reload=setTimeout(()=>loadAll().catch(()=>{cloud.state='error';render()}),250)}
 /* Versi klien, dicatat lewat catat_buka (kolom privat.buka_app.versi) dan tampil di daftar Admin aplikasi */
-const APP_VERSI='v76';
+const APP_VERSI='v77';
 /* Q6: label jenis cuti hanya untuk tampilan. Nilai yang disimpan (cuti.jenis), rekap/Excel, dan HELP tetap nama asli dari jenis_cuti */
 const JENIS_LABEL={'Sidang/kwjban keanggt':'Sidang / kewajiban keanggotaan','Perkawinan Sdr Kandung':'Perkawinan saudara kandung','Perkawinan Sdr Ipar':'Perkawinan saudara ipar','Org tggn di rmh pkj wafat':'Orang serumah wafat','Sdr kandung pekerja wafat':'Saudara kandung pekerja wafat','Sdr ipar pekerja wafat':'Saudara ipar pekerja wafat','Mendampingi I/S/A Opname':'Mendampingi istri/suami/anak opname','Mengahadiri Wisuda I/S/A':'Menghadiri wisuda istri/suami/anak'};
 const jLabel=j=>JENIS_LABEL[j]||j;
