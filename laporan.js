@@ -128,7 +128,7 @@ const judulDraf=d=>rapi(d.jenis==='tbm'?d.pekerjaan:d.jenis==='sk'?d.judul:d.are
 const namaLaporan=d=>`${JENIS[d.jenis].singkat} ${judulDraf(d)}`.trim();
 function namaBerkas(draf,ext){
   if(draf.jenis!=='ghk')return `${fmtTglFile(draf.tanggal)}_${JENIS[draf.jenis].berkas}_${cleanFilePart(judulDraf(draf),'LAPORAN').slice(0,40)}.${ext}`;
-  return `${fmtTglFile(draf.tanggal)}_Laporan_GHK_${cleanFilePart(draf.area,'AREA')}_SHIFT_${cleanFilePart(draf.shift,'A')}.${ext}`;
+  return `${fmtTglFile(draf.tanggal)}_Laporan_GHK_${cleanFilePart(draf.area,'AREA')}_SHIFT_${cleanFilePart(draf.shift,'TANPA')}.${ext}`;
 }
 function totalFotoDraf(d){return KUNCI_KOTAK.reduce((s,k)=>s+((d&&d.kotak&&d.kotak[k]&&d.kotak[k].foto&&d.kotak[k].foto.length)||0),0)}
 
@@ -217,7 +217,7 @@ function catatSemuaFotoJobTerhenti(){
   for(const [ow,tot] of perOwner.entries())catatFotoTerhenti(ow,tot);
 }
 
-function defaultShift(){return _profilShift||'A'}
+function defaultShift(){return _profilShift}
 function validOwner(ow){return typeof ow==='string'&&ow.length>0}
 function logoKey(ow,slot){return (slot==='kanan'?'logo:':`logo-${slot}:`)+ow}
 function gayaKey(ow){return 'gaya:'+ow}
@@ -284,7 +284,12 @@ async function dbSimpanDraf(d,owner){
     let galat=null;
     cek.onsuccess=()=>{
       try{
-        if(lebihBaruDariLain(cek.result,d)){
+        /* v78 F: laporan yang sudah pernah tersimpan tapi kini tidak ada = dihapus di jendela lain; jangan dihidupkan lagi */
+        if(!cek.result&&d._tersimpan){
+          galat=new Error('Laporan ini sudah dihapus di jendela lain, jadi tidak disimpan lagi. Simpan sebagai salinan bila isinya masih perlu.');
+          galat.bentrok=true;
+          tx.abort();
+        }else if(lebihBaruDariLain(cek.result,d)){
           galat=new Error('Laporan ini sudah diubah di jendela lain, jadi perubahan di sini belum disimpan.');
           galat.bentrok=true;
           tx.abort();
@@ -608,7 +613,7 @@ const nomori=(slides,umum)=>slides.map((s,i)=>Object.assign(s,umum,{hal:i+1,tota
 
 function susunGhk(draf){
   const area=rapi(draf.area)||'Area / Unit';
-  const shift=rapi(draf.shift)||defaultShift();
+  const shift=rapi(draf.shift)||defaultShift()||'—';
   const bagian=rapi(draf.bagian)||'Utilities';
   const K=k=>draf.kotak[k]||{ket:'',foto:[]};
   const slides=[];
@@ -2251,7 +2256,7 @@ function kosongkanDrafBaru(jenis){
     area:'',
     tanggal:todayIso(),
     shift:defaultShift(),
-    shiftAuto:true,
+    shiftAuto:!!defaultShift(),
     bagian:'Utilities',
     gayaSesudah:'duo',
     tema:gayaDari(st.temaAkhir).id,
@@ -2479,7 +2484,7 @@ function renderMenu(){
       const tanya=st.hapusTanya===d.id;
       return `${idx?'<hr class="lap-hr">':''}${tanya
         ?`<div class="lap-note bad"><b>Hapus ${jadi?'laporan':'draf'} ${esc(judul)}?</b> Foto${jadi?' dan hasilnya':' di draf ini'} akan terhapus dari HP.<div class="lap-row" style="margin-top:8px"><button class="lap-mini" data-lap="hapusbatal">Batal</button><button class="lap-mini danger" data-lap="hapusya" data-id="${esc(d.id)}">Ya, hapus</button></div></div>`
-        :`<div class="lap-draf-row"><button class="lap-draf-btn" data-lap="${jadi?'bukajadi':'bukadraf'}" data-id="${esc(d.id)}"><div class="lap-ic ${jadi?'jadi':'off'}">${JENIS[d.jenis].kode}</div><div class="lap-grow"><b>${esc(judul)}</b><div class="lap-small">${esc(fmtTglPanjang(d.tanggal))}${d.jenis==='ghk'?` · Shift ${esc(d.shift||'A')}`:''} · ${nFoto} foto${belumSimpan?' · <span style="color:var(--amber);font-weight:700">belum tersimpan</span>':''}${sedang?' · '+esc(sedang):''}</div></div></button><button class="lap-mini danger" data-lap="hapustanya" data-id="${esc(d.id)}" aria-label="Hapus ${jadi?'laporan':'draf'} ${esc(judul)}">Hapus</button></div>`}`;
+        :`<div class="lap-draf-row"><button class="lap-draf-btn" data-lap="${jadi?'bukajadi':'bukadraf'}" data-id="${esc(d.id)}"><div class="lap-ic ${jadi?'jadi':'off'}">${JENIS[d.jenis].kode}</div><div class="lap-grow"><b>${esc(judul)}</b><div class="lap-small">${esc(fmtTglPanjang(d.tanggal))}${d.jenis==='ghk'?` · Shift ${esc(d.shift||'—')}`:''} · ${nFoto} foto${belumSimpan?' · <span style="color:var(--amber);font-weight:700">belum tersimpan</span>':''}${sedang?' · '+esc(sedang):''}</div></div></button><button class="lap-mini danger" data-lap="hapustanya" data-id="${esc(d.id)}" aria-label="Hapus ${jadi?'laporan':'draf'} ${esc(judul)}">Hapus</button></div>`}`;
   };
   const kelompok=(nama,kelas,daftar)=>daftar.length?`<div class="lap-kel"><h3><span class="lap-tag${kelas}">${nama}</span></h3>${daftar.map(baris).join('')}</div>`:'';
   const drafHtml=st.daftar.length
@@ -2556,7 +2561,7 @@ function renderHasilSheet(){
       <button class="lap-btn ghost" data-lap="ubah">Ubah</button>`}
     </div>`;
   if(!h||h.drafId!==d.id||h.owner!==_pemilik)return '';
-  const sub=`${namaLaporan(d)} · ${fmtTglPanjang(d.tanggal)}${d.jenis==='ghk'?` · Shift ${d.shift||'A'}`:''} · ${h.fotoCount} foto · ${h.slidesCount} slide`;
+  const sub=`${namaLaporan(d)} · ${fmtTglPanjang(d.tanggal)}${d.jenis==='ghk'?` · Shift ${d.shift||'—'}`:''} · ${h.fotoCount} foto · ${h.slidesCount} slide`;
   const zoomHtml=st.pratinjauIdx!=null&&h.thumbs[st.pratinjauIdx]
     ?`<div class="lap-zoom" data-lap="zoomtutup"><img src="${h.thumbs[st.pratinjauIdx]}" alt="Slide ${st.pratinjauIdx+1}"><div class="lap-small" style="color:#F3F4F8">Slide ${st.pratinjauIdx+1} dari ${h.slidesCount} · ketuk untuk tutup</div></div>`:'';
   return `<div class="lap-dim" data-lap="hasiltutup"></div>
@@ -3490,7 +3495,8 @@ async function bukaLaporan(opts){
     }
   }
   _pemilik=ow;
-  if(opts&&opts.shift)_profilShift=bersihTeks(opts.shift,false);
+  /* v78 Q2: orang tanpa shift (Tim Harian/Camp/UTL 50) -> kolom Shift kosong, diisi sendiri */
+  if(opts&&opts.shift)_profilShift=bersihTeks(opts.shift,false);else if(opts&&opts.tanpaShift)_profilShift='';
 
   const sesiKerja=_sesiAkun;
   bersihkanThumbUrls();
