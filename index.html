@@ -721,6 +721,60 @@ button.mini[data-act="ganti"]{white-space:nowrap}
 .toast{pointer-events:none;z-index:55}
 @media not (prefers-color-scheme:dark){:root:not([data-theme="dark"]) .grid .cell.P{background:rgba(255,178,56,.24)}:root:not([data-theme="dark"]) .grid .cell.P .l{color:#7A4700}}
 :root[data-theme="light"] .grid .cell.P{background:rgba(255,178,56,.24)}:root[data-theme="light"] .grid .cell.P .l{color:#7A4700}
+/* ===== v79 Profil baru (Gaya 2 dasbor) ===== */
+:root{--h79a:#FFF0DA;--t79:rgba(20,20,40,.05);--e79:cubic-bezier(.22,1,.36,1)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--h79a:#3A2A19;--t79:rgba(10,12,20,.5)}}
+:root[data-theme="dark"]{--h79a:#3A2A19;--t79:rgba(10,12,20,.5)}
+.hero79{border-radius:26px;padding:16px;background:linear-gradient(155deg,var(--h79a) 0%,var(--card) 70%);border:1px solid rgba(255,178,56,.18);display:flex;flex-direction:column;gap:14px;box-shadow:var(--shadow)}
+.who79{display:flex;gap:14px;align-items:center}.who79>.avpick{flex:none}
+.nm79{flex:1;min-width:0}.nm79 h2{margin:0;font-size:22px;line-height:1.15;overflow-wrap:anywhere}.nm79 p{margin:3px 0 8px;font-size:13px;color:var(--mute)}
+.acts79{display:flex;gap:6px;flex-wrap:wrap}
+.chip79{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 11px;border-radius:15px;background:var(--fill);font-size:12.5px;font-weight:700;color:var(--mute);white-space:nowrap;cursor:pointer}
+.chip79.or{color:var(--amber)}.chip79 .ar{display:inline-block;transition:transform 230ms var(--e79)}.chip79.on .ar{transform:rotate(180deg)}
+.chip79.del{background:transparent;color:var(--red);font-weight:600}
+.foto79{display:flex;gap:8px;flex-wrap:wrap;padding-left:86px;margin-top:-6px;animation:p79in 230ms var(--e79)}
+.tiles79{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:8px}.tiles79.n2{grid-template-columns:1fr 1fr}.tiles79.n1{grid-template-columns:1fr}
+.tiles79.n2.k{grid-template-columns:1fr 1.25fr}
+.t79{background:var(--t79);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:1px;min-width:0;text-align:left;color:var(--fg)}
+.t79 small{font-size:10.5px;font-weight:700;letter-spacing:.07em;color:var(--mute);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t79 b{font-size:26px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}.t79 b.rpb{font-size:19px;line-height:1.4;white-space:nowrap}
+.t79 em{font-style:normal;font-size:11.5px;color:var(--mute)}.t79 em.ok{color:var(--green);font-weight:600}.t79 em.warn{color:var(--amber);font-weight:600}
+button.t79{cursor:pointer}button.t79:active{transform:scale(.97)}
+.fold.p79{background:var(--card);border-radius:22px;margin-top:12px}
+.fold.p79>summary{background:transparent;border-radius:22px;padding:12px 16px;min-height:64px;justify-content:flex-start;gap:12px;font-size:inherit;font-weight:inherit}
+.fold.p79[open]>summary{border-radius:22px;padding-bottom:12px}
+.fold.p79>summary::after{content:none}
+.fold.p79>:not(summary){margin:0 16px 16px}
+.fold.p79>.foldcard,.fold.p79 .p79k>.foldcard{background:transparent;box-shadow:none;border-radius:0;padding:0}
+.p79i{width:36px;height:36px;border-radius:11px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--fill);color:var(--mute)}
+.p79i svg{width:19px;height:19px}.p79i.or{background:rgba(255,178,56,.15);color:var(--amber)}.p79i.te{background:rgba(46,196,182,.15);color:#1A9E92}.p79i.vi{background:rgba(143,150,255,.16);color:#6F76E8}
+.p79t{flex:1;min-width:0;display:flex;flex-direction:column}.p79t b{font-size:15.5px;font-weight:700}.p79t small{font-size:12.5px;color:var(--mute);margin-top:1px;font-weight:400}
+.p79s{font-size:13px;font-weight:700;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}.p79s.warn{color:var(--amber)}
+.p79c{width:20px;height:20px;flex:none;color:var(--mute);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform 230ms var(--e79)}
+.fold.p79[open]>summary .p79c{transform:rotate(180deg)}
+.sec79{font-size:11.5px;font-weight:700;letter-spacing:.12em;color:var(--mute);margin:18px 4px -4px}
+.lain79{background:var(--card);border-radius:22px;overflow:hidden;margin-top:12px}
+.lain79>.fold.p79,.lain79>.p79nav{background:transparent;border-radius:0;margin:0 14px;border-top:1px solid var(--line)}
+.lain79>:first-child{border-top:0}
+.lain79>.fold.p79>summary{padding:12px 0}.lain79>.fold.p79>:not(summary){margin:0 0 14px}
+.p79nav{display:flex;align-items:center;gap:12px;width:calc(100% - 28px);padding:12px 0;min-height:64px;text-align:left;color:var(--fg);background:none}
+.p79tabs{position:relative;display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg);border-radius:12px;padding:3px;margin-bottom:12px}
+.p79tabs .ind{position:absolute;top:3px;left:3px;bottom:3px;width:calc((100% - 6px)/3);border-radius:9px;background:var(--fill);transform:translateX(calc(100% * var(--i,0)));transition:transform 230ms var(--e79)}
+.p79tabs button{position:relative;min-height:36px;border-radius:9px;font-size:13px;font-weight:700;color:var(--mute);text-align:center;background:none}
+.p79tabs button[aria-selected="true"]{color:var(--fg)}
+.p79k{display:flex;flex-direction:column;gap:10px}
+.p79k.gk{animation:p79kn 230ms var(--e79)}.p79k.gi{animation:p79ki 230ms var(--e79)}
+.p79bar{height:6px;border-radius:3px;background:var(--fill);overflow:hidden}
+.p79bar i{display:block;height:100%;background:linear-gradient(90deg,#2EC4B6,#FFB238);transform-origin:left;transform:scaleX(var(--v,0))}
+.p79anim .p79bar i,.p79k.gk .p79bar i,.p79k.gi .p79bar i{animation:p79bar 900ms var(--e79)}
+.p79lr{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute)}
+.fold.p79.p79anim>:not(summary){animation:p79in 230ms var(--e79)}
+.keluar79{margin-top:16px;margin-bottom:24px;display:flex;align-items:center;justify-content:center;gap:8px}
+@keyframes p79in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes p79kn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@keyframes p79ki{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+@keyframes p79bar{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.foto79,.fold.p79.p79anim>:not(summary),.p79k.gk,.p79k.gi,.p79bar i{animation:none!important}.p79c,.p79tabs .ind,.chip79 .ar{transition:none!important}}
 </style></head><body>
 <div class="shell"><aside class="sky" id="sky" aria-label="Status shift"></aside><main class="wrap" id="app"></main></div>
 <nav class="tabs" id="tabs" aria-label="Menu utama"></nav>
@@ -812,7 +866,7 @@ async function loadAll(ulang){
     sb.from('antrian_lembur').select('shift,jenis,urutan,pekerja_id,awal').order('urutan'),
     sb.from('bantuan').select('pengganti_id,lama,diubah_at').eq('status','terisi').eq('shift_tujuan',cloud.me.shift||'-').not('pengganti_id','is',null).order('diubah_at',{ascending:false}).limit(1000),
     sb.from('bantuan').select('id,hari,jam,lama,status,pengganti_id,ditolak,diterima_at,shift_asal,shift_tujuan,mulai_at,langsung,otomatis').eq('shift_tujuan',cloud.me.shift||'-').gte('hari',ui.today-120).order('mulai_at',{ascending:false}).limit(500),
-    sb.from('jenis_cuti').select('nama,urut,potong_jatah,kategori,batas_hari').order('urut'),
+    sb.from('jenis_cuti').select('*').order('urut'), /* v79 B: '*' supaya kolom jadi_dinas (v88) ikut bila ada; sebelum v88 tetap sukses tanpa galat */
     sb.from('tukar').select('id,pemohon_id,mitra_id,hari,hari_balas,status').in('status',['mitra','spv','ok']).order('hari')
   ]);
   /* Keluar / ganti akun saat data masih dimuat: buang hasilnya, jangan isi lagi data orang sebelumnya */
@@ -857,7 +911,7 @@ function applyData(d){
 }
 function queueReload(){clearTimeout(cloud.reload);cloud.reload=setTimeout(()=>loadAll().catch(()=>{cloud.state='error';render()}),250)}
 /* Versi klien, dicatat lewat catat_buka (kolom privat.buka_app.versi) dan tampil di daftar Admin aplikasi */
-const APP_VERSI='v78';
+const APP_VERSI='v79';
 /* Q6: label jenis cuti hanya untuk tampilan. Nilai yang disimpan (cuti.jenis), rekap/Excel, dan HELP tetap nama asli dari jenis_cuti */
 const JENIS_LABEL={'Sidang/kwjban keanggt':'Sidang / kewajiban keanggotaan','Perkawinan Sdr Kandung':'Perkawinan saudara kandung','Perkawinan Sdr Ipar':'Perkawinan saudara ipar','Org tggn di rmh pkj wafat':'Orang serumah wafat','Sdr kandung pekerja wafat':'Saudara kandung pekerja wafat','Sdr ipar pekerja wafat':'Saudara ipar pekerja wafat','Mendampingi I/S/A Opname':'Mendampingi istri/suami/anak opname','Mengahadiri Wisuda I/S/A':'Menghadiri wisuda istri/suami/anak'};
 const jLabel=j=>JENIS_LABEL[j]||j;
@@ -1543,9 +1597,13 @@ function leaveActions(l){
     return `<span class="tag ok">Disetujui</span><button class="mini danger" data-act="cutibatal" data-v="${esc(l.id)}">Batalkan</button>`;
   }
   /* Cuti sendiri yang sudah disetujui: boleh dibatalkan sebelum hari pertama cuti, SPV dikabari */
+  /* v79 B: cuti sendiri (bukan dinas) yang disetujui dan masih punya hari mendatang bisa diubah jadi dinas */
+  const ubahD=v88Ada()&&l.st==='ok'&&store&&l.owner===cloud.uid&&l.b>ui.today&&l.a>=0&&!isDinas(l.jenis)&&!tanpaShift();
+  const ubahBtn=ubahD?`<button class="mini" data-act="cdinas" data-v="${esc(l.id)}">Ubah</button>${cloud.cd&&cloud.cd.id===l.id?cdLembar(l):''}`:'';
+  if(ubahD&&l.a<=ui.today)return `<span class="tag ok">Disetujui</span>${ubahBtn}`;
   if(l.st==='ok'&&store&&l.owner===cloud.uid&&l.a>ui.today){
     if(cloud.askCuti===l.id)return `<span class="small">Batalkan cuti ini? SPV akan dikabari. Batalkan juga di I-Am.</span><button class="mini danger" data-act="cutibatalya" data-v="${esc(l.id)}" ${cloud.busy?'disabled':''}>Ya, batalkan</button><button class="mini" data-act="cutibataltidak">Tidak</button>`;
-    return `<span class="tag ok">Disetujui</span><button class="mini danger" data-act="cutibatal" data-v="${esc(l.id)}">Batalkan</button>`;
+    return `<span class="tag ok">Disetujui</span>${ubahBtn}<button class="mini danger" data-act="cutibatal" data-v="${esc(l.id)}">Batalkan</button>`;
   }
   if(l.st!=='wait')return `<span class="tag ${l.st==='ok'?'ok':'gray'}">${l.st==='ok'?'Disetujui':'Ditolak'}</span>`;
   const b=cloud.busy?'disabled':'';
@@ -2289,7 +2347,7 @@ function adminCard(){
     :`<div class="acts">${lp===true&&!self?`<button class="mini" data-act="abaikanlupa" data-v="${x.pekerja_id}" ${cloud.busy?'disabled':''}>Abaikan</button>`:''}<button class="mini" data-act="gtanya" data-v="${x.pekerja_id}">${x.sudah_aktif?'Reset PIN':'Kode baru'}</button>${x.aktif&&lp!==true?`<button class="mini" data-act="gpindah" data-v="${x.pekerja_id}">${areaServer()?'Pindah':'Pindah shift'}</button>`:''}</div>`}${A.pindah===x.pekerja_id&&lem?v72Lembar(areaServer()?'Pindah':'Pindah shift',pindahNote(x),{tutup:'gpindahtidak'}):''}</div>`};
   const jabSel=`<select data-gadm="jab">${[['op','Operator'],['pm','Panelman'],['spv','SPV']].map(([v,l])=>`<option value="${v}" ${A.jab===v?'selected':''}>${l}</option>`).join('')}</select>`;
   return `${(me.jabatan!=='spv'||cloud.sub==='admin')&&cloud.newCode?codeCard():''}
-  <details class="fold" data-fold="admin" ${foldOpen('admin',false)?'open':''}><summary><span>Admin aplikasi <span class="small">· semua shift</span>${lupa.length?` <span class="tag bad">${lupa.length} lupa PIN</span>`:''}</span></summary>
+  <details class="fold p79" data-fold="admin" ${foldOpen('admin',false)?'open':''}>${head79(P79I.admin,'vi','Admin aplikasi','Anggota & kode aktivasi',lupa.length?`<span class="p79s warn">${lupa.length} minta PIN</span>`:'')}
   <section class="card foldcard"><div class="small">Buat kode aktivasi, reset PIN, dan tambah anggota untuk semua shift. Setiap tindakan tercatat, dan orangnya serta SPV shift itu dikabari.</div>
   ${cukupAdmin()}
   ${kabarVersiAdmin()}
@@ -2850,12 +2908,33 @@ async function saveFoto(data){
 }
 document.addEventListener('change',e=>{const t=e.target;if(!t.matches||!t.matches('input[data-foto]'))return;const f=t.files&&t.files[0];t.value='';if(!f)return;
   shrinkPhoto(f).then(saveFoto).catch(()=>{cloud.fotoMsg='File itu bukan foto yang bisa dibaca. Coba foto lain.';render()})});
+/* v79 Profil: kepala panel lipat (ikon, judul, keterangan, ringkasan di kanan, panah) */
+const P79I={akun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+  admin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg>',
+  atur:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h4"/></svg>',
+  tim:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg>'};
+const p79Chev='<svg class="p79c" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+const head79=(ic,cls,title,sub,sum)=>`<summary><span class="p79i ${cls||''}" aria-hidden="true">${ic||''}</span><span class="p79t"><b>${title}</b>${sub?`<small>${sub}</small>`:''}</span>${sum||''}${p79Chev}</summary>`;
+const rpPendek=n=>{const a=Math.abs(n||0),t=a>=1e6?(a/1e6).toLocaleString('id-ID',{maximumFractionDigits:1})+'jt':a>=1e3?(a/1e3).toLocaleString('id-ID',{maximumFractionDigits:1})+'rb':String(a);return (n<0?'-':'')+'Rp'+t};
+/* Ringkasan iuran bulan terakhir (sama dengan statusBulan) + status milik sendiri */
+function kasIuran(){const K=cloud.kas;if(!K||!cloud.me)return null;const T=kasTagihanLihat(),iur=T.filter(t=>t.jenis==='iuran');if(!iur.length)return null;
+  const bulan=iur.map(t=>t.bulan).sort().pop(),rows=K.anggota.filter(k=>k.aktif).map(k=>({k,t:iur.find(t=>t.bulan===bulan&&t.pekerja_id===k.pekerja_id)}));
+  const saya=iur.find(t=>t.bulan===bulan&&t.pekerja_id===cloud.me.id);
+  return {bulan,lunas:rows.filter(r=>r.t&&r.t.status==='lunas').length,n:rows.length,saya:saya?saya.status:null}}
+const kasTampil=()=>!!(store&&cloud.me&&cloud.me.shift==='A'&&cloud.kas&&kasMe());
 function profileCard(){
-  const me=cloud.people[cloud.uid]||cloud.me,years=yearOf(ui.today)===2026?[2026,2027]:[2027],has=!!cloud.foto[me.id];
-  return `<section class="card"><div class="who"><label class="avatar avpick" title="Ganti foto profil">${avatar(me.id,me.nama,62)}<span class="avcam" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13"><path d="M9 4h6l1.5 2H20a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3.5z" fill="currentColor"/><circle cx="12" cy="12.5" r="3.4" fill="var(--card)"/></svg></span><input type="file" accept="image/*" data-foto class="vh" aria-label="Ganti foto profil"></label><div><h2>${esc(me.nama)}</h2><div class="small">${SHIFTS.includes(me.shift)?`Shift ${esc(me.shift)} · ${ROLE[me.jabatan]}`:esc((AREA[areaKode(me)]||{nama:'Belum ditempatkan'}).nama)}${loginTxt()?` · ${loginTxt()}`:''}${cloud.idLogin?' <button class="mini" data-act="idsalin" aria-label="Salin ID login">Salin</button>':''}</div></div></div>
-  <div class="row" style="justify-content:flex-start;gap:8px"><label class="mini avbtn" ${cloud.fotoBusy?'aria-disabled="true"':''}>${cloud.fotoBusy?'Menyimpan…':has?'Ganti foto':'Pasang foto'}<input type="file" accept="image/*" data-foto class="vh"></label>${has?`<button class="mini danger" data-act="fotohapus" ${cloud.fotoBusy?'disabled':''}>Hapus foto</button>`:''}</div>
+  const me=cloud.people[cloud.uid]||cloud.me,years=yearOf(ui.today)===2026?[2026,2027]:[2027],has=!!cloud.foto[me.id],fo=!!cloud.fotoBuka;
+  const tiles=tanpaShift()?[]:years.map(y=>`<div class="t79"><small>Cuti ${y}</small><b>${Math.max(0,jatahThn(me,y)-usedDays(me.id,y))}</b><em>${years.length>1&&y===2026?'hari tersisa':'hari'}</em></div>`);
+  if(kasTampil()){const iu=kasIuran(),st=iu&&iu.saya;
+    tiles.push(`<button class="t79" data-act="kasbuka" aria-label="Buka panel Kas"><small>Kas Shift A</small><b class="rpb">${rpPendek(cloud.kas.sum.kas)}</b><em class="${st==='lunas'?'ok':st?'warn':''}">${st==='lunas'?'kamu lunas ›':st?'belum lunas ›':'lihat kas ›'}</em></button>`)}
+  const peran=SHIFTS.includes(me.shift)?`Shift ${esc(me.shift)} · ${ROLE[me.jabatan]}`:esc((AREA[areaKode(me)]||{nama:'Belum ditempatkan'}).nama);
+  const idc=cloud.idLogin?`<button class="chip79" data-act="idsalin" aria-label="Salin ID login">ID ${esc(fmtId(cloud.idLogin))} <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button>`:'';
+  const idNote=cloud.idLogin?(cloud.nomor===cloud.idLogin?'':'<div class="small">Masuk berikutnya pakai ID ini + PIN yang sama.</div>'):(loginTxt()?`<div class="small">${loginTxt()}</div>`:'');
+  return `<section class="hero79"><div class="who79"><label class="avatar avpick" title="Ganti foto profil">${avatar(me.id,me.nama,72)}<span class="avcam" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13"><path d="M9 4h6l1.5 2H20a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3.5z" fill="currentColor"/><circle cx="12" cy="12.5" r="3.4" fill="var(--card)"/></svg></span><input type="file" accept="image/*" data-foto class="vh" aria-label="Ganti foto profil"></label>
+  <div class="nm79"><h2>${esc(me.nama)}</h2><p>${peran}</p><div class="acts79">${idc}<button class="chip79 or ${fo?'on':''}" data-act="fotomenu" aria-expanded="${fo}">Foto <span class="ar" aria-hidden="true">▾</span></button></div>${idNote}</div></div>
+  ${fo?`<div class="foto79"><label class="chip79" ${cloud.fotoBusy?'aria-disabled="true"':''}>${cloud.fotoBusy?'Menyimpan…':has?'Ganti foto':'Pasang foto'}<input type="file" accept="image/*" data-foto class="vh"></label>${has?`<button class="chip79 del" data-act="fotohapus" ${cloud.fotoBusy?'disabled':''}>Hapus foto</button>`:''}</div>`:''}
   ${cloud.fotoMsg?`<div class="small" role="status">${esc(cloud.fotoMsg)}</div>`:''}
-  ${tanpaShift()?'':`<div class="quota">${years.map(y=>`<div><small>Sisa cuti ${y}</small><b>${Math.max(0,jatahThn(me,y)-usedDays(me.id,y))} hari</b></div>`).join('')}</div>`}</section>`;
+  ${tiles.length?`<div class="tiles79 n${tiles.length}${kasTampil()?' k':''}">${tiles.join('')}</div>`:''}</section>`;
 }
 /* Khusus admin: kirim tes notifikasi HP ke satu orang yang dipilih */
 cloud.tes={who:'',busy:false,msg:''};
@@ -2871,8 +2950,8 @@ function akunCard(){
   const push=cloud.push==='on'?'<span class="tag ok">Aktif</span>':cloud.push==='off'?'<button class="mini" data-act="push">Aktifkan</button>':`<span class="tag warn">${cloud.push==='blocked'?'Diblokir':'Belum bisa'}</span>`;
   const t=getTheme();
   /* v78 C: Akun jadi panel lipat paling atas; status notif tetap terbaca saat tertutup */
-  const notif=cloud.push==='on'?'<span class="small">· Notif aktif</span>':'<span class="tag warn">Notif mati</span>';
-  return `<details class="fold" data-fold="akun" ${foldOpen('akun',false)?'open':''}><summary><span>Akun ${notif}</span></summary><section class="card foldcard">
+  const notif=cloud.push==='on'?'<span class="tag ok">● Notif aktif</span>':'<span class="tag warn">Notif mati</span>';
+  return `<details class="fold p79" data-fold="akun" ${foldOpen('akun',false)?'open':''}>${head79(P79I.akun,'or','Akun','PIN, notifikasi, tema',notif)}<section class="card foldcard">
   <div class="row"><span>Notifikasi HP</span>${push}</div>${tesNotifAdmin()}
   <div class="row"><span>PIN masuk</span><button class="mini" data-act="pinbuka">${cloud.pinOpen?'Batal':'Ganti PIN'}</button></div>
   ${cloud.pinOpen?v72Lembar('Ganti PIN',`<label class="field">PIN lama<input type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" data-pin="lama" value="${esc(cloud.pin.lama||'')}"></label><label class="field">PIN baru (6 angka)<input type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" data-pin="a" value="${esc(cloud.pin.a)}"></label><label class="field">Ulangi PIN baru<input type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" data-pin="b" value="${esc(cloud.pin.b)}"></label><button class="btn" data-act="pinsimpan" ${cloud.busy?'disabled':''}>Simpan PIN</button>${cloud.pinMsg?`<div class="note" role="status">${esc(cloud.pinMsg)}</div>`:''}`,{tutup:'pinbuka',ok:'pinsimpan',okOff:cloud.busy,okLabel:'Simpan PIN'}):''}
@@ -3080,15 +3159,23 @@ function aturKas(){
       ${`<div class="row" style="justify-content:flex-start;gap:8px"><button class="mini" data-act="ktarif" data-v="${k.pekerja_id}">Ubah iuran</button>${spv?`<button class="mini ${k.bendahara?'danger':''}" data-act="kbend" data-v="${k.pekerja_id}.${k.bendahara?0:1}">${k.bendahara?'Lepas bendahara':'Jadikan bendahara'}</button>`:''}</div>`}
   </div></div>`}).join('')}</div></section></details>`;
 }
+/* v79: Kas, Iuran, dan Riwayat jadi satu panel bertab. Isi tiap tab memakai fungsi lama (tanpa lipatan luarnya) */
+const isiLipat=h=>h?h.replace(/^\s*<details class="fold"[^>]*>\s*<summary>[\s\S]*?<\/summary>/,'').replace(/<\/details>\s*$/,''):'';
+const KAS_TAB=['saldo','iuran','riwayat'];
 function kasCard(){
-  if(!store||!cloud.me||cloud.me.shift!=='A'||!cloud.kas||!kasMe())return '';
-  const K=cloud.kas,s=K.sum,put=K.putaran[0],low=s.saldo_awal&&s.kas<=500000;
-  return `<details class="fold" data-fold="kas" ${foldOpen('kas',false)?'open':''}><summary><span>Kas Shift A <span class="small">· saldo ${rp(s.kas)}</span></span></summary><section class="card foldcard">
-  <div class="ksaldo"><small>Saldo kas</small><b class="${s.kas<0?'neg':''}">${rp(s.kas)}</b><div class="small">Bulan ini masuk ${rp(s.masuk_bulan||0)} · keluar ${rp(s.keluar_bulan)}</div></div>
+  if(!kasTampil())return '';
+  const K=cloud.kas,s=K.sum,put=K.putaran[0],low=s.saldo_awal&&s.kas<=500000,iu=kasIuran();
+  const tab=KAS_TAB.includes(cloud.kasTab)?cloud.kasTab:'saldo',ti=KAS_TAB.indexOf(tab),g=cloud.kasGeser;cloud.kasGeser=null;
+  const bar=iu?`<div class="p79lr"><span>Iuran ${blnKas(iu.bulan)}</span><span><b style="color:var(--fg)">${iu.lunas}</b>/${iu.n} lunas</span></div><div class="p79bar"><i style="--v:${iu.n?(iu.lunas/iu.n).toFixed(3):0}"></i></div>`:'';
+  const isi=tab==='saldo'?`<div class="ksaldo"><small>Saldo kas</small><b class="${s.kas<0?'neg':''}">${rp(s.kas)}</b><div class="small">Bulan ini masuk ${rp(s.masuk_bulan||0)} · keluar ${rp(s.keluar_bulan)}</div></div>${bar}
   ${put?`<div class="note bad">Saldo sempat ${rp(put.saldo_saat)}. Semua anggota top up Rp100.000.${kasPeng()?` <button class="mini" data-act="ktopupbatal">Batalkan top up</button>`:''}</div>`:low?'<div class="note">Saldo di bawah Rp500.000.</div>':''}
   ${cloud.kasMsg?`<div class="note ok" role="status">${esc(cloud.kasMsg)}</div>`:''}
-  <h3 class="grp">Tagihan saya</h3>${tagihanSaya()}</section></details>
-  ${kasBend()?perluCek()+catatForm():''}${statusBulan()}${riwayatKas()}${kasPeng()?aturKas():''}`;
+  <h3 class="grp">Tagihan saya</h3>${tagihanSaya()}${kasBend()?perluCek()+catatForm():''}`
+    :tab==='iuran'?(isiLipat(statusBulan())||'<div class="small">Belum ada iuran.</div>')+(kasPeng()?aturKas():'')
+    :isiLipat(riwayatKas());
+  return `<details class="fold p79" data-fold="kas" ${foldOpen('kas',false)?'open':''}>${head79(MIC.kas,'or','Kas Shift A','Saldo, iuran, dan riwayat',iu?`<span class="p79s">${iu.lunas}/${iu.n} lunas</span>`:'')}
+  <div><div class="p79tabs" role="tablist" aria-label="Isi kas" style="--i:${ti}"><i class="ind" aria-hidden="true"></i>${[['saldo','Saldo'],['iuran','Iuran'],['riwayat','Riwayat']].map(([k,l])=>`<button role="tab" data-act="kastab" data-v="${k}" aria-selected="${k===tab}">${l}</button>`).join('')}</div>
+  <div class="p79k${g?' '+g:''}" role="tabpanel">${isi}</div></div></details>`;
 }
 /* Di tab Kabar: tagihan yang belum dibayar (dengan tombol lapor) dan, untuk bendahara, laporan yang menunggu konfirmasi */
 function kasKabar(){
@@ -3266,7 +3353,8 @@ function rotCard(){
   if(!rotIkut())return '';
   const k=Math.max(0,rotNow()),semua=!!cloud.rotSemua,dekat=(rotMulai(k+1)-new Date(2027,0,1+ui.today))/864e5<=7;
   const blok=(i,judul)=>`<div class="small" style="margin:10px 0 4px"><b>${judul}</b> · ${rotLabel(i)}</div>${rotTabel(i,true)}`;
-  return `<details class="fold" data-fold="rotasi" ${foldOpen('rotasi',false)?'open':''}><summary>Rotasi unit Shift ${ROT.shift}</summary><div class="foldbody">
+  const sisa=Math.max(0,Math.ceil((rotMulai(k+1)-new Date(2027,0,1+ui.today))/864e5));
+  return `<details class="fold p79" data-fold="rotasi" ${foldOpen('rotasi',false)?'open':''}>${head79(MIC.rotasi,'te','Rotasi unit',`Shift ${ROT.shift} · ${rotLabel(k)}`,`<span class="p79s">${sisa} hr lagi</span>`)}<div class="foldbody">
   ${blok(k,'Periode ini')}${dekat||semua?blok(k+1,'Berikutnya'):''}
   ${semua?[2,3,4,5,6].map(i=>blok(k+i,'Periode '+(i+1))).join(''):''}
   <button class="mini" style="margin-top:10px" data-act="rotsemua">${semua?'Tutup jadwal lengkap':'Lihat jadwal lengkap 14 bulan'}</button></div></details>`;
@@ -3310,9 +3398,12 @@ function aturanLembur(){
 function pageAtur(){
   if(!store||!cloud.me)return renderAturan();
   if(ui2()&&cloud.sub){const sp=subPage();if(sp)return sp}
-  return `<header><h1>Profil</h1>${syncBadge()}</header>${profileCard()}${profLipat()}${akunCard()}${v73DemoPilih()}${rotCard()}${kasCard()}${ui2()?profilNav():extraAtur()+adminCard()}
-  <details class="fold" data-fold="atur" ${cloud.aturOpen?'open':''}><summary>Aturan shift</summary><div class="foldbody">${aturanBody()}${aturanLembur()}</div></details>
-  ${cloud.outAsk?`<section class="card"><b>Keluar dari akun ini?</b><div class="row"><button class="mini" data-act="keluarbatal">Batal</button><button class="mini danger" data-act="logout">Ya, keluar</button></div></section>`:'<button class="btn" style="background:var(--red-bg);color:var(--red)" data-act="keluar">Keluar</button>'}`;
+  /* v79: Akun dan Kas sebagai kartu sendiri, lalu grup LAINNYA (Rotasi, Kelola/Admin sesuai peran, Aturan) */
+  const pl=profLipat(); /* Uji v79: muat lipatan per akun sebelum Rotasi/Aturan/Admin dirender */
+  const lain=`${rotCard()}${ui2()?profilNav79():extraAtur()+adminCard()}<details class="fold p79" data-fold="aturp" ${foldOpen('aturp',false)?'open':''}>${head79(P79I.atur,'','Aturan shift','Logika cek cuti & lembur','')}<div class="foldbody">${aturanBody()}${aturanLembur()}</div></details>`;
+  return `<header><h1>Profil</h1>${syncBadge()}</header>${profileCard()}${pl}${akunCard()}${v73DemoPilih()}${kasCard()}
+  <div class="sec79">LAINNYA</div><div class="lain79">${lain}</div>
+  ${cloud.outAsk?`<section class="card keluar79" style="flex-direction:column;align-items:stretch"><b>Keluar dari akun ini?</b><div class="row"><button class="mini" data-act="keluarbatal">Batal</button><button class="mini danger" data-act="logout">Ya, keluar</button></div></section>`:'<button class="btn keluar79" style="background:var(--red-bg);color:var(--red)" data-act="keluar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg>Keluar</button>'}`;
 }
 async function savePin(){
   const {lama,a,b}=cloud.pin;
@@ -3337,8 +3428,10 @@ function profilAct(a,v){
 }
 document.addEventListener('input',e=>{const t=e.target.closest('input[data-pin]');if(t)cloud.pin[t.dataset.pin]=t.value});
 document.addEventListener('toggle',e=>{if(e.target.matches&&e.target.matches('details[data-fold]')){const k=e.target.dataset.fold;if(k==='atur')cloud.aturOpen=e.target.open;else{cloud.folds[k]=e.target.open;profSimpan(k,e.target.open)}}},true);
+/* v79: panel yang baru dibuka memudar + turun 8 px (hanya opacity/transform; tinggi langsung) */
+document.addEventListener('click',e=>{const sm=e.target.closest&&e.target.closest('details.p79>summary');if(!sm)return;const d=sm.parentElement;if(!d.open){d.classList.add('p79anim');setTimeout(()=>d.classList.remove('p79anim'),400)}},true);
 /* v78 C: panel lipat Profil tertutup saat dibuka; HP mengingat buka/tutup per akun (kunci memuat id akun) */
-const PROF_LIPAT=['akun','rotasi','kas','kstatus','kriwayat','katur','admin','admriw'],PROF_KEY='beregu_lipat_';
+const PROF_LIPAT=['akun','rotasi','kas','kstatus','kriwayat','katur','admin','admriw','aturp'],PROF_KEY='beregu_lipat_';
 let profMuat=null;
 function profLipat(){const id=cloud.me&&cloud.me.id;if(!id||profMuat===id)return '';profMuat=id;
   let m={};try{m=JSON.parse(localStorage.getItem(PROF_KEY+id)||'{}')||{}}catch(e){}
@@ -3473,6 +3566,12 @@ document.addEventListener('toggle',e=>{const d=e.target;if(!(d.matches&&d.matche
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('details.more .menu [data-act]'))histBuang()},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cloud.sheet){sheetTutup();render()}});
 /* Profil SPV: Kelola Shift dan Admin aplikasi pindah ke halaman sendiri */
+function profilNav79(){
+  const me=cloud.me,rows=[];
+  if(extraAtur())rows.push(`<button class="p79nav" data-act="sub" data-v="kelola"><span class="p79i or" aria-hidden="true">${P79I.tim}</span><span class="p79t"><b>Kelola Shift ${esc(me.shift)}</b><small>Anggota, akun, urutan lembur</small></span><span class="l1c" aria-hidden="true">›</span></button>`);
+  if(cloud.admin&&cloud.me){const n=(cloud.lupa||[]).length;rows.push(`<button class="p79nav" data-act="sub" data-v="admin"><span class="p79i vi" aria-hidden="true">${P79I.admin}</span><span class="p79t"><b>Admin aplikasi</b><small>Anggota & kode aktivasi</small></span>${n?`<span class="p79s warn">${n} minta PIN</span>`:''}<span class="l1c" aria-hidden="true">›</span></button>`)}
+  return rows.join('');
+}
 function profilNav(){
   const me=cloud.me,rows=[];
   if(extraAtur())rows.push(l1('kelola',`Kelola Shift ${me.shift}`,'Anggota, akun, urutan lembur','','sub'));
@@ -3543,6 +3642,44 @@ function v72Astro(x){const c=cls(x);return `<span class="v72astro a-${c}" aria-h
    Isi formulir tidak diubah; tombol berlabel di dalam tetap ada supaya jelas. Pesan galat (cloud.msg) ikut tampil di lembar. */
 /* lembar Tambah anggota tertutup sendiri begitu kode baru muncul (alur tambah v71 tidak diubah) */
 function v72TbBuka(k){if(v72.tb!==k)return false;if(cloud.newCode&&cloud.newCode!==v72.tbKode){v72.tb=null;return false}return true}
+/* v79 B: ubah cuti yang disetujui jadi Dinas Luar/Pelatihan. Server v88 (ubah_cuti_jadi_dinas); tanpa v88 = pesan rapi */
+const jNama=x=>typeof x==='string'?x:(x&&x.nama)||'';
+/* Deteksi v88 tanpa panggilan tambahan: kolom jenis_cuti.jadi_dinas hanya ada sesudah v88 dipasang. Tanpa v88 tombol Ubah disembunyikan.
+   Mode contoh hanya menampilkannya dengan ?v88=1 (untuk Uji). */
+const V88_UJI=/[?&]v88=1\b/.test(location.search);
+const v88Ada=()=>store&&store.demo?V88_UJI:(cloud.jenis||[]).some(j=>j&&typeof j==='object'&&'jadi_dinas' in j);
+const dinasOpts=()=>{const js=cloud.jenis||[];const a=js.some(j=>j&&typeof j==='object'&&'jadi_dinas' in j)?js.filter(j=>j.jadi_dinas).map(jNama):js.map(jNama).filter(n=>n&&isDinas(n));return a.length?a:['Dinas Luar','Pelatihan']};
+function cdHari(l){const out=[],me=cloud.me;
+  for(let d=l.a-2;d<=l.b+2;d++){const asli=d>=l.a&&d<=l.b,lain=!asli&&db.leaves.some(o=>o.owner===l.owner&&o.id!==l.id&&o.st!=='no'&&d>=o.a&&d<=o.b);
+    const kunci=d<=ui.today||d<0;if(!asli&&(kunci||lain))continue;out.push({d,asli,kunci})}
+  return out}
+function cdLembar(l){const C=cloud.cd,H=cdHari(l),opt=dinasOpts();if(!C.jenis||!opt.includes(C.jenis))C.jenis=opt[0];
+  const pil=d=>C.pilih[d]||(d>=l.a&&d<=l.b?'cuti':'');
+  const nT=H.filter(h=>pil(h.d)==='cuti').length,nD=H.filter(h=>pil(h.d)==='dinas').length,nB=H.filter(h=>h.asli&&pil(h.d)==='batal').length;
+  const kembali=H.filter(h=>h.asli&&pil(h.d)!=='cuti'&&potong(l.jenis)&&duty(l.sh||cloud.me.shift,h.d)!=='-'&&!liburNas(h.d)).length;
+  const baris=H.map(h=>{const v=pil(h.d),seg=h.asli?[['cuti','Cuti'],['dinas','Dinas'],['batal','Batal']]:[['','–'],['dinas','Dinas']];
+    return `<div class="row" style="gap:8px;align-items:center"><span style="flex:1;min-width:0"><b>${fmtS(h.d)}</b><span class="small"> · ${h.asli?'cuti':'perjalanan'}${duty(l.sh||cloud.me.shift,h.d)==='-'?' · libur':''}</span></span>${h.kunci?'<span class="small">tetap cuti</span>':`<div class="seg" role="group" aria-label="${esc(fmtS(h.d))}">${seg.map(([k,t])=>`<button class="${v===k?'on':''}" aria-pressed="${v===k}" data-act="cdpilih" data-v="${h.d}.${k||'x'}">${t}</button>`).join('')}</div>`}</div>`}).join('');
+  return v72Lembar('Ubah cuti jadi dinas',`<div class="small">Pilih hari yang tetap cuti dan hari yang jadi dinas. Hari perjalanan boleh ditambah (2 hari sebelum/sesudah). Hari yang dibatalkan, jatahnya kembali. SPV Shift ${esc(l.sh||cloud.me.shift)} dikabari. Dinas langsung tercatat.</div>
+  <label class="field">Jenis dinas<select data-cdjenis>${opt.map(o=>`<option ${o===C.jenis?'selected':''}>${esc(o)}</option>`).join('')}</select></label>
+  <div class="list" style="display:flex;flex-direction:column;gap:8px">${baris}</div>
+  <div class="note">${nT} hari tetap cuti · ${nD} hari dinas${nB?` · ${nB} hari batal`:''}${kembali?` · jatah kembali ${kembali} hari`:''}. Jangan lupa ubah juga di I-Am.</div>
+  <div class="row"><button class="mini ghost" data-act="cdtutup">Batal</button><button class="mini" data-act="cdsimpan" data-v="${esc(l.id)}" ${!nD||cloud.busy?'disabled':''}>${cloud.busy?'Menyimpan…':'Simpan'}</button></div>`,{tutup:'cdtutup',ok:'cdsimpan',okV:esc(l.id),okOff:!nD||cloud.busy,okLabel:'Simpan'})}
+document.addEventListener('change',e=>{const t=e.target.closest&&e.target.closest('select[data-cdjenis]');if(t&&cloud.cd){cloud.cd.jenis=t.value}});
+function cdAct(a,v){
+  if(a==='cdinas'){cloud.cd={id:v,pilih:{},jenis:''};cloud.msg='';render();return true}
+  if(a==='cdtutup'){cloud.cd=null;cloud.msg='';render();return true}
+  if(a==='cdpilih'){if(!cloud.cd)return true;const [d,k]=String(v).split('.');cloud.cd.pilih[+d]=k==='x'?'':k;render();return true}
+  if(a==='cdsimpan'){const C=cloud.cd,l=C&&db.leaves.find(x=>String(x.id)===String(v));if(!l)return true;
+    const H=cdHari(l),pil=d=>C.pilih[d]||(d>=l.a&&d<=l.b?'cuti':''),tetap=H.filter(h=>pil(h.d)==='cuti').map(h=>h.d),dinas=H.filter(h=>pil(h.d)==='dinas').map(h=>h.d);
+    if(!dinas.length)return true;const jenis=C.jenis||dinasOpts()[0];let hasil='';
+    if(store&&store.demo){const runs=a=>a.reduce((r,d)=>{const t=r[r.length-1];if(t&&t[1]===d-1)t[1]=d;else r.push([d,d]);return r},[]);
+      db.leaves=db.leaves.filter(x=>x.id!==l.id);
+      runs(tetap).forEach(([x,y],i)=>db.leaves.push({...l,id:l.id+'t'+i,a:x,b:y}));
+      runs(dinas).forEach(([x,y],i)=>db.leaves.push({...l,id:l.id+'d'+i,a:x,b:y,jenis}));
+      cloud.cd=null;okToast('Cuti diubah (contoh)',`${tetap.length} hari cuti · ${dinas.length} hari ${jenis.toLowerCase()}`);render();return true}
+    guarded(async()=>{const r=await sb.rpc('ubah_cuti_jadi_dinas',{p_id:l.id,p_tetap:tetap,p_dinas:dinas,p_jenis:jenis});
+      need(r);hasil=r.data||''}).then(ok=>{if(ok){cloud.cd=null;okToast('Cuti diubah jadi dinas',hasil)}render()});return true}
+  return false}
 function v72Lembar(judul,isi,o){
   const ok=o.ok?`<button class="v72cb ok" data-act="${o.ok}"${o.okV?` data-v="${o.okV}"`:''} ${o.okOff?'disabled':''} aria-label="${esc(o.okLabel||'Simpan')}">✓</button>`:'<span class="v72cb kosong"></span>';
   return `<div class="sheetbg" data-act="${o.tutup}"></div><div class="sheet v72lembar" role="dialog" aria-modal="true" aria-label="${esc(judul)}">
@@ -3763,6 +3900,10 @@ function extraAct(a,v){
     (async()=>{try{if(store&&store.demo){f.msg=`Mode contoh: di aplikasi asli, tes dikirim ke HP ${nm}.`}else{const r=await sb.rpc('admin_tes_notifikasi',{p_pekerja:f.who});
       f.msg=r.error?errText(r.error):r.data>0?`Terkirim ke ${r.data} HP milik ${nm}. Tanyakan apakah muncul.`:`${nm} belum mengaktifkan notifikasi HP (Profil, Aktifkan).`}}catch(e){f.msg='Tes gagal dikirim. Periksa koneksi.'}f.busy=false;render()})();return true}
   if(a==='fotohapus'){saveFoto(null);return true}
+  /* v79 Profil */
+  if(a==='fotomenu'){cloud.fotoBuka=!cloud.fotoBuka;render();return true}
+  if(a==='kastab'){const lama=KAS_TAB.indexOf(cloud.kasTab||'saldo'),baru=KAS_TAB.indexOf(v);if(baru<0||baru===lama)return true;cloud.kasGeser=baru>lama?'gk':'gi';cloud.kasTab=v;render();return true}
+  if(a==='kasbuka'){cloud.folds.kas=true;profSimpan('kas',true);cloud.kasTab='saldo';render();const d=document.querySelector('details[data-fold="kas"]');if(d){d.classList.add('p79anim');setTimeout(()=>d.classList.remove('p79anim'),400);d.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}return true}
   if(a==='rotsemua'){cloud.rotSemua=!cloud.rotSemua;render();return true}
   if(a==='ganti'){cloud.edit[v]=true;render();return true}
   if(a==='gantibatal'){delete cloud.edit[v];delete cloud.pick[v];render();return true}
@@ -3774,6 +3915,7 @@ function extraAct(a,v){
     if(!p)return true;
     cloud.admin=false;cloud.me=p;cloud.uid=p.id;cloud.notif=op?(cloud.nbox[p.id]=cloud.nbox[p.id]||[]):cloud.nbox[v];cloud.msg='';cloud.formOpen=false;cloud.ll.open=false;cloud.cc&&(cloud.cc.open=false);
     Object.assign(ui,{view:v,last:v});Object.assign(ui.f,{sh:v,role:p.jabatan,name:p.nama});demoSync();render();return true}
+  if(cdAct(a,v))return true;
   if(a==='cutibatal'){cloud.askCuti=v;render();return true}
   if(a==='cutibataltidak'){cloud.askCuti=null;render();return true}
   if(a==='cutibatalya'){cloud.askCuti=null;guarded(async()=>need(await sb.rpc('batalkan_cuti',{p_id:v})));return true}
