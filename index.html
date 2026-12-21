@@ -699,7 +699,7 @@ table.urut th.j4,table.urut th.j8{border-bottom:1px solid var(--line)}
 html.nf .v72fab{bottom:calc(70px + env(safe-area-inset-bottom,0px))}html.nf .v72menu{bottom:calc(148px + env(safe-area-inset-bottom,0px))}
 
 .v72fab[hidden]{display:none}
-body[data-tab="login"] .v72fab,body[data-tab="login"] #v72menuwrap{display:none}
+body[data-tab="login"] .v72fab,body[data-tab="login"] #v72menuwrap,body[data-tab="login"] #v80sheet{display:none}
 /* layar sempit: tab tidak boleh menyusut di bawah aturan dasar .tabs[data-n="5"] button{min-width:0}.
    <360 px (mis. 320): 5 tab x 48 + tombol 64 tidak muat -> tab 44 px lebar x 52 px tinggi, label tab aktif disembunyikan visual (aria-label tetap). */
 .tabs[data-n] button{min-width:48px}
@@ -740,6 +740,8 @@ button.mini[data-act="ganti"]{white-space:nowrap}
 .t79 b{font-size:26px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}.t79 b.rpb{font-size:19px;line-height:1.4;white-space:nowrap}
 .t79 em{font-style:normal;font-size:11.5px;color:var(--mute)}.t79 em.ok{color:var(--green);font-weight:600}.t79 em.warn{color:var(--amber);font-weight:600}
 button.t79{cursor:pointer}button.t79:active{transform:scale(.97)}
+.t79.t79b{gap:4px}.t79hit{display:flex;flex-direction:column;gap:1px;text-align:left;width:100%;padding:0;min-width:0}
+.t79q{align-self:flex-start;margin-top:2px;min-height:24px;padding:0 9px;border-radius:999px;background:var(--amber-bg);color:var(--amber);font-size:11.5px;font-weight:700;white-space:nowrap}
 .fold.p79{background:var(--card);border-radius:22px;margin-top:12px}
 .fold.p79>summary{background:transparent;border-radius:22px;padding:12px 16px;min-height:64px;justify-content:flex-start;gap:12px;font-size:inherit;font-weight:inherit}
 .fold.p79[open]>summary{border-radius:22px;padding-bottom:12px}
@@ -775,6 +777,45 @@ button.t79{cursor:pointer}button.t79:active{transform:scale(.97)}
 @keyframes p79ki{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
 @keyframes p79bar{from{transform:scaleX(0)}}
 @media (prefers-reduced-motion:reduce){.foto79,.fold.p79.p79anim>:not(summary),.p79k.gk,.p79k.gi,.p79bar i{animation:none!important}.p79c,.p79tabs .ind,.chip79 .ar{transition:none!important}}
+/* v80: Kas iuran dua bagian (segmen A) + tombol Tunai bendahara */
+:root{--k80b:#1F2860}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--k80b:#8FD3FF}}
+:root[data-theme="dark"]{--k80b:#8FD3FF}
+.k80seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);border-radius:14px;padding:4px}
+.k80seg button{border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;text-align:left;min-width:0;color:var(--mute)}
+.k80seg button[aria-selected="true"]{background:var(--card);color:var(--fg);box-shadow:0 1px 4px rgba(0,0,0,.16)}
+.k80seg .k80h{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:700;line-height:1.2;flex-wrap:wrap}
+.k80seg small{font-size:11.5px;color:var(--mute);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.k80dot{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;border-radius:999px;font-size:11px;font-weight:800;line-height:1;background:var(--fill);color:var(--mute);font-variant-numeric:tabular-nums}
+.k80dot.ada{background:var(--red);color:#fff}
+.k80box{display:flex;flex-direction:column;gap:10px;background:var(--bg);border-radius:16px;padding:12px}
+.k80bar{height:6px;border-radius:3px;background:var(--fill);overflow:hidden;display:flex}
+.k80bar i{display:block;height:100%}
+.k80bar .g,.k80leg i.g{background:var(--teal)}.k80bar .b,.k80leg i.b{background:var(--k80b)}.k80bar .o,.k80leg i.o{background:var(--amber)}
+.k80leg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mute)}
+.k80leg span{display:inline-flex;align-items:center;gap:5px}.k80leg i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.k80lbl{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--mute);text-transform:uppercase;margin-top:2px}
+.k80li{display:flex;align-items:center;gap:9px;padding:9px 0;border-top:1px solid var(--line);min-width:0}
+.k80li:first-child{border-top:0;padding-top:2px}
+.k80av{width:30px;height:30px;border-radius:50%;background:var(--fill);color:var(--mute);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none}
+.k80av.me{background:var(--amber-bg);color:var(--amber);box-shadow:inset 0 0 0 1.5px var(--amber)}
+.k80tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.k80tx b{font-size:14px;font-weight:700;overflow-wrap:anywhere}
+.k80tx small{font-size:12px;color:var(--mute);overflow-wrap:anywhere}
+.k80act{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+.k80btn{min-height:30px;padding:0 12px;border-radius:999px;background:var(--amber-bg);color:var(--amber);font-size:12.5px;font-weight:700;white-space:nowrap}
+.k80lunas{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.k80lunas>summary{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;list-style:none}
+.k80lunas>summary::-webkit-details-marker{display:none}
+.k80lunas>summary .k80ltx{flex:1;min-width:0;display:flex;flex-direction:column}
+.k80lunas>summary .k80ltx b{font-size:13.5px;font-weight:700}
+.k80lunas>summary .k80ltx small{font-size:12px;color:var(--mute)}
+.k80lunas>summary .k80ch{color:var(--mute);font-size:12px;flex:none;transition:transform .2s}
+.k80lunas[open]>summary .k80ch{transform:rotate(180deg)}
+.k80stack{display:flex;flex:none}
+.k80stack span{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;background:var(--green-bg);color:var(--green);border:2px solid var(--card);margin-left:-7px}
+.k80stack span:first-child{margin-left:0}
+.k80lunas>.k80llist{padding:0 12px 8px;border-top:1px solid var(--line)}
 </style></head><body>
 <div class="shell"><aside class="sky" id="sky" aria-label="Status shift"></aside><main class="wrap" id="app"></main></div>
 <nav class="tabs" id="tabs" aria-label="Menu utama"></nav>
@@ -855,8 +896,35 @@ async function ambilPekerja(){const K='id,nama,shift,jabatan,aktif,jatah_cuti,ja
 async function ambilCuti(){const r=await sb.from('cuti').select(CUTI_KOL+',shift').order('hari_mulai');
   if(r&&r.error&&/shift/i.test(r.error.message||''))return await sb.from('cuti').select(CUTI_KOL).order('hari_mulai');
   return r}
-async function loadAll(ulang){
+/* v80: satu putaran token saja (perbaikan logout ganda iPhone).
+   getSession() memutar sendiri bila kedaluwarsa (digabung oleh pustaka); putar manual hanya bila token masih sama
+   dengan yang ditolak, dan selalu memakai sesi itu sebagai argumen agar __loadSession() tidak memutar dua kali. */
+function tokenTersimpan(){
+  try{for(const k of Object.keys(localStorage)){if(!/^sb-.*-auth-token$/.test(k))continue;
+    const o=JSON.parse(localStorage.getItem(k));if(o&&o.access_token)return o.access_token}}catch(e){}
+  return null;
+}
+let segarJalan=null;
+async function segarkanSekali(tokenDitolak){
+  if(segarJalan)return segarJalan;
+  const awal=tokenDitolak||tokenTersimpan();
+  segarJalan=(async()=>{
+    const g=await sb.auth.getSession().catch(()=>null);const s=g&&g.data&&g.data.session;if(!s)return null;
+    if(awal&&s.access_token!==awal)return s;
+    const r=await sb.auth.refreshSession(s).catch(()=>null);
+    return r&&!r.error&&r.data?r.data.session:null;
+  })().finally(()=>{segarJalan=null});
+  return segarJalan;
+}
+async function loadAll(ulang,tungguKas){
   const u=cloud.userId;
+  /* v80: saat online, pulihkan sesi dulu lewat getSession() agar 10 kueri memakai token segar dan 401 jarang terjadi */
+  let tok=tokenTersimpan();
+  if(!ulang&&!(store&&store.demo)&&navigator.onLine!==false){
+    const gs=await batasWaktu(sb.auth.getSession().catch(()=>null),3000);
+    if(cloud.userId!==u)return;
+    if(gs&&gs.data&&gs.data.session&&gs.data.session.access_token)tok=gs.data.session.access_token;
+  }
   const [p,c,r,b,n,q,h,hs,jc,tk]=await Promise.all([
     ambilPekerja(),
     ambilCuti(),
@@ -871,9 +939,9 @@ async function loadAll(ulang){
   ]);
   /* Keluar / ganti akun saat data masih dimuat: buang hasilnya, jangan isi lagi data orang sebelumnya */
   if(cloud.userId!==u)return;
-  /* v78 D: token kedaluwarsa -> segarkan sesi sekali lalu muat ulang, sebelum jatuh ke data simpanan/minta masuk */
+  /* v80: token kedaluwarsa -> segarkan sesi SEKALI lewat segarkanSekali() lalu muat ulang */
   if(!ulang&&!(store&&store.demo)&&[p,c,r,b,n,q,h,hs,jc,tk].some(x=>x.error&&tokenBasi(x.error))){
-    const rs=await sb.auth.refreshSession().catch(()=>null);if(cloud.userId!==u)return;if(rs&&!rs.error&&rs.data&&rs.data.session)return loadAll(true)}
+    const s=await segarkanSekali(tok);if(cloud.userId!==u)return;if(s)return loadAll(true,tungguKas)}
   if([p,c,r,b,n,q,h,hs,jc,tk].some(x=>x.error)){if(!restoreCache())cloud.state='error';render();return}
   const all={p:p.data,c:c.data,r:r.data,b:b.data,n:n.data,q:q.data,h:h.data,hs:hs.data,j:jc.data,t:tk.data};
   saveCache(all);applyData(all);
@@ -888,7 +956,8 @@ async function loadAll(ulang){
   {const u=cloud.userId;try{sb.rpc('area_lain_terisi').then(r=>{if(cloud.userId!==u||!r||r.error)return;const v=r.data===true;if(v!==!!cloud.areaLainTerisi){cloud.areaLainTerisi=v;render()}},()=>{})}catch(e){}
     try{sb.rpc('nama_pindahan').then(r=>{if(cloud.userId!==u||!r||r.error||!Array.isArray(r.data))return;const m={};r.data.forEach(x=>{if(x&&x.id)m[x.id]=x.nama});cloud.namaLama=m;render()},()=>{})}catch(e){}}
   {const u=cloud.userId;try{sb.rpc('id_login_saya').then(r=>{if(cloud.userId!==u||!r||r.error)return;const v=r.data||null;if(v!==cloud.idLogin){cloud.idLogin=v;render()}},()=>{})}catch(e){}}
-  loadKas().then(()=>{if(cloud.kas)render()}).catch(()=>{});
+  const kp=loadKas().then(()=>{if(cloud.kas)render()}).catch(()=>{});
+  if(tungguKas)await kp;
 }
 /* Simpan data terakhir di HP supaya jadwal tetap terbuka tanpa sinyal */
 const CACHE_KEY='kawan-shift-data';
@@ -911,7 +980,7 @@ function applyData(d){
 }
 function queueReload(){clearTimeout(cloud.reload);cloud.reload=setTimeout(()=>loadAll().catch(()=>{cloud.state='error';render()}),250)}
 /* Versi klien, dicatat lewat catat_buka (kolom privat.buka_app.versi) dan tampil di daftar Admin aplikasi */
-const APP_VERSI='v79';
+const APP_VERSI='v80';
 /* Q6: label jenis cuti hanya untuk tampilan. Nilai yang disimpan (cuti.jenis), rekap/Excel, dan HELP tetap nama asli dari jenis_cuti */
 const JENIS_LABEL={'Sidang/kwjban keanggt':'Sidang / kewajiban keanggotaan','Perkawinan Sdr Kandung':'Perkawinan saudara kandung','Perkawinan Sdr Ipar':'Perkawinan saudara ipar','Org tggn di rmh pkj wafat':'Orang serumah wafat','Sdr kandung pekerja wafat':'Saudara kandung pekerja wafat','Sdr ipar pekerja wafat':'Saudara ipar pekerja wafat','Mendampingi I/S/A Opname':'Mendampingi istri/suami/anak opname','Mengahadiri Wisuda I/S/A':'Menghadiri wisuda istri/suami/anak'};
 const jLabel=j=>JENIS_LABEL[j]||j;
@@ -946,7 +1015,9 @@ function bersihkanSesi(){
   cloud.cc={open:false,who:[],jenis:'Istirahat Tahunan',a:'',b:'',done:''};
   cloud.form={tgl:'',asal:'',jam:'16.00–20.00',jab:'op'};
   cloud.add={nama:'',jab:'op'};
-  if(cloud.kf)cloud.kf={lapor:null,tolak:null,catat:{arah:'keluar',kat:'makan',nom:'',ket:'',tgl:'',file:null,fname:''},tarif:null};
+  if(cloud.kf)cloud.kf={lapor:null,tolak:null,tunai:null,catat:{arah:'keluar',kat:'makan',nom:'',ket:'',tgl:'',file:null,fname:''},tarif:null};
+  if(typeof v72!=='undefined'){v72.kcBuka=false;v72.tb=null;v72.menu=false}
+  const s80=document.getElementById('v80sheet');if(s80)s80.remove();
   try{Object.keys(localStorage).forEach(k=>{if(k==='beregu-wa-draft'||k.startsWith('beregu-qprev-'))localStorage.removeItem(k)})}catch(e){}
 }
 /* v65: buka app tanpa sinyal saat token sudah kedaluwarsa -> supabase-js memberi sesi null tapi sesi tetap tersimpan
@@ -1149,9 +1220,13 @@ function startDemo(role){
    const tarif={s2:t15,s1:t15,s3:t15,p4:t14,p5:t13,p6:t14,o8:t11,o7:t11,o10:{...t11,prl:10},o12:T(10000,2000,8000,5000,50000,50000,70000,9),o13:t11,o11:t11,o9:t11,o14:T(15000,5000,10000,10000,35000,0,0,10),o15:T(10000,2000,8000,5000,35000,0,0,9)};
    const ids=Object.keys(tarif),tot=k=>POS_KAS.reduce((s,[p])=>s+k[p],0),day=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
    const st={o7:'lunas',o11:'lunas',o9:'lunas',o14:'lunas',o8:'lapor',s3:'lapor',p5:'tolak'};
+   const stTop={o7:'lunas',o11:'lunas',o14:'lunas',s1:'lunas',p4:'lunas',p6:'lunas',o13:'lunas',o15:'lunas',o8:'lapor',p5:'tolak'};
    const anggota=ids.map((id,i)=>({pekerja_id:id,...tarif[id],bendahara:id==='o14',aktif:true,urut:i+1}));
-   const tagihan=ids.map(id=>{const s=st[id]||'belum',k=tarif[id],n=tot(k);const r={};POS_KAS.forEach(([p])=>r[p]=k[p]);
-     return {id:'k'+id,bulan:'2026-12-01',pekerja_id:id,jenis:'iuran',nominal:n,rincian:r,status:s,nominal_lapor:s==='lapor'&&id==='o8'?320000:n,bukti:s==='belum'?null:'demo/'+id+'.jpg',lapor_at:day(1),konfirmasi_at:s==='lunas'?day(1):null,catatan:s==='tolak'?'Nominal di rekening belum masuk':null,dibuat_at:day(2)}});
+   const tagIur=ids.map(id=>{const s=st[id]||'belum',k=tarif[id],n=tot(k),krg=id==='o12';const r={};POS_KAS.forEach(([p])=>r[p]=k[p]);
+     return {id:'k'+id,bulan:'2026-12-01',pekerja_id:id,jenis:'iuran',nominal:krg?n-150000:n,terbayar:krg?150000:0,rincian:r,status:s,nominal_lapor:s==='lapor'&&id==='o8'?320000:n,bukti:s==='belum'?null:'demo/'+id+'.jpg',lapor_at:day(1),konfirmasi_at:s==='lunas'?day(1):null,catatan:s==='tolak'?'Nominal di rekening belum masuk':null,dibuat_at:day(2)}});
+   const tagTop=ids.map(id=>{const s=stTop[id]||'belum';
+     return {id:'kt'+id,bulan:'2026-12-01',putaran_id:'put1',pekerja_id:id,jenis:'topup',nominal:100000,terbayar:0,status:s,nominal_lapor:100000,bukti:s==='belum'?null:'demo/top-'+id+'.jpg',lapor_at:day(1),konfirmasi_at:s==='lunas'?day(1):null,catatan:s==='tolak'?'Bukti belum terbaca':null,dibuat_at:day(1)}});
+   const tagihan=[...tagIur,...tagTop];
    const transaksi=[{id:'x1',tanggal:day(0),arah:'keluar',pos:'kas',kategori:'makan',nominal:230000,keterangan:'Rames 12 bungkus',bukti:'demo/nota.jpg'},
      {id:'x2',tanggal:day(1),arah:'keluar',pos:'kas',kategori:'makan',nominal:150000,keterangan:'Kopi dan gorengan'},
      {id:'x3',tanggal:day(1),arah:'masuk',pos:'kas',kategori:'iuran',nominal:460000,keterangan:'Iuran Desember 2026 Bagas Pratomo',tagihan_id:'ko9'},
@@ -1159,8 +1234,8 @@ function startDemo(role){
      {id:'x5',tanggal:day(3),arah:'keluar',pos:'kas',kategori:'setoran',nominal:925000,keterangan:'Setoran Paguyuban November'},
      {id:'x6',tanggal:'2026-10-30',arah:'keluar',pos:'kas',kategori:'makan',nominal:210000,keterangan:'Rames'},
      {id:'x7',tanggal:'2026-10-29',arah:'masuk',pos:'kas',kategori:'saldo_awal',nominal:444000,keterangan:'Saldo akhir September'}];
-   cloud.kas={anggota,tagihan,transaksi,putaran:[],sum:{kas:1428500,titipan:0,masuk_bulan:2025000,keluar_bulan:380000,saldo_awal:true}};
-   cloud.kasImg={};cloud.kf.lapor=null;cloud.kf.tolak=null;cloud.kf.tarif=null;cloud.kasMsg='';}
+   cloud.kas={anggota,tagihan,transaksi,putaran:[{id:'put1',nomor:3,saldo_saat:420000,status:'buka'}],sum:{kas:1428500,titipan:0,masuk_bulan:2025000,keluar_bulan:380000,saldo_awal:true}};
+   cloud.kasImg={};cloud.kf.lapor=null;cloud.kf.tolak=null;cloud.kf.tunai=null;cloud.kf.tarif=null;cloud.kasMsg='';}
   cloud.nbox={A:cloud.me.jabatan==='spv'?cloud.notif:[],B:[],C:[],D:[]};if(cloud.me.jabatan!=='spv')cloud.nbox[cloud.me.id]=cloud.notif;
   /* Contoh kabar lama (sudah dibaca, >24 jam) supaya terlihat cara kerja "Kabar lama" */
   {const jam=h=>new Date(Date.now()-h*36e5).toISOString();
@@ -1273,6 +1348,7 @@ function authGate(){
   document.body.dataset.tab='login';
   document.getElementById('sky').innerHTML='';
   document.getElementById('tabs').innerHTML='';
+  const s80=document.getElementById('v80sheet');if(s80)s80.remove();
   const daftar=cloud.authMode==='daftar',lupa=cloud.authMode==='lupa';
   if(!cloud.ready){document.getElementById('app').innerHTML='<div class="authbox"><p class="sub" role="status">Memuat…</p></div>';return true}
   const sky=authJam();
@@ -1512,23 +1588,25 @@ const demoSb={
     insert:async row=>{if(t==='cuti'){const me=cloud.me;db.leaves.push({id:'dc'+Date.now()+Math.random().toString(36).slice(2,7),name:me.nama,sh:me.shift,role:me.jabatan,a:row.hari_mulai,b:row.hari_selesai,st:'wait',owner:me.id,jenis:row.jenis});demoKabar(me.shift,'Pengajuan cuti baru',`${me.nama} (${ROLE[me.jabatan]}) mengajukan ${row.jenis||'cuti'} ${fmt(row.hari_mulai)}.`);return {data:null}}return demoErr('Mode contoh: bagian ini belum bisa dicoba.')},
     delete:()=>({eq:async(k,v)=>{if(t==='cuti')db.leaves=db.leaves.filter(x=>String(x.id)!==String(v));return {data:null}}})}}
 };
-async function guarded(job){
+async function guarded(job,tungguKas){
   if(cloud.busy)return false;
   cloud.busy=true;cloud.msg='';render();
   let ok=true;
-  const demo=store&&store.demo,asli=sb;if(demo)sb=demoSb;
+  const demo=store&&store.demo,asli=sb,u=demo?null:cloud.userId;if(demo)sb=demoSb;
+  const tok=demo?null:tokenTersimpan();
+  const ganti=()=>!demo&&cloud.userId!==u;
   try{try{await job()}catch(e){
-      /* v78 D: token kedaluwarsa (401/JWT expired) -> segarkan sesi SEKALI lalu ulangi; server menolak sebelum menyimpan, jadi aman diulang */
+      /* v80: token kedaluwarsa (401/JWT expired) -> segarkan sesi SEKALI lewat segarkanSekali() lalu ulangi */
       if(demo||!tokenBasi(e))throw e;
-      const r=await sb.auth.refreshSession().catch(()=>null);if(!r||r.error||!r.data||!r.data.session)throw e;
+      const s=await segarkanSekali(tok);if(ganti()){ok=false;return false}if(!s)throw e;
       await job()}
-    if(demo)demoSync();else await loadAll()}catch(e){ok=false;cloud.msg=errText(e);
+    if(ganti()){ok=false;return false}
+    if(demo)demoSync();else await loadAll(false,tungguKas)}catch(e){ok=false;if(ganti())return false;cloud.msg=errText(e);
     /* Q3: pesan gagal juga tampil sebagai toast melayang (selalu terlihat); showToast meng-esc isinya */
     showToast({judul:'Belum berhasil',isi:cloud.msg,jenis:'bad'});
     /* Muat ulang juga saat gagal: bisa jadi sebagian sudah tersimpan */
-    if(demo)demoSync();else await loadAll().catch(()=>{})}
-  if(demo)sb=asli;
-  cloud.busy=false;render();
+    if(demo)demoSync();else await loadAll(false,tungguKas).catch(()=>{})}
+  finally{if(demo)sb=asli;cloud.busy=false;if(!ganti())render()}
   return ok;
 }
 async function submitLeave(){
@@ -2917,7 +2995,7 @@ const p79Chev='<svg class="p79c" viewBox="0 0 24 24" aria-hidden="true"><path d=
 const head79=(ic,cls,title,sub,sum)=>`<summary><span class="p79i ${cls||''}" aria-hidden="true">${ic||''}</span><span class="p79t"><b>${title}</b>${sub?`<small>${sub}</small>`:''}</span>${sum||''}${p79Chev}</summary>`;
 const rpPendek=n=>{const a=Math.abs(n||0),t=a>=1e6?(a/1e6).toLocaleString('id-ID',{maximumFractionDigits:1})+'jt':a>=1e3?(a/1e3).toLocaleString('id-ID',{maximumFractionDigits:1})+'rb':String(a);return (n<0?'-':'')+'Rp'+t};
 /* Ringkasan iuran bulan terakhir (sama dengan statusBulan) + status milik sendiri */
-function kasIuran(){const K=cloud.kas;if(!K||!cloud.me)return null;const T=kasTagihanLihat(),iur=T.filter(t=>t.jenis==='iuran');if(!iur.length)return null;
+function kasIuran(){const K=cloud.kas;if(!K||!cloud.me)return null;const T=kasTagihanLihat(),iur=T.filter(t=>t.jenis==='iuran'&&t.status!=='batal');if(!iur.length)return null;
   const bulan=iur.map(t=>t.bulan).sort().pop(),rows=K.anggota.filter(k=>k.aktif).map(k=>({k,t:iur.find(t=>t.bulan===bulan&&t.pekerja_id===k.pekerja_id)}));
   const saya=iur.find(t=>t.bulan===bulan&&t.pekerja_id===cloud.me.id);
   return {bulan,lunas:rows.filter(r=>r.t&&r.t.status==='lunas').length,n:rows.length,saya:saya?saya.status:null}}
@@ -2926,7 +3004,11 @@ function profileCard(){
   const me=cloud.people[cloud.uid]||cloud.me,years=yearOf(ui.today)===2026?[2026,2027]:[2027],has=!!cloud.foto[me.id],fo=!!cloud.fotoBuka;
   const tiles=tanpaShift()?[]:years.map(y=>`<div class="t79"><small>Cuti ${y}</small><b>${Math.max(0,jatahThn(me,y)-usedDays(me.id,y))}</b><em>${years.length>1&&y===2026?'hari tersisa':'hari'}</em></div>`);
   if(kasTampil()){const iu=kasIuran(),st=iu&&iu.saya;
-    tiles.push(`<button class="t79" data-act="kasbuka" aria-label="Buka panel Kas"><small>Kas Shift A</small><b class="rpb">${rpPendek(cloud.kas.sum.kas)}</b><em class="${st==='lunas'?'ok':st?'warn':''}">${st==='lunas'?'kamu lunas ›':st?'belum lunas ›':'lihat kas ›'}</em></button>`)}
+    if(kasBend()){
+      tiles.push(`<div class="t79 t79b"><button class="t79hit" data-act="kasbuka" aria-label="Buka panel Kas"><small>Kas Shift A</small><b class="rpb">${rpPendek(cloud.kas.sum.kas)}</b></button><button class="t79q" data-act="kascatatcepat" aria-label="Catat pengeluaran atau pemasukan kas">+ Catat</button></div>`);
+    }else{
+      tiles.push(`<button class="t79" data-act="kasbuka" aria-label="Buka panel Kas"><small>Kas Shift A</small><b class="rpb">${rpPendek(cloud.kas.sum.kas)}</b><em class="${st==='lunas'?'ok':st?'warn':''}">${st==='lunas'?'kamu lunas ›':st?'belum lunas ›':'lihat kas ›'}</em></button>`);
+    }}
   const peran=SHIFTS.includes(me.shift)?`Shift ${esc(me.shift)} · ${ROLE[me.jabatan]}`:esc((AREA[areaKode(me)]||{nama:'Belum ditempatkan'}).nama);
   const idc=cloud.idLogin?`<button class="chip79" data-act="idsalin" aria-label="Salin ID login">ID ${esc(fmtId(cloud.idLogin))} <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button>`:'';
   const idNote=cloud.idLogin?(cloud.nomor===cloud.idLogin?'':'<div class="small">Masuk berikutnya pakai ID ini + PIN yang sama.</div>'):(loginTxt()?`<div class="small">${loginTxt()}</div>`:'');
@@ -3072,12 +3154,16 @@ function perluCek(){
       :`<div class="row kacts"><button class="mini danger" data-act="ktolak" data-v="${t.id}">Tolak</button><button class="mini ok" data-act="kterima" data-v="${t.id}" ${cloud.busy?'disabled':''}>Uang sudah masuk</button></div>`}
     </div></div>`}).join('')}</div></section>`;
 }
+function catatTombol(){
+  const noAwal=!cloud.kas.sum.saldo_awal;
+  return `<section class="card">${noAwal?'<div class="note">Saldo awal belum diisi. Pilih Masuk lalu Saldo awal.</div>':''}<button class="btn" data-act="v72kcbuka">+ Catat pengeluaran / pemasukan</button></section>`;
+}
 function catatForm(){
+  if(!kasTampil()||!kasBend())return '';
   const f=cloud.kf.catat,K=cloud.kas,noAwal=!K.sum.saldo_awal;
   const kats=f.arah==='keluar'?[['makan','Makan & minum'],['setoran','Setoran wajib (Paguyuban, Arisan, Bagian, Bidang)'],['lain','Lainnya']]:[['lain','Pemasukan lain (hadiah, dll)'],...(noAwal?[['saldo_awal','Saldo awal']]:[])];
   if(!kats.some(([v])=>v===f.kat))f.kat=kats[0][0];
-  if(v72.kcKirim&&!f.nom&&!f.ket){v72.kcKirim=false;v72.kcBuka=false}
-  if(!v72.kcBuka)return `<section class="card">${noAwal?'<div class="note">Saldo awal belum diisi. Pilih Masuk lalu Saldo awal.</div>':''}<button class="btn" data-act="v72kcbuka">+ Catat pengeluaran / pemasukan</button></section>`;
+  if(!v72.kcBuka)return '';
   return v72Lembar('Catat pengeluaran / pemasukan',`
   ${noAwal?'<div class="note">Saldo awal belum diisi. Pilih Masuk lalu Saldo awal. Kalau saldo awal minus, isi nominalnya lalu pilih Keluar · Lainnya dengan keterangan talangan.</div>':''}
   <div class="seg" role="group">${[['keluar','Keluar'],['masuk','Masuk']].map(([v,l])=>`<button data-act="karah" data-v="${v}" aria-pressed="${f.arah===v}">${l}</button>`).join('')}</div>
@@ -3087,22 +3173,99 @@ function catatForm(){
   <label class="field">Foto nota (opsional)<input type="file" accept="image/*" data-kc="file"></label>${f.fname?`<div class="small">Dipilih: ${esc(f.fname)}</div>`:''}
   <button class="btn" data-act="kcatat" ${cloud.busy?'disabled':''}>${cloud.busy?'Menyimpan…':'Simpan catatan'}</button>`,{tutup:'v72kctutup',ok:'kcatat',okOff:cloud.busy,okLabel:'Simpan catatan'});
 }
-function statusBulan(){
-  const K=cloud.kas,T=kasTagihanLihat(),iur=T.filter(t=>t.jenis==='iuran');if(!iur.length)return '';
-  const bulan=iur.map(t=>t.bulan).sort().pop(),rows=K.anggota.filter(k=>k.aktif).map(k=>({k,t:iur.find(t=>t.bulan===bulan&&t.pekerja_id===k.pekerja_id)}));
-  const lunas=rows.filter(r=>r.t&&r.t.status==='lunas').length;
-  const put=K.putaran[0],tops=put?T.filter(t=>t.putaran_id===put.id):[];
-  return `<details class="fold" data-fold="kstatus" ${foldOpen('kstatus',false)?'open':''}><summary><span>Iuran ${blnKas(bulan)} <span class="small">· ${lunas}/${rows.length} lunas</span></span></summary><section class="card foldcard"><div class="list">
-  ${rows.map(({k,t})=>`<div class="item kitem"><div class="grow"><div class="row"><b>${esc(nameOf(k.pekerja_id))}</b>${t&&t._lain?tagLain(t):t?(t.status==='belum'&&t.terbayar>0?'<span class="tag warn">Kurang</span>':stTag(t.status)):''}</div>${t&&t._lain?'':`<div class="small">${t?(t.terbayar>0&&t.status!=='lunas'?`masuk ${rp(t.terbayar)} · kurang ${rp(t.nominal)}`:rp(t.status==='lunas'&&t.terbayar?t.terbayar:t.nominal))+(t.bukti==='tunai'&&t.status==='lunas'?' · tunai':''):'-'}</div>`}${t&&!t._lain?tunaiBox(t):''}</div></div>`).join('')}</div>
-  ${put?`<h3 class="grp">Top up Rp100.000 · ${tops.filter(t=>t.status==='lunas').length}/${tops.length} lunas</h3><div class="list">${tops.map(t=>`<div class="item kitem"><div class="grow"><div class="row"><b>${esc(nameOf(t.pekerja_id))}</b>${t._lain?tagLain(t):stTag(t.status)}</div>${t._lain?'':tunaiBox(t)}</div></div>`).join('')}</div>`:''}</section></details>`;
+const KAS_SEG_KEY='beregu_kas_seg';
+function kasSegBaca(){
+  if(cloud.kasSeg==='iuran'||cloud.kasSeg==='topup')return cloud.kasSeg;
+  try{const v=localStorage.getItem(KAS_SEG_KEY);if(v==='iuran'||v==='topup'){cloud.kasSeg=v;return v}}catch(e){}
+  cloud.kasSeg='iuran';return 'iuran';
 }
-/* Bayar tunai: bendahara mencatat langsung tanpa foto bukti */
-function tunaiBox(t){
-  if(!kasBend()||!['belum','tolak','lapor'].includes(t.status))return '';
-  const f=cloud.kf.tunai&&cloud.kf.tunai.id===t.id?cloud.kf.tunai:null;
-  if(!f)return `<button class="mini" data-act="ktunai" data-v="${t.id}" style="align-self:flex-start">Bayar tunai</button>`;
-  return `<button class="mini" data-act="ktunai" data-v="${t.id}" style="align-self:flex-start">Bayar tunai</button>`+v72Lembar('Bayar tunai · '+nameOf(t.pekerja_id),`<div class="small">${tagJudul(t)} · tagihan ${rp(t.nominal)}</div><div class="kform"><label class="field">Uang tunai diterima<input inputmode="numeric" data-ktn="nom" value="${esc(f.nom)}"></label>
-  <div class="row"><button class="mini ghost" data-act="ktunaibatal">Batal</button><button class="mini ok" data-act="ktunaiya" data-v="${t.id}" ${cloud.busy?'disabled':''}>Catat bayar tunai</button></div></div>`,{tutup:'ktunaibatal',ok:'ktunaiya',okV:t.id,okOff:cloud.busy,okLabel:'Catat bayar tunai'});
+const blnPendek=d=>new Date(d+'T00:00:00').toLocaleDateString('id-ID',{month:'short'});
+function statusBulan(){
+  const K=cloud.kas,T=kasTagihanLihat(),meId=cloud.me.id,bend=kasBend();
+  const iur=T.filter(t=>t.jenis==='iuran'&&t.status!=='batal');
+  const put=K.putaran&&K.putaran[0];
+  const topAll=T.filter(t=>t.jenis==='topup'&&t.status!=='batal');
+  const tops=put?topAll.filter(t=>!t.putaran_id||t.putaran_id===put.id):[];
+  if(!iur.length&&!tops.length)return '';
+  const bulan=iur.length?iur.map(t=>t.bulan).sort().pop():null;
+  const iurBulan=bulan?iur.filter(t=>t.bulan===bulan):[];
+  const susun=list=>{
+    const by={};list.forEach(t=>{if(t&&!by[t.pekerja_id])by[t.pekerja_id]=t});
+    const out=[],seen=new Set();
+    K.anggota.filter(k=>k.aktif).forEach((k,idx)=>{const t=by[k.pekerja_id]||null;if(t){out.push({k,t,idx});seen.add(k.pekerja_id)}});
+    list.forEach((t,i)=>{if(t&&!seen.has(t.pekerja_id)){out.push({k:{pekerja_id:t.pekerja_id,aktif:true},t,idx:1000+i});seen.add(t.pekerja_id)}});
+    return out;
+  };
+  const iurRows=bulan?susun(iurBulan):[];
+  const topRows=susun(tops);
+  const stKunci=t=>{
+    if(!t)return 'belum';
+    if(t.status==='lunas')return 'lunas';
+    if(t._lain)return 'belum';
+    if(t.status==='belum'&&t.terbayar>0)return 'kurang';
+    if(t.status==='lapor')return 'lapor';
+    if(t.status==='tolak')return 'tolak';
+    return 'belum';
+  };
+  const URUT_K80={belum:0,kurang:1,lapor:2,tolak:3};
+  const hitung=rows=>{
+    const lunas=rows.filter(r=>r.t&&r.t.status==='lunas').length;
+    return {lunas,belum:rows.length-lunas,tot:rows.length};
+  };
+  const hi=hitung(iurRows),ht=hitung(topRows);
+  const seg=kasSegBaca();
+  const aktifRows=seg==='topup'?topRows:iurRows;
+  const aktifJudul=seg==='topup'?(put&&put.nomor?'Top up putaran '+put.nomor:'Top up kas'):(bulan?'Iuran '+blnKas(bulan):'Iuran wajib');
+  const topPenuh=tops.filter(t=>t&&!t._lain).reduce((m,t)=>Math.max(m,t.status==='lunas'?(t.terbayar||t.nominal||0):((t.nominal||0)+(t.terbayar||0))),0);
+  const aktifSub=seg==='topup'?(topPenuh?rp(topPenuh)+'/orang':''):'';
+  const isiBagian=()=>{
+    if(!aktifRows.length)return `<div class="k80box"><div class="small">${seg==='topup'?'Tidak ada tagihan top up aktif saat ini.':'Belum ada tagihan iuran bulan ini.'}</div></div>`;
+    const tagged=aktifRows.map(r=>({...r,st:stKunci(r.t),isMe:r.k.pekerja_id===meId}));
+    const lunasList=tagged.filter(r=>r.st==='lunas');
+    const belumList=tagged.filter(r=>r.st!=='lunas').sort((a,b)=>{
+      if(a.isMe!==b.isMe)return b.isMe?1:-1;
+      const sa=URUT_K80[a.st]??9,sb=URUT_K80[b.st]??9;
+      return sa!==sb?sa-sb:a.idx-b.idx;
+    });
+    const tot=tagged.length,nL=lunasList.length,nC=belumList.filter(r=>r.st==='lapor').length,nB=belumList.length-nC;
+    const bar=`<div class="k80bar" aria-hidden="true"><i class="g" style="width:${(nL/tot*100).toFixed(2)}%"></i><i class="b" style="width:${(nC/tot*100).toFixed(2)}%"></i><i class="o" style="width:${(nB/tot*100).toFixed(2)}%"></i></div>
+      <div class="k80leg"><span><i class="g"></i>Lunas ${nL}</span><span><i class="b"></i>Dicek ${nC}</span><span><i class="o"></i>Belum ${nB}</span></div>`;
+    const tagEl=t=>t._lain?tagLain(t):(t.status==='belum'&&t.terbayar>0?'<span class="tag warn">Kurang</span>':stTag(t.status));
+    const ketEl=(t,st)=>{
+      if(!t||t._lain)return '';
+      if(st==='kurang')return `masuk ${rp(t.terbayar)} · kurang ${rp(t.nominal)}`;
+      if(st==='lapor')return `dilaporkan ${rp(t.nominal_lapor||t.nominal)}`;
+      if(st==='tolak')return `ditolak bendahara${t.catatan?' · '+esc(t.catatan):' · lapor ulang'}`;
+      if(st==='lunas')return rp(t.terbayar||t.nominal)+(t.bukti==='tunai'?' · tunai':'');
+      return rp(t.nominal);
+    };
+    const inisial=id=>esc((nameOf(id)||'?').trim().charAt(0).toUpperCase());
+    const baris=(r,tampilTunai)=>{
+      const nm=esc(nameOf(r.k.pekerja_id))+(r.isMe?' <span class="small">(kamu)</span>':'');
+      const kt=ketEl(r.t,r.st);
+      const btn=tampilTunai&&bend&&r.t&&!r.t._lain&&['belum','tolak','lapor'].includes(r.t.status)?`<button class="k80btn" data-act="ktunai" data-v="${esc(r.t.id)}">Tunai</button>`:'';
+      return `<div class="k80li"><span class="k80av${r.isMe?' me':''}" aria-hidden="true">${inisial(r.k.pekerja_id)}</span><div class="k80tx"><b>${nm}</b>${kt?`<small>${kt}</small>`:''}</div><div class="k80act">${tagEl(r.t)}${btn}</div></div>`;
+    };
+    const stack=lunasList.slice(0,6).map(r=>`<span>${inisial(r.k.pekerja_id)}</span>`).join('')+(lunasList.length>6?`<span>+${lunasList.length-6}</span>`:'');
+    const lipatLunas=lunasList.length?`<details class="k80lunas" data-fold="klunas-${seg}" ${foldOpen('klunas-'+seg,false)?'open':''}><summary><span class="k80stack" aria-hidden="true">${stack}</span><span class="k80ltx"><b>${lunasList.length} sudah lunas</b><small>Ketuk untuk lihat nama</small></span><span class="k80ch" aria-hidden="true">▾</span></summary><div class="k80llist">${lunasList.map(r=>baris(r,false)).join('')}</div></details>`:'';
+    return `<div class="k80box"><div class="row"><h2>${esc(aktifJudul)}</h2>${aktifSub?`<span class="small">${esc(aktifSub)}</span>`:`<span class="small">${nL}/${tot} lunas</span>`}</div>${bar}
+      ${belumList.length?`<div class="k80lbl">BELUM LUNAS · ${belumList.length}</div><div>${belumList.map(r=>baris(r,true)).join('')}</div>`:'<div class="small">Semua anggota sudah lunas.</div>'}
+      ${lipatLunas}</div>`;
+  };
+  return `<details class="fold" data-fold="kstatus" ${foldOpen('kstatus',false)?'open':''}><summary><span>Iuran ${bulan?blnKas(bulan):''} <span class="small">· ${hi.lunas}/${hi.tot} lunas</span></span></summary><section class="card foldcard">
+  <div class="k80seg" role="tablist" aria-label="Jenis tagihan kas">
+    <button role="tab" data-act="kasseg" data-v="iuran" aria-selected="${seg==='iuran'}"><span class="k80h">Wajib / Bulanan <span class="k80dot${hi.belum>0?' ada':''}">${hi.belum}</span></span><small>${bulan?'Iuran '+blnPendek(bulan)+' · ':''}${hi.lunas}/${hi.tot} lunas</small></button>
+    <button role="tab" data-act="kasseg" data-v="topup" aria-selected="${seg==='topup'}"><span class="k80h">Top up <span class="k80dot${ht.belum>0?' ada':''}">${ht.belum}</span></span><small>${ht.tot?`${put&&put.nomor?'Putaran '+esc(put.nomor):'Aktif'} · ${ht.lunas}/${ht.tot} lunas`:'Belum ada putaran'}</small></button>
+  </div>
+  ${isiBagian()}</section></details>`;
+}
+/* Bayar tunai: bendahara mencatat langsung tanpa foto bukti (lembar dirender di luar panel agar aman di iPhone) */
+function tunaiLembar(){
+  if(!kasTampil()||!kasBend()||!cloud.kf.tunai)return '';
+  const f=cloud.kf.tunai,t=cloud.kas.tagihan.find(x=>x.id===f.id);
+  if(!t||!['belum','tolak','lapor'].includes(t.status)){cloud.kf.tunai=null;return ''}
+  return v72Lembar('Bayar tunai · '+nameOf(t.pekerja_id),`<div class="small">${tagJudul(t)} · tagihan ${rp(t.nominal)}</div><div class="kform"><label class="field">Uang tunai diterima<input inputmode="numeric" data-ktn="nom" value="${esc(f.nom)}"></label>
+  <div class="row"><button class="mini ghost" data-act="ktunaibatal">Batal</button><button class="mini ok" data-act="ktunaiya" data-v="${esc(t.id)}" ${cloud.busy?'disabled':''}>Catat bayar tunai</button></div></div>`,{tutup:'ktunaibatal',ok:'ktunaiya',okV:t.id,okOff:cloud.busy,okLabel:'Catat bayar tunai'});
 }
 /* Gabung iuran kas + iuran wajib (titipan) satu pembayaran jadi satu baris */
 function gabungIuran(list){
@@ -3167,14 +3330,14 @@ function kasCard(){
   const K=cloud.kas,s=K.sum,put=K.putaran[0],low=s.saldo_awal&&s.kas<=500000,iu=kasIuran();
   const tab=KAS_TAB.includes(cloud.kasTab)?cloud.kasTab:'saldo',ti=KAS_TAB.indexOf(tab),g=cloud.kasGeser;cloud.kasGeser=null;
   const bar=iu?`<div class="p79lr"><span>Iuran ${blnKas(iu.bulan)}</span><span><b style="color:var(--fg)">${iu.lunas}</b>/${iu.n} lunas</span></div><div class="p79bar"><i style="--v:${iu.n?(iu.lunas/iu.n).toFixed(3):0}"></i></div>`:'';
-  const isi=tab==='saldo'?`<div class="ksaldo"><small>Saldo kas</small><b class="${s.kas<0?'neg':''}">${rp(s.kas)}</b><div class="small">Bulan ini masuk ${rp(s.masuk_bulan||0)} · keluar ${rp(s.keluar_bulan)}</div></div>${bar}
+  const isi=tab==='saldo'?`<div class="ksaldo"><small>Saldo kas</small><b class="${s.kas<0?'neg':''}">${rp(s.kas)}</b><div class="small">Bulan ini masuk ${rp(s.masuk_bulan||0)} · keluar ${rp(s.keluar_bulan)}</div></div>${kasBend()?catatTombol():''}${bar}
   ${put?`<div class="note bad">Saldo sempat ${rp(put.saldo_saat)}. Semua anggota top up Rp100.000.${kasPeng()?` <button class="mini" data-act="ktopupbatal">Batalkan top up</button>`:''}</div>`:low?'<div class="note">Saldo di bawah Rp500.000.</div>':''}
-  ${cloud.kasMsg?`<div class="note ok" role="status">${esc(cloud.kasMsg)}</div>`:''}
-  <h3 class="grp">Tagihan saya</h3>${tagihanSaya()}${kasBend()?perluCek()+catatForm():''}`
-    :tab==='iuran'?(isiLipat(statusBulan())||'<div class="small">Belum ada iuran.</div>')+(kasPeng()?aturKas():'')
+  ${kasBend()?perluCek():''}<h3 class="grp">Tagihan saya</h3>${tagihanSaya()}`
+    :tab==='iuran'?(kasBend()?perluCek():'')+(isiLipat(statusBulan())||'<div class="small">Belum ada iuran.</div>')+(kasPeng()?aturKas():'')
     :isiLipat(riwayatKas());
   return `<details class="fold p79" data-fold="kas" ${foldOpen('kas',false)?'open':''}>${head79(MIC.kas,'or','Kas Shift A','Saldo, iuran, dan riwayat',iu?`<span class="p79s">${iu.lunas}/${iu.n} lunas</span>`:'')}
   <div><div class="p79tabs" role="tablist" aria-label="Isi kas" style="--i:${ti}"><i class="ind" aria-hidden="true"></i>${[['saldo','Saldo'],['iuran','Iuran'],['riwayat','Riwayat']].map(([k,l])=>`<button role="tab" data-act="kastab" data-v="${k}" aria-selected="${k===tab}">${l}</button>`).join('')}</div>
+  ${cloud.kasMsg?`<div class="note ok" role="status" style="margin-bottom:10px">${esc(cloud.kasMsg)}</div>`:''}
   <div class="p79k${g?' '+g:''}" role="tabpanel">${isi}</div></div></details>`;
 }
 /* Di tab Kabar: tagihan yang belum dibayar (dengan tombol lapor) dan, untuk bendahara, laporan yang menunggu konfirmasi */
@@ -3193,43 +3356,44 @@ function kasAct(a,v){
   if(a==='klaporkirim'){const f=cloud.kf.lapor,tunai=f&&f.mode==='tunai';if(!f||(!tunai&&!f.file))return true;
     const okMsg=tunai?'Terkirim. Bendahara akan konfirmasi uang tunainya.':'Laporan terkirim. Bendahara akan cek rekening.';
     if(demo){const t=K.tagihan.find(x=>x.id===v);Object.assign(t,{status:'lapor',nominal_lapor:+f.nom||t.nominal,lapor_at:new Date().toISOString(),bukti:tunai?'tunai':'demo/x.jpg'});cloud.kf.lapor=null;cloud.kasMsg=okMsg;render();return true}
-    if(tunai){guarded(async()=>need(await sb.rpc('kas_lapor',{p_id:v,p_nominal:parseInt(String(f.nom).replace(/\D/g,''))||null,p_bukti:'tunai'}))).then(ok=>{if(ok){cloud.kf.lapor=null;cloud.kasMsg=okMsg;render()}});return true}
-    guarded(async()=>{const path=await unggahBukti(f.file,cloud.me.id);need(await sb.rpc('kas_lapor',{p_id:v,p_nominal:parseInt(String(f.nom).replace(/\D/g,''))||null,p_bukti:path}))}).then(ok=>{if(ok){cloud.kf.lapor=null;cloud.kasMsg='Laporan terkirim. Bendahara akan cek rekening.';render()}});return true}
+    if(tunai){guarded(async()=>need(await sb.rpc('kas_lapor',{p_id:v,p_nominal:parseInt(String(f.nom).replace(/\D/g,''))||null,p_bukti:'tunai'})),true).then(ok=>{if(ok){cloud.kf.lapor=null;cloud.kasMsg=okMsg;render()}});return true}
+    guarded(async()=>{const path=await unggahBukti(f.file,cloud.me.id);need(await sb.rpc('kas_lapor',{p_id:v,p_nominal:parseInt(String(f.nom).replace(/\D/g,''))||null,p_bukti:path}))},true).then(ok=>{if(ok){cloud.kf.lapor=null;cloud.kasMsg='Laporan terkirim. Bendahara akan cek rekening.';render()}});return true}
   if(a==='kterima'){if(demo){const t=K.tagihan.find(x=>x.id===v);t.status='lunas';K.sum.kas+=t.nominal_lapor||t.nominal;render();return true}
-    guarded(async()=>need(await sb.rpc('kas_konfirmasi',{p_id:v,p_terima:true})));return true}
+    guarded(async()=>need(await sb.rpc('kas_konfirmasi',{p_id:v,p_terima:true})),true);return true}
   if(a==='ktolak'){cloud.kf.tolak={id:v,catatan:''};render();return true}
   if(a==='ktolakbatal'){cloud.kf.tolak=null;render();return true}
   if(a==='ktolakya'){const c=cloud.kf.tolak;cloud.kf.tolak=null;if(demo){K.tagihan.find(x=>x.id===v).status='tolak';render();return true}
-    guarded(async()=>need(await sb.rpc('kas_konfirmasi',{p_id:v,p_terima:false,p_catatan:c&&c.catatan||null})));return true}
-  if(a==='ktunai'){const t=K.tagihan.find(x=>x.id===v);cloud.kf.tunai={id:v,nom:String(t?t.nominal:'')};render();return true}
-  if(a==='ktunaibatal'){cloud.kf.tunai=null;render();return true}
-  if(a==='ktunaiya'){const f=cloud.kf.tunai,nom=parseInt(String(f&&f.nom||'').replace(/\D/g,''))||0;if(!nom){cloud.msg='Isi nominal dulu.';render();return true}
-    if(demo){const t=K.tagihan.find(x=>x.id===v);if(nom>=t.nominal){t.status='lunas';t.terbayar=(t.terbayar||0)+nom;t.bukti='tunai'}else{t.terbayar=(t.terbayar||0)+nom;t.nominal-=nom;t.status='belum'}cloud.kf.tunai=null;render();return true}
-    guarded(async()=>need(await sb.rpc('kas_bayar_tunai',{p_id:v,p_nominal:nom}))).then(ok=>{if(ok){cloud.kf.tunai=null;cloud.kasMsg='Bayar tunai tercatat.';render()}});return true}
-  if(a==='karah'){cloud.kf.catat.arah=v;cloud.kf.catat.kat='';render();return true}
-  if(a==='kcatat'){const f=cloud.kf.catat,nom=parseInt(String(f.nom).replace(/\D/g,''))||0;
+    guarded(async()=>need(await sb.rpc('kas_konfirmasi',{p_id:v,p_terima:false,p_catatan:c&&c.catatan||null})),true);return true}
+  if(a==='kasseg'){if(v==='iuran'||v==='topup'){cloud.kasSeg=v;try{localStorage.setItem(KAS_SEG_KEY,v)}catch(e){}render()}return true}
+  if(a==='ktunai'){if(!kasBend())return true;const t=K.tagihan.find(x=>x.id===v);if(!t)return true;v72.kcBuka=false;cloud.kf.tunai={id:v,nom:String(t.nominal||'')};cloud.msg='';render();return true}
+  if(a==='ktunaibatal'){cloud.kf.tunai=null;cloud.msg='';render();return true}
+  if(a==='ktunaiya'){if(!kasBend())return true;const f=cloud.kf.tunai,nom=parseInt(String(f&&f.nom||'').replace(/\D/g,''))||0;if(!nom){cloud.msg='Isi nominal dulu.';render();return true}
+    if(demo){const t=K.tagihan.find(x=>x.id===v);if(!t)return true;if(nom>=t.nominal){t.status='lunas';t.terbayar=(t.terbayar||0)+nom;t.bukti='tunai'}else{t.terbayar=(t.terbayar||0)+nom;t.nominal-=nom;t.status='belum'}K.sum.kas+=nom;cloud.kf.tunai=null;cloud.kasMsg='Bayar tunai tercatat.';okToast('Bayar tunai tercatat','');render();return true}
+    guarded(async()=>need(await sb.rpc('kas_bayar_tunai',{p_id:v,p_nominal:nom})),true).then(ok=>{if(ok){cloud.kf.tunai=null;cloud.kasMsg='Bayar tunai tercatat.';okToast('Bayar tunai tercatat','');render()}});return true}
+  if(a==='karah'){if(!kasBend())return true;cloud.kf.catat.arah=v;cloud.kf.catat.kat='';render();return true}
+  if(a==='kcatat'){if(!kasBend())return true;const f=cloud.kf.catat,nom=parseInt(String(f.nom).replace(/\D/g,''))||0;
     if(!nom||!f.ket.trim()){cloud.msg='Isi nominal dan keterangan dulu.';render();return true}
-    if(demo){K.transaksi.unshift({id:'d'+Date.now(),tanggal:f.tgl||new Date().toISOString().slice(0,10),arah:f.arah,pos:'kas',kategori:f.kat,nominal:nom,keterangan:f.ket});K.sum.kas+=f.arah==='masuk'?nom:-nom;cloud.kf.catat={arah:f.arah,kat:f.kat,nom:'',ket:'',tgl:'',file:null,fname:''};render();return true}
-    guarded(async()=>{const path=f.file?await unggahBukti(f.file,'nota'):null;need(await sb.rpc('kas_catat',{p_arah:f.arah,p_kategori:f.kat,p_nominal:nom,p_keterangan:f.ket.trim(),p_tanggal:f.tgl||null,p_bukti:path}))})
-      .then(ok=>{if(ok){cloud.kf.catat={arah:f.arah,kat:f.kat,nom:'',ket:'',tgl:'',file:null,fname:''};cloud.kasMsg='Catatan tersimpan.';render()}});return true}
+    if(demo){K.transaksi.unshift({id:'d'+Date.now(),tanggal:f.tgl||new Date().toISOString().slice(0,10),arah:f.arah,pos:'kas',kategori:f.kat,nominal:nom,keterangan:f.ket});K.sum.kas+=f.arah==='masuk'?nom:-nom;cloud.kf.catat={arah:f.arah,kat:f.kat,nom:'',ket:'',tgl:'',file:null,fname:''};v72.kcBuka=false;cloud.kasMsg='Catatan tersimpan.';okToast('Catatan tersimpan','');render();return true}
+    guarded(async()=>{const path=f.file?await unggahBukti(f.file,'nota'):null;need(await sb.rpc('kas_catat',{p_arah:f.arah,p_kategori:f.kat,p_nominal:nom,p_keterangan:f.ket.trim(),p_tanggal:f.tgl||null,p_bukti:path}))},true)
+      .then(ok=>{if(ok){cloud.kf.catat={arah:f.arah,kat:f.kat,nom:'',ket:'',tgl:'',file:null,fname:''};v72.kcBuka=false;cloud.kasMsg='Catatan tersimpan.';okToast('Catatan tersimpan','');render()}});return true}
   if(a==='khapus'){cloud.kf.hapus=v;cloud.kf.edit=null;render();return true}
   if(a==='khapustidak'){cloud.kf.hapus=null;render();return true}
-  if(a==='khapusya'){cloud.kf.hapus=null;if(demo){K.transaksi=K.transaksi.filter(x=>x.id!==v);render();return true}guarded(async()=>need(await sb.rpc('kas_hapus',{p_id:v})));return true}
+  if(a==='khapusya'){cloud.kf.hapus=null;if(demo){K.transaksi=K.transaksi.filter(x=>x.id!==v);render();return true}guarded(async()=>need(await sb.rpc('kas_hapus',{p_id:v})),true);return true}
   if(a==='kedit'){const x=K.transaksi.find(z=>z.id===v);if(!x)return true;cloud.kf.hapus=null;cloud.kf.edit={id:v,arah:x.arah,kategori:x.kategori,nominal:String(x.nominal),keterangan:x.keterangan||'',tanggal:x.tanggal};render();return true}
   if(a==='kedbatal'){cloud.kf.edit=null;render();return true}
   if(a==='kedarah'){if(cloud.kf.edit){cloud.kf.edit.arah=v;render()}return true}
   if(a==='kedsimpan'){const e=cloud.kf.edit,nom=parseInt(String(e&&e.nominal||'').replace(/\D/g,''))||0;if(!e)return true;
     if(!nom||!String(e.keterangan).trim()){cloud.msg='Isi nominal dan keterangan dulu.';render();return true}
     if(demo){const x=K.transaksi.find(z=>z.id===v);const old=(x.arah==='masuk'?1:-1)*x.nominal;Object.assign(x,{arah:e.arah,kategori:e.kategori,nominal:nom,keterangan:e.keterangan.trim(),tanggal:e.tanggal,diubah_at:new Date().toISOString()});K.sum.kas+=(e.arah==='masuk'?1:-1)*nom-old;cloud.kf.edit=null;render();return true}
-    guarded(async()=>need(await sb.rpc('kas_ubah',{p_id:v,p_arah:e.arah,p_kategori:e.kategori,p_nominal:nom,p_keterangan:e.keterangan.trim(),p_tanggal:e.tanggal||null}))).then(ok=>{if(ok){cloud.kf.edit=null;cloud.kasMsg='Catatan diubah.';render()}});return true}
-  if(a==='ktopupbatal'){if(demo){K.putaran=[];render();return true}guarded(async()=>need(await sb.rpc('kas_batal_topup')));return true}
+    guarded(async()=>need(await sb.rpc('kas_ubah',{p_id:v,p_arah:e.arah,p_kategori:e.kategori,p_nominal:nom,p_keterangan:e.keterangan.trim(),p_tanggal:e.tanggal||null})),true).then(ok=>{if(ok){cloud.kf.edit=null;cloud.kasMsg='Catatan diubah.';render()}});return true}
+  if(a==='ktopupbatal'){if(demo){K.putaran=[];K.tagihan=K.tagihan.filter(t=>t.jenis!=='topup');render();return true}guarded(async()=>need(await sb.rpc('kas_batal_topup')),true);return true}
   if(a==='ktarif'){const k=K.anggota.find(x=>x.pekerja_id===v);const val={prl:k.prl??'',aktif:k.aktif};POS_KAS.forEach(([p])=>val[p]=k[p]);cloud.kf.tarif={id:v,v:val};render();return true}
   if(a==='ktarifbatal'){cloud.kf.tarif=null;render();return true}
   if(a==='ktarifsimpan'){const e=cloud.kf.tarif,o={aktif:!!e.v.aktif};[['prl'],...POS_KAS].forEach(([p])=>{const n=parseInt(String(e.v[p]).replace(/\D/g,''));if(!isNaN(n))o[p]=n});
     if(demo){Object.assign(K.anggota.find(x=>x.pekerja_id===v),o);cloud.kf.tarif=null;render();return true}
-    guarded(async()=>need(await sb.rpc('kas_set_tarif',{p_pekerja:v,p_tarif:o}))).then(ok=>{if(ok){cloud.kf.tarif=null;render()}});return true}
+    guarded(async()=>need(await sb.rpc('kas_set_tarif',{p_pekerja:v,p_tarif:o})),true).then(ok=>{if(ok){cloud.kf.tarif=null;render()}});return true}
   if(a==='kbend'){const [id,on]=v.split('.');if(demo){K.anggota.find(x=>x.pekerja_id===id).bendahara=on==='1';render();return true}
-    guarded(async()=>need(await sb.rpc('kas_set_bendahara',{p_pekerja:id,p_on:on==='1'})));return true}
+    guarded(async()=>need(await sb.rpc('kas_set_bendahara',{p_pekerja:id,p_on:on==='1'})),true);return true}
   return false;
 }
 document.addEventListener('input',e=>{const t=e.target;if(!t.dataset)return;
@@ -3681,7 +3845,7 @@ function cdAct(a,v){
       need(r);hasil=r.data||''}).then(ok=>{if(ok){cloud.cd=null;okToast('Cuti diubah jadi dinas',hasil)}render()});return true}
   return false}
 function v72Lembar(judul,isi,o){
-  const ok=o.ok?`<button class="v72cb ok" data-act="${o.ok}"${o.okV?` data-v="${o.okV}"`:''} ${o.okOff?'disabled':''} aria-label="${esc(o.okLabel||'Simpan')}">✓</button>`:'<span class="v72cb kosong"></span>';
+  const ok=o.ok?`<button class="v72cb ok" data-act="${o.ok}"${o.okV?` data-v="${esc(o.okV)}"`:''} ${o.okOff?'disabled':''} aria-label="${esc(o.okLabel||'Simpan')}">✓</button>`:'<span class="v72cb kosong"></span>';
   return `<div class="sheetbg" data-act="${o.tutup}"></div><div class="sheet v72lembar" role="dialog" aria-modal="true" aria-label="${esc(judul)}">
   <div class="v72grip" aria-hidden="true"></div><div class="v72sh"><button class="v72cb" data-act="${o.tutup}" aria-label="Tutup">✕</button><b>${esc(judul)}</b>${ok}</div>
   <div class="sheetbody">${cloud.msg?`<div class="note bad" role="alert">${esc(cloud.msg)}</div>`:''}${isi}</div></div>`;
@@ -3797,9 +3961,19 @@ function v72MenuIsi(){
   ];
   return it.map(([k,c,l,s,a,v])=>`<button class="v72mi" role="menuitem" data-act="${a}" data-v="${v}"><span class="v72ic" style="width:36px;height:36px;color:${c};background:color-mix(in srgb,${c} 16%,var(--menu))">${MIC[k]}</span>${l}${s?`<small>${s}</small>`:''}</button>`).join('');
 }
+/* v80: render lembar Catat & Bayar tunai di akar halaman (di luar <details>/.p79k) agar tidak terpotong di iPhone/WebKit */
+function v80LembarPasca(masuk){
+  let wrap=document.getElementById('v80sheet');
+  const html=(masuk&&ui.tab==='atur'&&kasTampil()&&kasBend())?(catatForm()||tunaiLembar()):'';
+  if(html){
+    if(!wrap){wrap=document.createElement('div');wrap.id='v80sheet';document.body.appendChild(wrap)}
+    wrap.innerHTML=html;
+  }else if(wrap){wrap.remove()}
+}
 /* dipanggil di akhir render(): kepala beranda di atas kartu jadwal, tombol + dan menunya */
 function v72Pasca(){
   const sh=document.querySelector('.shell'),masuk=!!(store&&cloud.me);if(!sh)return;
+  v80LembarPasca(masuk);
   /* bilah A: label hanya tampil di tab aktif -> tiap tab diberi aria-label (nama tab + lencana) */
   document.querySelectorAll('#tabs button[data-v]').forEach(b=>{const l=b.querySelector('.tl'),bd=b.querySelector('.badge');b.setAttribute('aria-label',(l?l.textContent.trim():b.dataset.v)+(bd?', '+(bd.getAttribute('aria-label')||bd.textContent.trim()):''))});
   if(masuk&&ui.tab!=='kal')v73Kepala();
@@ -3834,16 +4008,16 @@ function v75LapBuka(){
 }
 function v72Act(a,v){
   /* K2 audit v72: lembar Tambah anggota / Catat kas tidak terbawa ke tab lain atau ke akun berikutnya */
-  if(['tab','ntab','menu','logout','keluar','demorole','demoshift'].includes(a)){v72.tb=null;v72.kcBuka=false;v72.kcKirim=false;v73.cuti=false;if(window.BereguLaporan)window.BereguLaporan.tutup()}
+  if(['tab','ntab','menu','logout','keluar','demorole','demoshift'].includes(a)){v72.tb=null;v72.kcBuka=false;v73.cuti=false;if(cloud.kf)cloud.kf.tunai=null;if(window.BereguLaporan)window.BereguLaporan.tutup()}
   if(a==='v75lap'){v72.menu=false;v72Pasca();v75LapBuka();return true}
   if(a==='v73cuti'){v72.menu=false;sheetTutup();cloud.sub=null;ui.tab='cuti';ui.f.ask=false;cloud.msg='';v73.cuti=true;v73.cutiN=v73CutiKu();render();window.scrollTo(0,0);return true}
   if(a==='v73cutitutup'){v73.cuti=false;ui.f.ask=false;cloud.msg='';render();return true}
   if(v72.menu&&a!=='v72fab'){v72.menu=false;if(a==='v72tutup'){v72Pasca();return true}}
-  if(a==='v72kcbuka'){v72.kcBuka=true;v72.kcKirim=false;cloud.msg='';render();return true}
-  if(a==='v72kctutup'){v72.kcBuka=false;v72.kcKirim=false;cloud.msg='';render();return true}
+  if(a==='v72kcbuka'){if(!kasBend())return true;if(cloud.kf)cloud.kf.tunai=null;v72.kcBuka=true;cloud.msg='';render();return true}
+  if(a==='v72kctutup'){v72.kcBuka=false;cloud.msg='';render();return true}
+  if(a==='kascatatcepat'){if(!kasBend())return true;if(cloud.kf)cloud.kf.tunai=null;cloud.folds.kas=true;profSimpan('kas',true);cloud.kasTab='saldo';v72.kcBuka=true;cloud.msg='';render();return true}
   if(a==='v72tb'){v72.tb=v;v72.tbKode=cloud.newCode;cloud.msg='';render();return true}
   if(a==='v72tbtutup'){v72.tb=null;cloud.msg='';render();return true}
-  if(a==='kcatat'){const f=cloud.kf&&cloud.kf.catat;v72.kcKirim=!!(f&&(parseInt(String(f.nom).replace(/\D/g,''))||0)&&String(f.ket||'').trim())}
   if(a==='v72fab'){v72.menu=!v72.menu;v72Pasca();if(v72.menu){const b=document.querySelector('.v72mi');if(b)b.focus({preventScroll:true})}return true}
   if(a==='v72tutup'){v72Pasca();return true}
   if(a==='v73ajaktutup'){v72Simpan(V73_AJAK,String(Date.now()));render();return true}
@@ -3852,7 +4026,9 @@ function v72Act(a,v){
   if(a==='month')v72Simpan(V72_MULAI+'-jadwal','1');
   return false;
 }
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&v72.menu){v72.menu=false;v72Pasca();const f=document.getElementById('v72fab');if(f)f.focus()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(v72.menu){v72.menu=false;v72Pasca();const f=document.getElementById('v72fab');if(f)f.focus()}else if(v72.kcBuka){v72.kcBuka=false;cloud.msg='';render()}else if(cloud.kf&&cloud.kf.tunai){cloud.kf.tunai=null;cloud.msg='';render()}}});
+/* v80: lepas kelas animasi .gk/.gi dari .p79k setelah selesai agar tidak menahan containing block di WebKit/iOS */
+document.addEventListener('animationend',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('p79k'))e.target.classList.remove('gk','gi')});
 /* Pemantau galat v81 (syarat audit S1: halaman hanya nama tab tetap dari daftar putih): hanya pengguna masuk; isi = pesan, versi, halaman (tanpa nama/ID). Batas 3/menit + tidak mengulang pesan sama 10 menit.
    Server tanpa v81 -> panggilan gagal diam-diam. */
 const GALAT={menit:0,n:0,kirim:{}};
@@ -3902,7 +4078,7 @@ function extraAct(a,v){
   if(a==='fotohapus'){saveFoto(null);return true}
   /* v79 Profil */
   if(a==='fotomenu'){cloud.fotoBuka=!cloud.fotoBuka;render();return true}
-  if(a==='kastab'){const lama=KAS_TAB.indexOf(cloud.kasTab||'saldo'),baru=KAS_TAB.indexOf(v);if(baru<0||baru===lama)return true;cloud.kasGeser=baru>lama?'gk':'gi';cloud.kasTab=v;render();return true}
+  if(a==='kastab'){const lama=KAS_TAB.indexOf(cloud.kasTab||'saldo'),baru=KAS_TAB.indexOf(v);if(baru<0||baru===lama)return true;cloud.kasGeser=baru>lama?'gk':'gi';cloud.kasTab=v;cloud.kasMsg='';render();return true}
   if(a==='kasbuka'){cloud.folds.kas=true;profSimpan('kas',true);cloud.kasTab='saldo';render();const d=document.querySelector('details[data-fold="kas"]');if(d){d.classList.add('p79anim');setTimeout(()=>d.classList.remove('p79anim'),400);d.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}return true}
   if(a==='rotsemua'){cloud.rotSemua=!cloud.rotSemua;render();return true}
   if(a==='ganti'){cloud.edit[v]=true;render();return true}
