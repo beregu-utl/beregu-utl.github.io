@@ -1099,7 +1099,7 @@ function applyData(d){
 }
 function queueReload(){clearTimeout(cloud.reload);cloud.reload=setTimeout(()=>loadAll().catch(()=>{cloud.state='error';render()}),250)}
 /* Versi klien, dicatat lewat catat_buka (kolom privat.buka_app.versi) dan tampil di daftar Admin aplikasi */
-const APP_VERSI='v85';
+const APP_VERSI='v86';
 /* Q6: label jenis cuti hanya untuk tampilan. Nilai yang disimpan (cuti.jenis), rekap/Excel, dan HELP tetap nama asli dari jenis_cuti */
 const JENIS_LABEL={'Sidang/kwjban keanggt':'Sidang / kewajiban keanggotaan','Perkawinan Sdr Kandung':'Perkawinan saudara kandung','Perkawinan Sdr Ipar':'Perkawinan saudara ipar','Org tggn di rmh pkj wafat':'Orang serumah wafat','Sdr kandung pekerja wafat':'Saudara kandung pekerja wafat','Sdr ipar pekerja wafat':'Saudara ipar pekerja wafat','Mendampingi I/S/A Opname':'Mendampingi istri/suami/anak opname','Mengahadiri Wisuda I/S/A':'Menghadiri wisuda istri/suami/anak'};
 const jLabel=j=>JENIS_LABEL[j]||j;
@@ -1200,7 +1200,7 @@ async function onSession(session){
 }
 /* Mode contoh (?demo=1): data rekaan untuk melihat tampilan SPV tanpa login. Tidak ada yang disimpan. */
 function startDemo(role){
-  const P=(id,nama,jabatan)=>({id,nama,shift:'A',jabatan,aktif:true,jatah_cuti:17,user_id:'demo'});
+  const P=(id,nama,jabatan)=>({id,nama,shift:'A',jabatan,aktif:true,jatah_cuti:17,jatah_2026:5,user_id:'demo'});
   cloud.people={s1:P('s1','Rudianto Halim','spv'),s2:P('s2','Sutrisno Wijaya','spv'),s3:P('s3','Fauzan Maulidi','spv'),p4:P('p4','Rendy Kusumo','pm'),p5:P('p5','Damar Pradana','pm'),p6:P('p6','Galang Firmansyah','pm'),o11:P('o11','Yoga Tirtana','op'),o7:P('o7','Kurnadi','op'),o8:P('o8','Stefan Kristanto','op'),o9:P('o9','Bagas Pratomo','op'),o10:P('o10','Fikri Ramadan','op'),o12:P('o12','Wahid Darmawan','op'),o13:P('o13','Elang Mahendra','op'),o14:P('o14','Yusuf Ramli','op'),o15:P('o15','Hanif Nuryadi','op')};
   cloud.me=cloud.people.s1;cloud.uid='s1';store={demo:true};cloud.state='live';cloud.push='off';cloud.ready=true;cloud.ask=null;cloud.askBt=null;cloud.diambilKembali=null;
   cloud.antrian=[4,8].flatMap(j=>['o11','o7','o8','o9','o10','o12','o13','o14'].map((p,i)=>({shift:'A',jenis:j,urutan:i+1,pekerja_id:p})).concat(['s3','s1','s2'].map((p,i)=>({shift:'A',jenis:j,urutan:9+i,pekerja_id:p}))));
@@ -1907,16 +1907,25 @@ const yearOf=d=>d<0?2026:2027;
 const liburNas=d=>!!(holidays[d]&&(holidays[d].t==='L'||holidays[d].t==='C'));
 /* jatah per tahun: 2026 pakai jatah_2026 (sisa resmi + cuti 2026 yang tercatat di app) */
 const jatahThn=(p,y)=>y===2026&&p.jatah_2026!=null?p.jatah_2026:(p.jatah_cuti??17);
-function usedDays(owner,year){
+function usedDays(owner,year,lo=-1e9,hi=1e9){
   const me=cloud.people[owner];if(!me)return 0;let n=0;
   /* v68 (v74): tiap cuti dihitung dengan pola shift saat diajukan (l.sh), jadi sisa ikut orangnya saat pindah shift */
-  db.leaves.forEach(l=>{if(l.owner!==owner||l.st==='no'||!potong(l.jenis))return;const sh=l.sh||me.shift;for(let d=l.a;d<=l.b;d++)if(yearOf(d)===year&&duty(sh,d)!=='-'&&!liburNas(d))n++});
+  db.leaves.forEach(l=>{if(l.owner!==owner||l.st==='no'||!potong(l.jenis))return;const sh=l.sh||me.shift;for(let d=Math.max(l.a,lo);d<=Math.min(l.b,hi);d++)if(yearOf(d)===year&&duty(sh,d)!=='-'&&!liburNas(d))n++});
   return n;
+}
+/* v86: sisa cuti 2026 dibawa ke 2027, hanya untuk hari cuti s/d 31 Mar 2027 (hari 89) dan dipakai lebih dulu.
+   Sama dengan server privat.cek_jatah v86. jatah_2026 kosong = tanpa bawaan. Lewat 31 Mar sisa 2026 hangus.
+   Sisa 2026 negatif (lebih cuti) memotong jatah 2027. */
+const BAWA_AKHIR=89;
+function sisaCuti(p){
+  const j26=p.jatah_2026,j27=p.jatah_cuti??17,sel=j26==null?0:j26-usedDays(p.id,2026),bawa=Math.max(0,sel),minus=Math.max(0,-sel);
+  const awal=usedDays(p.id,2027,0,BAWA_AKHIR),akhir=usedDays(p.id,2027,BAWA_AKHIR+1),pakai27=Math.max(0,awal-bawa)+akhir+minus;
+  return {ada:j26!=null&&ui.today<=BAWA_AKHIR,s26:Math.max(0,bawa-awal),s27:Math.max(0,j27-pakai27),j27,pakai27,minus};
 }
 function quotaCard(){
   const me=cloud.people[cloud.uid];if(!me)return '';
-  const years=yearOf(ui.today)===2026?[2026,2027]:[2027];
-  return `<section class="card"><h2>Sisa cuti Istirahat Tahunan</h2><div class="quota">${years.map(y=>{const u=usedDays(me.id,y),s=Math.max(0,jatahThn(me,y)-u);return `<div><small>${y}</small><b>${s} hari</b><span class="small">${y===2026&&me.jatah_2026!=null?'sudah dikurangi cuti yang diajukan':`terpakai ${u} dari ${jatahThn(me,y)}`}</span></div>`}).join('')}</div><div class="small">Hanya hari kerja shift yang dihitung, tanggal merah libur nasional dan cuti bersama tidak. Pengajuan yang menunggu ikut dihitung. Jenis cuti lain tidak memotong jatah.</div></section>`;
+  const s=sisaCuti(me);
+  return `<section class="card"><h2>Sisa cuti Istirahat Tahunan</h2><div class="quota">${s.ada?`<div><small>Sisa 2026</small><b>${s.s26} hari</b><span class="small">berlaku s/d 31 Mar 2027</span></div>`:''}<div><small>Cuti 2027</small><b>${s.s27} hari</b><span class="small">terpakai ${s.pakai27} dari ${s.j27}${s.minus?`, termasuk ${s.minus} hari lebih cuti 2026`:''}</span></div></div><div class="small">${s.ada?'Cuti 1 Jan–31 Mar 2027 memotong sisa 2026 dulu, baru jatah 2027. Sisa 2026 yang belum dipakai sampai 31 Mar hangus. ':''}Hanya hari kerja shift yang dihitung, tanggal merah libur nasional dan cuti bersama tidak. Pengajuan yang menunggu ikut dihitung. Jenis cuti lain tidak memotong jatah.</div></section>`;
 }
 const jabLabel=j=>j==='any'?'SPV/Panelman':ROLE[j];
 const roleFits=(p,j)=>p.jabatan===j||(j==='any'&&(p.jabatan==='spv'||p.jabatan==='pm'));
@@ -2434,7 +2443,7 @@ function extraAtur(){
   const rows=teamOf().map(p=>{
     const ak=cloud.akun[p.id],aktif=p.aktif!==false;
     return `<div class="item mem"><div class="mtop">${avatar(p.id,p.nama,36)}<div class="grow"><b>${esc(p.nama)}</b>${p.id===me.id?' <span class="small">(Anda)</span>':''}<div class="small">${ROLE[p.jabatan]}${ak?` · ${ak.sudah_aktif?'akun aktif':'belum aktivasi'}`:''}${aktif?'':' · nonaktif'}</div></div>
-    <div class="jt"><span class="small">Jatah 2027</span><div class="step sm"><button data-act="jatah" data-v="${p.id}.-1" aria-label="Kurangi jatah">−</button><b>${p.jatah_cuti??17}</b><button data-act="jatah" data-v="${p.id}.1" aria-label="Tambah jatah">+</button></div></div></div>
+    <div class="jt"><span class="small">Jatah 2027</span><div class="step sm"><button data-act="jatah" data-v="${p.id}.-1" aria-label="Kurangi jatah">−</button><b>${p.jatah_cuti??17}</b><button data-act="jatah" data-v="${p.id}.1" aria-label="Tambah jatah">+</button></div></div></div>${(s=>`<div class="small">Sisa cuti${s.ada?` 2026: <b>${s.s26}</b> (s/d 31 Mar) ·`:''} 2027: <b>${s.s27}</b></div>`)(sisaCuti(p))}
     ${p.id===me.id?'':`<div class="acts">${p.jabatan==='spv'?'<span class="small">Reset lewat admin</span>':`<button class="mini" data-act="resetpin" data-v="${p.id}">${ak&&!ak.sudah_aktif?'Kode baru':'Reset PIN'}</button>`}<button class="mini ${aktif?'danger':''}" data-act="aktif" data-v="${p.id}.${aktif?0:1}">${aktif?'Nonaktifkan':'Aktifkan'}</button></div>${cloud.tanyaNonaktif===p.id&&aktif?`<div class="note" role="alert" style="display:flex;flex-direction:column;gap:8px"><span>Nonaktifkan ${esc(p.nama)}? Ia keluar dari urutan lembur dan tidak ditunjuk lembur lagi, serta tidak bisa masuk aplikasi. Riwayatnya tetap.</span><div class="row" style="justify-content:flex-start"><button class="mini" data-act="aktifbatal">Batal</button><button class="mini danger" data-act="aktifya" data-v="${p.id}" ${cloud.busy?'disabled':''}>Ya, nonaktifkan</button></div></div>`:''}`}</div>`;
   }).join('');
   const jabSel=`<select data-addjab>${[['op','Operator'],['pm','Panelman'],['spv','SPV']].map(([v,l])=>`<option value="${v}" ${cloud.add.jab===v?'selected':''}>${l}</option>`).join('')}</select>`;
@@ -2654,7 +2663,7 @@ async function downloadRekap(m,adminSh){
     const tgl=d=>{const x=dm(d);return `${x.day} ${MN[MI(x.m)]} ${YR(x.m)}`};
     const kerja=(p,l)=>{let n=0;for(let d=Math.max(l.a,a);d<=Math.min(l.b,b);d++)if(duty(p.shift,d)!=='-')n++;return n};
     const ring=team.map(p=>{const mine=rows.filter(h=>h.pengganti_id===p.id),cut=leaves.filter(l=>l.owner===p.id&&l.st==='ok'&&l.b>=a&&l.a<=b);
-      return {Nama:p.nama,Jabatan:ROLE[p.jabatan],'Lembur 4 jam (kali)':mine.filter(h=>h.lama===4).length,'Lembur 8 jam (kali)':mine.filter(h=>h.lama===8).length,'Total jam lembur':mine.reduce((s,h)=>s+h.lama,0),'Hari cuti':cut.reduce((s,l)=>s+kerja(p,l),0)}});
+      return {Nama:p.nama,Jabatan:ROLE[p.jabatan],'Lembur 4 jam (kali)':mine.filter(h=>h.lama===4).length,'Lembur 8 jam (kali)':mine.filter(h=>h.lama===8).length,'Total jam lembur':mine.reduce((s,h)=>s+h.lama,0),'Hari cuti':cut.reduce((s,l)=>s+kerja(p,l),0),...(adminSh||!cloud.people[p.id]?{}:(s=>({...(s.ada?{'Sisa cuti 2026 (s/d 31 Mar)':s.s26}:{}),'Sisa cuti 2027':s.s27}))(sisaCuti(cloud.people[p.id])))}});
     const det=rows.map(h=>({Tanggal:tgl(h.hari),Jam:h.jam,'Lama (jam)':h.lama,Nama:nm(h.pengganti_id),'Membantu shift':h.shift_asal,Jawaban:h.langsung?'Dicatat SPV':h.diterima_at?'Diterima':'Tidak dijawab'}));
     const cuti=leaves.filter(l=>l.sh===sh&&l.b>=a&&l.a<=b).map(l=>({Nama:l.name,Jabatan:ROLE[l.role],Jenis:l.jenis||'Istirahat Tahunan',Mulai:tgl(l.a),Selesai:tgl(l.b),'Hari kerja':kerja({shift:sh},l),Status:{ok:'Disetujui',wait:'Menunggu',no:'Ditolak'}[l.st]}));
     const wb=XLSX.utils.book_new(),add=(data,name,empty)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(data.length?data:[{Keterangan:empty}]),name);
@@ -3143,7 +3152,8 @@ function kasIuran(){const K=cloud.kas;if(!K||!cloud.me)return null;const T=kasTa
 const kasTampil=()=>!!(store&&cloud.me&&cloud.me.shift==='A'&&cloud.kas&&kasMe());
 function profileCard(){
   const me=cloud.people[cloud.uid]||cloud.me,years=yearOf(ui.today)===2026?[2026,2027]:[2027],has=!!cloud.foto[me.id],fo=!!cloud.fotoBuka;
-  const tiles=tanpaShift()?[]:years.map(y=>`<div class="t79"><small>Cuti ${y}</small><b>${Math.max(0,jatahThn(me,y)-usedDays(me.id,y))}</b><em>${years.length>1&&y===2026?'hari tersisa':'hari'}</em></div>`);
+  const sc=tanpaShift()?null:sisaCuti(me);
+  const tiles=!sc?[]:[...(sc.ada?[`<div class="t79"><small>Sisa 2026</small><b>${sc.s26}</b><em>s/d 31 Mar</em></div>`]:[]),`<div class="t79"><small>Cuti 2027</small><b>${sc.s27}</b><em>hari</em></div>`];
   if(kasTampil()){const iu=kasIuran(),st=iu&&iu.saya;
     if(kasBend()){
       tiles.push(`<div class="t79 t79b"><button class="t79hit" data-act="kasbuka" aria-label="Buka panel Kas"><small>Kas Shift A</small><b class="rpb">${rpPendek(cloud.kas.sum.kas)}</b></button><button class="t79q" data-act="kascatatcepat" aria-label="Catat pengeluaran atau pemasukan kas">+ Catat</button></div>`);
