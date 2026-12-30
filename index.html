@@ -767,8 +767,9 @@ button.t79{cursor:pointer}button.t79:active{transform:scale(.97)}
 .ksaldo.k83 b{font-family:var(--display);font-weight:800;font-size:46px;line-height:1.15;letter-spacing:-.03em;margin-top:4px}
 .ksaldo.k83 .kputar{align-items:flex-end}
 .kputar .rp{display:inline-flex;align-self:flex-start;font-size:.5em;color:var(--mute);font-weight:700;margin:.3em 3px 0 0;letter-spacing:0}
-.kputar .dec{display:inline-flex;font-size:.55em;color:var(--dim);font-weight:700}
-.ksaldo.k83 b.neg .kputar>span>span:not(.rp):not(.dec){color:var(--red)}
+.kputar .dec{display:inline-flex;font-size:1em;color:inherit;font-weight:700}
+/* v84: "Rp" kecil abu; semua angka (termasuk 3 digit terakhir) sama besar, warna teks utama; negatif: angka + minus merah, minus sama besar */
+.kputar .min{display:inline-flex;margin-right:2px}
 .k83pill{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:14px;font-size:12.5px;font-weight:700;margin-top:10px;font-variant-numeric:tabular-nums}
 .k83pill.up{background:var(--green-bg);color:var(--green)}.k83pill.down{background:var(--red-bg);color:var(--red)}.k83pill.nol{background:var(--fill);color:var(--mute)}
 .k83card{background:var(--fill);border-radius:22px;padding:16px;display:flex;align-items:center;gap:16px}
@@ -804,6 +805,59 @@ button.t79{cursor:pointer}button.t79:active{transform:scale(.97)}
 .ktx.k83row .kamt{font-family:var(--display);font-size:15.5px;padding-top:11px}
 .ktx.k83row .grow{padding-top:2px}
 @media (prefers-reduced-motion:reduce){.k83ring .pr{animation:none!important}}
+/* v84: gaya bank tahap 2. Penggaris nominal lapor bayar + layar berhasil. Warna dari variabel tema */
+.k84lap,.k84ok{--k84or:#E58A00;--k84ortx:#A86400}
+:root[data-theme="dark"] :is(.k84lap,.k84ok){--k84or:#FFB238;--k84ortx:#FFB238}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.k84lap,.k84ok){--k84or:#FFB238;--k84ortx:#FFB238}}
+.k84lap{display:flex;flex-direction:column;align-items:stretch;gap:8px;text-align:center;min-width:0}
+.k84lbl{font-size:12.5px;color:var(--mute);font-weight:600}
+.k84big{font-family:var(--display);font-weight:800;font-size:40px;line-height:1.1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--fg)}
+.k84big .rp{font-size:.5em;vertical-align:.7em;margin-right:3px;letter-spacing:0}
+.k84ket{font-size:13px;font-weight:700;min-height:1.3em;color:var(--mute)}
+.k84ket.pas{color:var(--teal)}.k84ket.kurang{color:var(--red)}.k84ket.lebih{color:var(--k84ortx)}
+.k84rul{position:relative;height:76px;margin:0 -4px}
+.k84track{height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;touch-action:pan-x;cursor:grab;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+.k84track::-webkit-scrollbar{display:none}
+.k84ticks{display:flex;align-items:flex-end;height:100%;width:max-content;padding:0 calc(50% - 6px)}
+.k84ticks .t{flex:none;width:12px;height:100%;display:flex;align-items:flex-end;justify-content:center;scroll-snap-align:center;position:relative}
+.k84ticks .t i{display:block;width:2px;height:16px;border-radius:1px;background:var(--line)}
+.k84ticks .t.m i{height:26px;background:var(--dim)}.k84ticks .t.b i{height:38px;background:var(--mute)}
+.k84ticks .t small{position:absolute;top:4px;font-size:10.5px;color:var(--dim);font-weight:700;white-space:nowrap}
+.k84ndl{position:absolute;left:50%;bottom:0;width:4px;height:52px;margin-left:-2px;border-radius:2px;background:var(--k84or);pointer-events:none}
+.k84ndl::before{content:"";position:absolute;top:-9px;left:-5px;border:7px solid transparent;border-top-color:var(--k84or)}
+.k84penuh{display:flex;align-items:center;justify-content:center;gap:6px;min-height:50px;padding:8px 14px;border-radius:25px;border:2px solid var(--k84or);background:transparent;color:var(--fg);font:inherit;font-size:15.5px;font-weight:700;cursor:pointer}
+.k84penuh b{font-family:var(--display);font-weight:800}
+.k84penuh.on{background:var(--k84or);color:#2A1800}
+.k84cicil{display:flex;flex-direction:column;gap:8px;margin-top:6px;padding-top:12px;border-top:1px dashed var(--line)}
+.k84cicil .k84rul{height:64px}
+.k84q{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.k84q button{height:36px;border-radius:20px;border:1px solid var(--line);background:var(--fill);color:var(--fg);font:inherit;font-weight:700;cursor:pointer}
+.k84q button.on{border-color:var(--k84or);color:var(--k84ortx)}
+.k84ketik{text-align:left}
+.k84okw{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:10px 4px 8px}
+.k84okw h3{font-family:var(--display);font-size:26px;font-weight:800;margin:4px 0 0;letter-spacing:-.02em}
+.k84okw p{margin:0;color:var(--mute);font-size:14.5px}
+.k84il{position:relative;width:180px;height:160px}
+.k84il .glow{position:absolute;inset:8px;border-radius:50%;background:radial-gradient(circle,rgba(255,178,56,.25),transparent 70%)}
+.k84il .coin{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE3A1,#FFB238 55%,#D9841A);box-shadow:inset 0 -6px 0 rgba(0,0,0,.18),0 10px 24px rgba(0,0,0,.25);display:grid;place-items:center;font-family:var(--display);font-weight:800;color:#8A4F05}
+.k84il .c1{width:86px;height:86px;left:47px;top:36px;font-size:27px}
+.k84il .c2{width:48px;height:48px;left:12px;top:96px;font-size:15px;transform:rotate(-14deg)}
+.k84il .c3{width:40px;height:40px;left:132px;top:16px;font-size:13px;transform:rotate(18deg)}
+.k84il .cek{position:absolute;right:16px;bottom:12px;width:48px;height:48px;border-radius:50%;background:var(--teal);display:grid;place-items:center;box-shadow:0 0 0 6px var(--card)}
+.k84il .cek svg{width:24px;height:24px}.k84il .cek path{stroke-dasharray:30;stroke-dashoffset:0}
+@media (prefers-reduced-motion:no-preference){
+.k84okw.play .cek path{animation:k84draw .45s .35s cubic-bezier(.22,1,.36,1) both}
+.k84okw.play .c1{animation:k84pop .6s cubic-bezier(.22,1,.36,1) both}.k84okw.play .c2{animation:k84pop .6s .1s cubic-bezier(.22,1,.36,1) both}
+.k84okw.play .c3{animation:k84pop .6s .18s cubic-bezier(.22,1,.36,1) both}.k84okw.play .cek{animation:k84pop .5s .25s cubic-bezier(.22,1,.36,1) both}}
+@keyframes k84draw{from{stroke-dashoffset:30}to{stroke-dashoffset:0}}
+@keyframes k84pop{from{opacity:0;transform:scale(.4) translateY(20px)}}
+.k84rc{width:100%;background:var(--fill);border-radius:18px;padding:4px 14px;text-align:left;margin-top:10px}
+.k84rc div{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px dashed var(--line);font-size:13.5px}
+.k84rc div:first-child{border-top:0}.k84rc span:first-child{color:var(--mute)}.k84rc span:last-child{text-align:right;font-weight:600}
+.k84rc .st{color:var(--k84ortx)}
+.k84conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:60}
+.k84conf i{position:absolute;top:-14px;width:8px;height:13px;border-radius:2px;opacity:0}
+@media (prefers-reduced-motion:reduce){.k84okw *{animation:none!important}.k84conf{display:none}}
 .p79i{width:36px;height:36px;border-radius:11px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--fill);color:var(--mute)}
 .p79i svg{width:19px;height:19px}.p79i.or{background:rgba(255,178,56,.15);color:var(--amber)}.p79i.te{background:rgba(46,196,182,.15);color:#1A9E92}.p79i.vi{background:rgba(143,150,255,.16);color:#6F76E8}
 .p79t{flex:1;min-width:0;display:flex;flex-direction:column}.p79t b{font-size:15.5px;font-weight:700}.p79t small{font-size:12.5px;color:var(--mute);margin-top:1px;font-weight:400}
@@ -1036,7 +1090,7 @@ function applyData(d){
 }
 function queueReload(){clearTimeout(cloud.reload);cloud.reload=setTimeout(()=>loadAll().catch(()=>{cloud.state='error';render()}),250)}
 /* Versi klien, dicatat lewat catat_buka (kolom privat.buka_app.versi) dan tampil di daftar Admin aplikasi */
-const APP_VERSI='v83';
+const APP_VERSI='v84';
 /* Q6: label jenis cuti hanya untuk tampilan. Nilai yang disimpan (cuti.jenis), rekap/Excel, dan HELP tetap nama asli dari jenis_cuti */
 const JENIS_LABEL={'Sidang/kwjban keanggt':'Sidang / kewajiban keanggotaan','Perkawinan Sdr Kandung':'Perkawinan saudara kandung','Perkawinan Sdr Ipar':'Perkawinan saudara ipar','Org tggn di rmh pkj wafat':'Orang serumah wafat','Sdr kandung pekerja wafat':'Saudara kandung pekerja wafat','Sdr ipar pekerja wafat':'Saudara ipar pekerja wafat','Mendampingi I/S/A Opname':'Mendampingi istri/suami/anak opname','Mengahadiri Wisuda I/S/A':'Menghadiri wisuda istri/suami/anak'};
 const jLabel=j=>JENIS_LABEL[j]||j;
@@ -1295,7 +1349,7 @@ function startDemo(role){
      {id:'x6',tanggal:'2026-10-30',arah:'keluar',pos:'kas',kategori:'makan',nominal:210000,keterangan:'Rames'},
      {id:'x7',tanggal:'2026-10-29',arah:'masuk',pos:'kas',kategori:'saldo_awal',nominal:444000,keterangan:'Saldo akhir September'}];
    cloud.kas={anggota,tagihan,transaksi,putaran:[{id:'put1',nomor:3,saldo_saat:420000,status:'buka'}],sum:{kas:1428500,titipan:0,masuk_bulan:2025000,keluar_bulan:380000,saldo_awal:true}};
-   cloud.kasImg={};cloud.kf.lapor=null;cloud.kf.tolak=null;cloud.kf.tunai=null;cloud.kf.cb=null;cloud.kf.tarif=null;cloud.kasMsg='';}
+   cloud.kasImg={};cloud.kf.lapor=null;cloud.kf.tolak=null;cloud.kf.tunai=null;cloud.kf.cb=null;cloud.kf.tarif=null;cloud.kf.ok84=null;cloud.kasMsg='';}
   cloud.nbox={A:cloud.me.jabatan==='spv'?cloud.notif:[],B:[],C:[],D:[]};if(cloud.me.jabatan!=='spv')cloud.nbox[cloud.me.id]=cloud.notif;
   /* Contoh kabar lama (sudah dibaca, >24 jam) supaya terlihat cara kerja "Kabar lama" */
   {const jam=h=>new Date(Date.now()-h*36e5).toISOString();
@@ -3263,12 +3317,12 @@ function tagihanSaya(){
     ${t.status==='lapor'?`<div class="small">${t.bukti==='tunai'?`Dibayar tunai ${rp(t.nominal_lapor)}. Menunggu ${esc(bend)} konfirmasi uang sudah diterima.`:`Dilaporkan ${rp(t.nominal_lapor)}. Menunggu ${esc(bend)} cek rekening.`}</div>`:''}
     ${buktiOwn(t)}
     ${open&&!f?`<div class="small">Bayar ke ${esc(bend)}, transfer atau tunai, lalu laporkan di sini.</div><div class="row kpilih"><button class="btn" data-act="klapor" data-v="${esc(t.id)}">Lapor transfer</button><button class="btn ghost" data-act="ktunaisaya" data-v="${esc(t.id)}">Sudah bayar tunai</button></div>`:''}
-    ${f&&f.mode==='tunai'?v72Lembar('Bayar tunai · '+tagJudul(t),`<div class="kform">${kasIkutHtml(t,f)}<label class="field">Uang tunai yang diberikan ke ${esc(bend)}<input inputmode="numeric" data-kl="nom" value="${esc(f.nom)}"></label>
+    ${f&&f.mode==='tunai'?v72Lembar('Bayar tunai · '+tagJudul(t),`<div class="kform">${kasIkutHtml(t,f)}${kasPenggaris(f,'Uang tunai yang diberikan ke '+bend)}
       <div class="small">${esc(bend)} akan dapat kabar untuk konfirmasi uangnya sudah diterima.</div>
-      <div class="row"><button class="mini ghost" data-act="klaporbatal">Batal</button><button class="mini ok" data-act="klaporkirim" data-v="${esc(t.id)}" ${cloud.busy?'disabled':''}>${cloud.busy?'Mengirim…':'Kirim ke '+esc(bend.split(' ')[0])}</button></div></div>${cloud.kasMsg?`<div class="note">${esc(cloud.kasMsg)}</div>`:''}`,{tutup:'klaporbatal',ok:'klaporkirim',okV:t.id,okOff:cloud.busy,okLabel:'Kirim'}):''}
-    ${f&&f.mode!=='tunai'?v72Lembar('Lapor transfer · '+tagJudul(t),`<div class="kform">${kasIkutHtml(t,f)}<label class="field">Nominal yang ditransfer<input inputmode="numeric" data-kl="nom" value="${esc(f.nom)}"></label>
+      <div class="row"><button class="mini ghost" data-act="klaporbatal">Batal</button><button class="mini ok" data-act="klaporkirim" data-v="${esc(t.id)}" ${cloud.busy||!nomAngka(f.nom)?'disabled':''}>${cloud.busy?'Mengirim…':'Kirim ke '+esc(bend.split(' ')[0])}</button></div></div>${cloud.kasMsg?`<div class="note">${esc(cloud.kasMsg)}</div>`:''}`,{tutup:'klaporbatal',ok:'klaporkirim',okV:t.id,okOff:cloud.busy||!nomAngka(f.nom),okLabel:'Kirim'}):''}
+    ${f&&f.mode!=='tunai'?v72Lembar('Lapor transfer · '+tagJudul(t),`<div class="kform">${kasIkutHtml(t,f)}${kasPenggaris(f,'Nominal yang ditransfer')}
       <label class="field">Foto bukti transfer<input type="file" accept="image/*" data-kl="file"></label>${f.fname?`<div class="small">Dipilih: ${esc(f.fname)}</div>`:''}
-      <div class="row"><button class="mini ghost" data-act="klaporbatal">Batal</button><button class="mini" data-act="klaporkirim" data-v="${esc(t.id)}" ${cloud.busy||!f.file?'disabled':''}>${cloud.busy?'Mengirim…':'Kirim laporan'}</button></div></div>${cloud.kasMsg?`<div class="note">${esc(cloud.kasMsg)}</div>`:''}`,{tutup:'klaporbatal',ok:'klaporkirim',okV:t.id,okOff:cloud.busy||!f.file,okLabel:'Kirim laporan'}):''}
+      <div class="row"><button class="mini ghost" data-act="klaporbatal">Batal</button><button class="mini" data-act="klaporkirim" data-v="${esc(t.id)}" ${cloud.busy||!f.file||!nomAngka(f.nom)?'disabled':''}><span data-k84="kirim">${cloud.busy?'Mengirim…':nomAngka(f.nom)?'Lapor '+rp(nomAngka(f.nom)):'Kirim laporan'}</span></button></div></div>${cloud.kasMsg?`<div class="note">${esc(cloud.kasMsg)}</div>`:''}`,{tutup:'klaporbatal',ok:'klaporkirim',okV:t.id,okOff:cloud.busy||!f.file||!nomAngka(f.nom),okLabel:'Kirim laporan'}):''}
     </div></div>`}).join('')}</div>`:'<div class="small">Tidak ada tagihan saat ini.</div>';
   const lamaHtml=lama.length?`<details class="krinci" data-fold="klunassaya" ${foldOpen('klunassaya',false)?'open':''} style="margin-top:8px"><summary>Riwayat lunas saya (${lama.length})</summary><div class="list" style="margin-top:6px">${lama.map(t=>`<div class="item kitem"><div class="grow"><div class="row"><b>${tagJudul(t)}</b>${stTag('lunas')}</div><div class="small">${rp(t.terbayar||t.nominal)}${t.konfirmasi_at?' · '+tglKas(String(t.konfirmasi_at).slice(0,10)):''}</div>${buktiSayaView(t.bukti)}</div></div>`).join('')}</div></details>`:'';
   return aktifHtml+lamaHtml;
@@ -3417,6 +3471,61 @@ function catatBayarLembar(){
   <div class="small">${pilih.length>1?`Total tagihan ${rp(tot)}. Iuran dihitung dulu, sisanya top up. `:''}Langsung lunas tanpa menunggu laporan.${sudah?' Laporan yang sudah masuk ikut tercatat, tidak dua kali.':''} ${esc(nm)} dapat kabar.</div>
   <div class="row"><button class="mini ghost" data-act="kcbbatal">Batal</button><button class="mini ok" data-act="kcbya" ${cloud.busy||!pilih.length?'disabled':''}>Catat bayar</button></div></div>`,{tutup:'kcbbatal',ok:'kcbya',okOff:cloud.busy||!pilih.length,okLabel:'Catat bayar'});
 }
+/* v84: gaya bank tahap 2. Lapor bayar: "Bayar penuh" (total yang dilapor) jadi bawaan & tombol utama;
+   penggaris (satu garis 5rb, batas = total dibulatkan ke atas, min 100rb) + 100rb/200rb + ketik = jalur cicil, lebih kalem.
+   Penggaris hanya mengubah cloud.kf.lapor.nom dan DOM di tempat (tanpa render). RPC tetap kas_lapor / kas_lapor_gabung. */
+const K84={STEP:5000,W:12,kunci:0,tarik:null};
+const k84Max=tg=>Math.max(100000,Math.ceil((tg||0)/5000)*5000);
+const k84Ticks=max=>{let h='';for(let v=0;v<=max;v+=5000){const b=v%50000===0,m=v%25000===0;h+=`<span class="t${b?' b':m?' m':''}"><i></i>${b?`<small>${v/1000}rb</small>`:''}</span>`}return h};
+const k84Diam=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+function k84Tagihan(f){const t=cloud.kas&&cloud.kas.tagihan.find(x=>x.id===f.id);return t?kasLaporTotal(f,t):0}
+function k84Ket(n,tg){if(!n)return ['','Geser penggaris atau ketik nominal'];if(!tg)return ['',''];if(n===tg)return ['pas','Pas dengan tagihan'];
+  return n<tg?['kurang','Kurang '+rp(tg-n)+' dari tagihan']:['lebih','Lebih '+rp(n-tg)+' (masuk kas)']}
+function kasPenggaris(f,label){const n=nomAngka(f.nom),tg=k84Tagihan(f),[kc,kt]=k84Ket(n,tg),mx=k84Max(tg);
+  return `<div class="k84lap"><div class="k84lbl">${esc(label)}</div>
+  <div class="k84big" aria-hidden="true"><span class="rp">Rp</span><span data-k84="big">${n.toLocaleString('id-ID')}</span></div>
+  <div class="k84ket ${kc}" data-k84="ket" aria-live="polite">${esc(kt)}</div>
+  ${tg?`<button type="button" class="k84penuh${n===tg?' on':''}" data-k84q="penuh" aria-pressed="${n===tg}">Bayar penuh <b>${rp(tg)}</b></button>`:''}
+  <div class="k84cicil"><div class="k84lbl">Bayar sebagian? Geser, pilih, atau ketik</div>
+  <div class="k84rul" aria-hidden="true"><div class="k84track" data-k84="track" data-max="${mx}"><div class="k84ticks">${k84Ticks(mx)}</div></div><span class="k84ndl"></span></div>
+  <div class="k84q">${[100000,200000].map(q=>`<button type="button" class="${q===n&&q!==tg?'on':''}" data-k84q="${q}" aria-pressed="${q===n&&q!==tg}">${q/1000}rb</button>`).join('')}</div>
+  <label class="field k84ketik">Ketik nominal<input inputmode="numeric" data-kl="nom" value="${esc(f.nom)}" aria-label="${esc(label)}"></label></div></div>`}
+function k84Segar(dariInput){const f=cloud.kf.lapor;if(!f)return;const n=nomAngka(f.nom),[kc,kt]=k84Ket(n,k84Tagihan(f)),tunai=f.mode==='tunai';
+  const big=document.querySelector('[data-k84="big"]');if(big)big.textContent=n.toLocaleString('id-ID');
+  const ket=document.querySelector('[data-k84="ket"]');if(ket){ket.className='k84ket '+kc;ket.textContent=kt}
+  const tg=k84Tagihan(f);document.querySelectorAll('[data-k84q]').forEach(b=>{const on=b.dataset.k84q==='penuh'?n===tg:(+b.dataset.k84q===n&&n!==tg);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  if(!dariInput){const i=document.querySelector('input[data-kl="nom"]');if(i)i.value=f.nom}
+  document.querySelectorAll('[data-act="klaporkirim"]').forEach(b=>{b.disabled=!!(cloud.busy||(!tunai&&!f.file)||!n)});
+  const k=document.querySelector('[data-k84="kirim"]');if(k&&!cloud.busy)k.textContent=n?'Lapor '+rp(n):'Kirim laporan'}
+function k84Geser(n,halus){const tr=document.querySelector('[data-k84="track"]');if(!tr)return;
+  const x=Math.round(Math.min(+tr.dataset.max||100000,Math.max(0,n))/K84.STEP)*K84.W,lembut=halus&&!k84Diam();
+  K84.kunci=performance.now()+(lembut?700:150);tr.scrollTo({left:x,behavior:lembut?'smooth':'auto'});
+  /* pengaman: bila gulir halus terhenti/tidak jalan, loncat ke posisi nominal */
+  if(lembut)setTimeout(()=>{if(!tr.isConnected||K84.tarik)return;if(Math.abs(tr.scrollLeft-x)>2){K84.kunci=performance.now()+150;tr.scrollTo({left:x,behavior:'auto'})}},720)}
+document.addEventListener('scroll',e=>{const tr=e.target;if(!tr||!tr.dataset||tr.dataset.k84!=='track'||K84.kunci>performance.now())return;const f=cloud.kf.lapor;if(!f)return;
+  const mx=+tr.dataset.max||100000,v=Math.max(0,Math.min(mx,Math.round(tr.scrollLeft/K84.W)*K84.STEP)),n=nomAngka(f.nom);
+  if(v===Math.min(mx,Math.round(n/K84.STEP)*K84.STEP))return;f.nom=String(v);k84Segar(false)},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-k84q]');if(!b||!cloud.kf.lapor)return;const f=cloud.kf.lapor,v=b.dataset.k84q==='penuh'?k84Tagihan(f):+b.dataset.k84q;f.nom=String(v);k84Segar(false);k84Geser(v,true)});
+/* geser dengan mouse di laptop */
+document.addEventListener('pointerdown',e=>{const tr=e.target.closest&&e.target.closest('[data-k84="track"]');if(!tr||e.pointerType!=='mouse')return;K84.tarik={tr,x:e.clientX,sl:tr.scrollLeft};tr.style.scrollSnapType='none';try{tr.setPointerCapture(e.pointerId)}catch(_){}});
+document.addEventListener('pointermove',e=>{const d=K84.tarik;if(d)d.tr.scrollLeft=d.sl-(e.clientX-d.x)});
+document.addEventListener('pointerup',()=>{const d=K84.tarik;if(!d)return;K84.tarik=null;d.tr.style.scrollSnapType='';const f=cloud.kf.lapor;if(f)k84Geser(nomAngka(f.nom),true)});
+function k84Berhasil(){const o=cloud.kf&&cloud.kf.ok84;if(!o)return '';
+  /* hanya di tab tempat lapor sukses; pindah tab = layar dibuang, tidak pernah muncul basi belakangan */
+  if(o.tab!==ui.tab){cloud.kf.ok84=null;return ''}
+  return `<div class="sheetbg" data-act="k84tutup"></div><div class="sheet v72lembar k84ok" role="dialog" aria-modal="true" aria-label="Laporan terkirim, tunggu dicek bendahara"><div class="sheetbody"><div class="k84okw${o.baru?' play':''}">
+  <div class="k84il" aria-hidden="true"><span class="glow"></span><span class="coin c3">K</span><span class="coin c1">Rp</span><span class="coin c2">K</span><span class="cek"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>
+  <h3>Laporan terkirim</h3><p>Tunggu dicek bendahara.</p>
+  <div class="k84rc"><div><span>Untuk</span><span>${esc(o.judul)}</span></div><div><span>Nominal</span><span>${rp(o.nom)}</span></div><div><span>Cara</span><span>${esc(o.cara)}</span></div><div><span>Status</span><span class="st">● Menunggu cek</span></div></div>
+  <button class="btn" data-act="k84tutup" style="width:100%;margin-top:12px">Tutup</button></div></div></div>`}
+function k84Konfeti(){if(k84Diam()||!document.body)return;const box=document.createElement('div');box.className='k84conf';box.setAttribute('aria-hidden','true');document.body.appendChild(box);
+  const WR=['#FFB238','#2EC4B6','#FF8A4C','#8F96FF','#F2EBD3','#4CD964'],lb=innerWidth,tg=innerHeight;
+  for(let i=0;i<60;i++){const p=document.createElement('i'),d=900+Math.random()*450,dr=(Math.random()-.5)*160;p.style.left=Math.random()*lb+'px';p.style.background=WR[i%WR.length];if(i%3===0){p.style.borderRadius='50%';p.style.height='8px'}box.appendChild(p);
+    if(p.animate)p.animate([{opacity:1,transform:'translate(0,0) rotate(0)'},{opacity:1,offset:.7},{opacity:0,transform:`translate(${dr}px,${Math.round(tg*.9)}px) rotate(${Math.round(Math.random()*720-360)}deg)`}],{duration:d,delay:Math.random()*100,easing:'cubic-bezier(.2,.6,.4,1)',fill:'forwards'})}
+  setTimeout(()=>box.remove(),1550)}
+/* dipanggil sesudah tiap render(): posisikan penggaris sesuai nominal, konfeti sekali saat layar berhasil baru muncul */
+function k84Pasca(){const f=cloud.kf&&cloud.kf.lapor;if(f&&document.querySelector('[data-k84="track"]'))k84Geser(nomAngka(f.nom),false);
+  const o=cloud.kf&&cloud.kf.ok84;if(o&&o.baru){o.baru=false;k84Konfeti()}}
 /* v82: angka saldo bergulir sekali tiap tab Saldo dibuka atau nilainya berubah, bukan tiap render().
    Render ulang di tengah gulir melanjutkan gulirnya (animation-delay negatif), jadi selalu berhenti di nilai server. */
 const KP={kunci:null,t0:0,hadir:false};
@@ -3426,10 +3535,11 @@ function saldoAngka(n,boleh){
   if(!boleh)KP.kunci=null;else if(KP.kunci!==teks){KP.kunci=teks;KP.t0=performance.now()}
   const lag=boleh?Math.round(performance.now()-KP.t0):1e4,anim=lag<1300;let i=0;
   const sel=ch=>/\d/.test(ch)?`<span class="kd"><span class="kdr" style="--t:${10+ +ch};--i:${i++}">${KD_STRIP}</span></span>`:`<span>${esc(ch)}</span>`;
-  /* v83: "Rp" kecil di depan, tiga digit terakhir (setelah titik terakhir) pudar. Tetap satu animasi gulir v82 */
-  const ip=teks.indexOf('Rp'),depan=ip>=0?teks.slice(0,ip+2):'',sisa=ip>=0?teks.slice(ip+2):teks,td=sisa.lastIndexOf('.');
+  /* v83: "Rp" kecil di depan, tiga digit terakhir dipisah. v84: semua angka sama besar & warna utama, Rp tetap abu; minus terpisah, sama besar. Tetap satu animasi gulir v82 */
+  const neg=teks[0]==='-',t2=neg?teks.slice(1):teks;
+  const ip=t2.indexOf('Rp'),depan=ip>=0?t2.slice(0,ip+2):'',sisa=ip>=0?t2.slice(ip+2):t2,td=sisa.lastIndexOf('.');
   const tengah=td>0?sisa.slice(0,td):sisa,ekor=td>0?sisa.slice(td):'';
-  const isi=(depan?`<span class="rp">${esc(depan)}</span>`:'')+`<span>${[...tengah].map(sel).join('')}</span>`+(ekor?`<span class="dec">${[...ekor].map(sel).join('')}</span>`:'');
+  const isi=(neg?'<span class="min">−</span>':'')+(depan?`<span class="rp">${esc(depan)}</span>`:'')+`<span>${[...tengah].map(sel).join('')}</span>`+(ekor?`<span class="dec">${[...ekor].map(sel).join('')}</span>`:'');
   return `<span class="kputar${anim?' anim':''}" style="--lag:-${anim?lag:0}ms"><span class="vh">${esc(teks)}</span><span aria-hidden="true">${isi}</span></span>`;
 }
 /* v83: gulir saldo sedang berjalan? Cincin iuran ikut satu pemicu (tanpa animasi kedua yang terpisah) */
@@ -3564,15 +3674,19 @@ function kasAct(a,v){
   if(a==='kbuktitutup'){delete cloud.kasImg[v];render();return true}
   if(a==='klapor'||a==='ktunaisaya'){const t=K.tagihan.find(x=>x.id===v),ik=kasIkutAwal(t);cloud.kf.lapor={id:v,...(a==='ktunaisaya'?{mode:'tunai'}:{}),ikut:ik,nom:String(t?kasLaporTotal({ikut:ik},t):''),file:null,fname:''};render();return true}
   if(a==='klaporbatal'){cloud.kf.lapor=null;render();return true}
-  if(a==='klaporkirim'){const f=cloud.kf.lapor,tunai=f&&f.mode==='tunai';if(!f||(!tunai&&!f.file))return true;
+  if(a==='k84tutup'){cloud.kf.ok84=null;render();return true}
+  if(a==='klaporkirim'){const f=cloud.kf.lapor,tunai=f&&f.mode==='tunai';if(!f||(!tunai&&!f.file)||!nomAngka(f.nom))return true;
     const okMsg=tunai?'Terkirim. Bendahara akan konfirmasi uang tunainya.':'Laporan terkirim. Bendahara akan cek rekening.';
     /* v82: tagihan yang dicentang "Sekalian" ikut dilapor dalam satu RPC atomik (kas_lapor_gabung) */
     const ids=[v,...(kasV82()?(f.ikut||[]):[])].filter((x,i,arr)=>arr.indexOf(x)===i),gab=ids.length>1,nom=nomAngka(f.nom);
     const kirim=bukti=>gab?sb.rpc('kas_lapor_gabung',{p_ids:ids,p_nominal:nom||null,p_bukti:bukti}):sb.rpc('kas_lapor',{p_id:v,p_nominal:nom||null,p_bukti:bukti});
+    /* v84: data layar berhasil (hanya untuk tampilan, dihitung sebelum tagihan berubah) */
+    const L84=ids.map(id=>K.tagihan.find(x=>x.id===id)).filter(Boolean),r84={nom:nom||L84.reduce((s,t)=>s+t.nominal,0),judul:L84.length?tagJudul(L84[0])+(L84.length>1?' + '+(L84.length-1)+' lainnya':''):'Tagihan kas',cara:tunai?'Tunai':'Transfer · 1 foto bukti',baru:true};
+    const ok84=()=>{cloud.kf.ok84={...r84,tab:ui.tab}};
     if(demo){const L=ids.map(id=>K.tagihan.find(x=>x.id===id)).filter(Boolean),tot=L.reduce((s,t)=>s+t.nominal,0),g=gab?'dg'+Date.now():null;
-      kasBagi(L,nom||tot).forEach(({t,al})=>Object.assign(t,{status:'lapor',nominal_lapor:al,grup:g,lapor_at:new Date().toISOString(),catatan:null,bukti:tunai?'tunai':cloud.me.id+'/demo-lapor.jpg'}));cloud.kf.lapor=null;cloud.kasMsg=okMsg;render();return true}
-    if(tunai){guarded(async()=>need(await kirim('tunai')),true).then(ok=>{if(ok){cloud.kf.lapor=null;cloud.kasMsg=okMsg;render()}});return true}
-    guarded(async()=>{const path=await unggahBukti(f.file,cloud.me.id);need(await kirim(path))},true).then(ok=>{if(ok){cloud.kf.lapor=null;cloud.kasMsg='Laporan terkirim. Bendahara akan cek rekening.';render()}});return true}
+      kasBagi(L,nom||tot).forEach(({t,al})=>Object.assign(t,{status:'lapor',nominal_lapor:al,grup:g,lapor_at:new Date().toISOString(),catatan:null,bukti:tunai?'tunai':cloud.me.id+'/demo-lapor.jpg'}));cloud.kf.lapor=null;cloud.kasMsg=okMsg;ok84();render();return true}
+    if(tunai){guarded(async()=>need(await kirim('tunai')),true).then(ok=>{if(ok){cloud.kf.lapor=null;cloud.kasMsg=okMsg;ok84();render()}});return true}
+    guarded(async()=>{const path=await unggahBukti(f.file,cloud.me.id);need(await kirim(path))},true).then(ok=>{if(ok){cloud.kf.lapor=null;cloud.kasMsg='Laporan terkirim. Bendahara akan cek rekening.';ok84();render()}});return true}
   if(a==='kterima'){const g=String(v).startsWith('g:')?v.slice(2):null;
     if(demo){K.tagihan.filter(x=>x.status==='lapor'&&(g?x.grup===g:x.id===v)).forEach(t=>kasDemoBukukan(t,t.nominal_lapor||t.nominal,t.bukti));render();return true}
     guarded(async()=>need(await (g?sb.rpc('kas_konfirmasi_gabung',{p_grup:g,p_terima:true}):sb.rpc('kas_konfirmasi',{p_id:v,p_terima:true}))),true);return true}
@@ -3630,7 +3744,7 @@ function kasAct(a,v){
   return false;
 }
 document.addEventListener('input',e=>{const t=e.target;if(!t.dataset)return;
-  if(t.dataset.kl&&t.dataset.kl!=='file'&&cloud.kf.lapor)cloud.kf.lapor[t.dataset.kl]=t.value;
+  if(t.dataset.kl&&t.dataset.kl!=='file'&&cloud.kf.lapor){cloud.kf.lapor[t.dataset.kl]=t.value;if(t.dataset.kl==='nom'){k84Segar(true);k84Geser(nomAngka(t.value),false)}}
   else if(t.dataset.kc&&t.dataset.kc!=='file'&&t.dataset.kc!=='kat')cloud.kf.catat[t.dataset.kc]=t.value;
   else if(t.dataset.kt&&cloud.kf.tolak)cloud.kf.tolak[t.dataset.kt]=t.value;
   else if(t.dataset.ktn&&cloud.kf.tunai)cloud.kf.tunai[t.dataset.ktn]=t.value;
@@ -4729,10 +4843,12 @@ function render(){
   renderSky();
   if(tanpaShift()&&ui.tab!=='atur')ui.tab='kal';
   document.getElementById('app').innerHTML=tanpaShift()?(ui.tab==='atur'?aturCadangan():halamanCadangan()):ui.tab==='kal'?renderKal():ui.tab==='cuti'?renderCuti():ui.tab==='atur'?pageAtur():extraPage(ui.tab);
+  /* v84: layar berhasil lapor dipasang global (bukan di kartu Kas), jadi tampil di tab tempat lapor dilakukan (Kabar atau Profil > Kas) */
+  if(typeof k84Berhasil==='function'){const h84=k84Berhasil();if(h84)document.getElementById('app').insertAdjacentHTML('beforeend',h84)}
   if(!KP.hadir)KP.kunci=null;KP.hadir=false;
   const tl=tabList();document.getElementById('tabs').dataset.n=tl.length;
   document.getElementById('tabs').innerHTML=tl.map(([k,l])=>`<button data-act="tab" data-v="${k}" ${ui.tab===k?'aria-current="page"':''}><span class="ti">${TABI[k]||''}${tabBadge(k)}</span><span class="tl">${l}</span></button>`).join('');
-  document.querySelectorAll('details.wa').forEach(e=>{if(open.has(e.dataset.k))e.open=true});if(typeof v72Pasca==='function')v72Pasca();
+  document.querySelectorAll('details.wa').forEach(e=>{if(open.has(e.dataset.k))e.open=true});if(typeof v72Pasca==='function')v72Pasca();if(typeof k84Pasca==='function')k84Pasca();
   if(typing){const n=document.getElementById('fname');if(n){n.focus({preventScroll:true});n.setSelectionRange(caret,caret)}}
   window.scrollTo(0,y);
 }
@@ -4741,7 +4857,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('[data-act]');if(!t||t.disabled)return;
   const a=t.dataset.act,v=t.dataset.v,f=ui.f;
   if(extraAct(a,v,t))return;
-  if(a==='tab'){ui.tab=v;render();window.scrollTo(0,0);return}
+  if(a==='tab'){if(cloud.kf)cloud.kf.ok84=null;ui.tab=v;render();window.scrollTo(0,0);return}
   if(a==='view'){ui.view=v;if(v!=='all')ui.last=v}
   if(a==='month')ui.m=Math.min(11,Math.max(FIRSTM,ui.m+ +v));
   if(a==='pick')ui.pick=ui.pick===+v?null:+v;
