@@ -758,6 +758,52 @@ button.t79{cursor:pointer}button.t79:active{transform:scale(.97)}
 @media (prefers-reduced-motion:no-preference){.kputar.anim .kdr{animation:kroll 950ms cubic-bezier(.15,.75,.25,1) both;animation-delay:calc(var(--lag) + var(--i) * 22ms)}}
 .kikut{display:flex;flex-direction:column;gap:6px}
 .kcek .krow{gap:10px}.kcek .krow>span:last-child{white-space:nowrap;flex:none}
+/* v83: gaya "bank yang ceria" tahap 1 (Kas: Saldo + Riwayat + cincin iuran). Warna dari variabel tema, ikut terang/gelap */
+.k83{--k83or:#E58A00;--k83orbg:rgba(255,178,56,.18);--k83in:var(--green);--k83out:var(--red)}
+:root[data-theme="dark"] .k83{--k83or:#FFB238}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .k83{--k83or:#FFB238}}
+.ksaldo.k83{align-items:center;text-align:center;padding:10px 0 4px;gap:0}
+.ksaldo.k83 small{font-size:12.5px;font-weight:600}
+.ksaldo.k83 b{font-family:var(--display);font-weight:800;font-size:46px;line-height:1.15;letter-spacing:-.03em;margin-top:4px}
+.ksaldo.k83 .kputar{align-items:flex-end}
+.kputar .rp{display:inline-flex;align-self:flex-start;font-size:.5em;color:var(--mute);font-weight:700;margin:.3em 3px 0 0;letter-spacing:0}
+.kputar .dec{display:inline-flex;font-size:.55em;color:var(--dim);font-weight:700}
+.ksaldo.k83 b.neg .kputar>span>span:not(.rp):not(.dec){color:var(--red)}
+.k83pill{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:14px;font-size:12.5px;font-weight:700;margin-top:10px;font-variant-numeric:tabular-nums}
+.k83pill.up{background:var(--green-bg);color:var(--green)}.k83pill.down{background:var(--red-bg);color:var(--red)}.k83pill.nol{background:var(--fill);color:var(--mute)}
+.k83card{background:var(--fill);border-radius:22px;padding:16px;display:flex;align-items:center;gap:16px}
+.k83ring{position:relative;display:grid;place-items:center;flex:none}
+.k83ring svg{transform:rotate(-90deg);display:block}.k83ring .tr{stroke:var(--line)}
+.k83ring .pr{stroke-dasharray:var(--L);stroke-dashoffset:var(--off)}
+@keyframes k83ring{from{stroke-dashoffset:var(--L)}}
+@media (prefers-reduced-motion:no-preference){.k83ring.anim .pr{animation:k83ring 1.1s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--lag)}}
+.k83ring .mid{position:absolute;text-align:center;line-height:1}
+.k83ring .mid b{display:block;font-family:var(--display);font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.k83ring .mid small{font-size:11px;color:var(--mute);font-weight:600}
+.k83info{flex:1;min-width:0}.k83info>b{display:block;font-size:15.5px}
+.k83dots{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.k83dots i{width:22px;height:22px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-style:normal;font-size:10px;font-weight:700;color:var(--dim)}
+.k83dots i.ok{background:var(--teal-bg);color:var(--teal)}
+.k83tag{width:100%;text-align:left;font:inherit;color:inherit;border:0;cursor:pointer;padding:14px 16px;gap:12px}
+.k83ico{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center}
+.k83ico svg{width:20px;height:20px}
+.k83ico.iur{background:var(--teal-bg);color:var(--teal)}.k83ico.top{background:var(--k83orbg);color:var(--k83or)}.k83ico.out{background:var(--red-bg);color:var(--red)}.k83ico.in{background:var(--green-bg);color:var(--green)}
+.k83ico.me{background:radial-gradient(circle at 30% 25%,#FFD27A,#FF8A4C 70%);color:#2B1A05;font-family:var(--display);font-weight:800;font-size:15px}
+.k83tx{flex:1;min-width:0}.k83tx b{display:block;font-size:15px}.k83tx small{display:block;font-size:12.5px;color:var(--mute)}
+.k83amt{font-family:var(--display);font-weight:700;font-size:15.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.k83sum{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.k83sum>div{background:var(--fill);border-radius:18px;padding:12px;min-width:0}
+.k83sum small{font-size:12.5px;color:var(--mute)}
+.k83sum b{display:block;font-family:var(--display);font-size:clamp(14px,4.2vw,18px);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p79k .foldcard>.k83sum{margin-bottom:10px}.k83sum .in{color:var(--green)}.k83sum .out{color:var(--red)}
+.k83day{font-size:12px;font-weight:700;color:var(--dim);letter-spacing:.06em;margin:10px 2px 0;text-transform:uppercase}
+.kbln.k83b{border:0;border-radius:18px;background:var(--fill)}.kbln.k83b>summary{background:transparent}
+.kbln.k83b>.list{padding:0 12px 8px;gap:0}
+.ktx.k83row{display:flex;align-items:flex-start;gap:12px;padding:10px 0;background:transparent;border:0;border-radius:0}
+.ktx.k83row+.ktx.k83row{border-top:1px solid var(--line)}
+.ktx.k83row .kamt{font-family:var(--display);font-size:15.5px;padding-top:11px}
+.ktx.k83row .grow{padding-top:2px}
+@media (prefers-reduced-motion:reduce){.k83ring .pr{animation:none!important}}
 .p79i{width:36px;height:36px;border-radius:11px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--fill);color:var(--mute)}
 .p79i svg{width:19px;height:19px}.p79i.or{background:rgba(255,178,56,.15);color:var(--amber)}.p79i.te{background:rgba(46,196,182,.15);color:#1A9E92}.p79i.vi{background:rgba(143,150,255,.16);color:#6F76E8}
 .p79t{flex:1;min-width:0;display:flex;flex-direction:column}.p79t b{font-size:15.5px;font-weight:700}.p79t small{font-size:12.5px;color:var(--mute);margin-top:1px;font-weight:400}
@@ -990,7 +1036,7 @@ function applyData(d){
 }
 function queueReload(){clearTimeout(cloud.reload);cloud.reload=setTimeout(()=>loadAll().catch(()=>{cloud.state='error';render()}),250)}
 /* Versi klien, dicatat lewat catat_buka (kolom privat.buka_app.versi) dan tampil di daftar Admin aplikasi */
-const APP_VERSI='v82';
+const APP_VERSI='v83';
 /* Q6: label jenis cuti hanya untuk tampilan. Nilai yang disimpan (cuti.jenis), rekap/Excel, dan HELP tetap nama asli dari jenis_cuti */
 const JENIS_LABEL={'Sidang/kwjban keanggt':'Sidang / kewajiban keanggotaan','Perkawinan Sdr Kandung':'Perkawinan saudara kandung','Perkawinan Sdr Ipar':'Perkawinan saudara ipar','Org tggn di rmh pkj wafat':'Orang serumah wafat','Sdr kandung pekerja wafat':'Saudara kandung pekerja wafat','Sdr ipar pekerja wafat':'Saudara ipar pekerja wafat','Mendampingi I/S/A Opname':'Mendampingi istri/suami/anak opname','Mengahadiri Wisuda I/S/A':'Menghadiri wisuda istri/suami/anak'};
 const jLabel=j=>JENIS_LABEL[j]||j;
@@ -3379,12 +3425,49 @@ function saldoAngka(n,boleh){
   const teks=rp(n);KP.hadir=true;
   if(!boleh)KP.kunci=null;else if(KP.kunci!==teks){KP.kunci=teks;KP.t0=performance.now()}
   const lag=boleh?Math.round(performance.now()-KP.t0):1e4,anim=lag<1300;let i=0;
-  const isi=[...teks].map(ch=>/\d/.test(ch)?`<span class="kd"><span class="kdr" style="--t:${10+ +ch};--i:${i++}">${KD_STRIP}</span></span>`:`<span>${esc(ch)}</span>`).join('');
+  const sel=ch=>/\d/.test(ch)?`<span class="kd"><span class="kdr" style="--t:${10+ +ch};--i:${i++}">${KD_STRIP}</span></span>`:`<span>${esc(ch)}</span>`;
+  /* v83: "Rp" kecil di depan, tiga digit terakhir (setelah titik terakhir) pudar. Tetap satu animasi gulir v82 */
+  const ip=teks.indexOf('Rp'),depan=ip>=0?teks.slice(0,ip+2):'',sisa=ip>=0?teks.slice(ip+2):teks,td=sisa.lastIndexOf('.');
+  const tengah=td>0?sisa.slice(0,td):sisa,ekor=td>0?sisa.slice(td):'';
+  const isi=(depan?`<span class="rp">${esc(depan)}</span>`:'')+`<span>${[...tengah].map(sel).join('')}</span>`+(ekor?`<span class="dec">${[...ekor].map(sel).join('')}</span>`:'');
   return `<span class="kputar${anim?' anim':''}" style="--lag:-${anim?lag:0}ms"><span class="vh">${esc(teks)}</span><span aria-hidden="true">${isi}</span></span>`;
 }
+/* v83: gulir saldo sedang berjalan? Cincin iuran ikut satu pemicu (tanpa animasi kedua yang terpisah) */
+const kasAnimLag=()=>{const l=Math.round(performance.now()-KP.t0);return KP.kunci&&l<1300?l:null};
+const K83IC={
+  iur:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/></svg>',
+  top:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  makan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.5 11h-11zM9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+  out:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h12M12 6l6 6-6 6"/></svg>',
+  in:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H8M12 6l-6 6 6 6"/></svg>'};
+const k83Ikon=x=>x.arah==='keluar'?`<span class="k83ico out">${x.kategori==='makan'?K83IC.makan:K83IC.out}</span>`
+  :x.kategori==='iuran'?`<span class="k83ico iur">${K83IC.iur}</span>`:x.kategori==='topup'?`<span class="k83ico top">${K83IC.top}</span>`:`<span class="k83ico in">${K83IC.in}</span>`;
+/* Kartu cincin progres iuran: data dari tagihan yang sudah dimuat (kasTagihanLihat: anggota biasa hanya lunas/belum, sama dengan tab Iuran) */
+function kasCincin(){
+  const K=cloud.kas,T=kasTagihanLihat(),iur=T.filter(t=>t.jenis==='iuran'&&t.status!=='batal');if(!iur.length)return '';
+  const bulan=iur.map(t=>t.bulan).sort().pop(),by={};iur.filter(t=>t.bulan===bulan).forEach(t=>by[t.pekerja_id]=t);
+  const rows=K.anggota.filter(k=>k.aktif).map(k=>({id:k.pekerja_id,ok:!!(by[k.pekerja_id]&&by[k.pekerja_id].status==='lunas')}));
+  if(!rows.length)return '';
+  const lunas=rows.filter(r=>r.ok).length,pct=Math.round(lunas/rows.length*100),L=339.29,off=(L*(1-lunas/rows.length)).toFixed(2),lag=kasAnimLag();
+  const dots=rows.slice().sort((a,b)=>b.ok-a.ok).map(r=>`<i class="${r.ok?'ok':''}">${k83Ini(r.id)}</i>`).join('');
+  return `<div class="k83card k83"><div class="k83ring${lag!=null?' anim':''}" style="--L:${L};--off:${off};--lag:-${lag||0}ms" aria-hidden="true"><svg width="112" height="112" viewBox="0 0 132 132"><circle class="tr" cx="66" cy="66" r="54" fill="none" stroke-width="16"/><circle class="pr" cx="66" cy="66" r="54" fill="none" stroke="url(#k83g)" stroke-width="16" stroke-linecap="round"/><defs><linearGradient id="k83g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2EC4B6"/><stop offset="1" stop-color="#FFB238"/></linearGradient></defs></svg>
+  <div class="mid"><b>${pct}%</b><small>lunas</small></div></div>
+  <div class="k83info"><b>Iuran ${blnKas(bulan).split(' ')[0]}</b><div class="small">${lunas} dari ${rows.length} sudah lunas</div><div class="k83dots" aria-hidden="true">${dots}</div></div></div>`;
+}
+/* Kartu "Tagihan kamu" ringkas: hanya bila ada tagihan milik sendiri yang masih terbuka */
+function kasTagihanRingkas(){
+  const L=cloud.kas.tagihan.filter(t=>t.pekerja_id===cloud.me.id&&['belum','tolak'].includes(t.status)).sort(kasUrut);if(!L.length)return '';
+  const tot=L.reduce((s,t)=>s+t.nominal,0),tol=L.some(t=>t.status==='tolak');
+  return `<button class="k83card k83tag k83" data-act="kketagihan"><span class="k83ico me" aria-hidden="true">${k83Ini(cloud.me.id)}</span><span class="k83tx"><b>Tagihan kamu</b><small>${esc(L.map(tagJudul).join(' + '))}${tol?' · ada yang ditolak':''}</small></span><span class="k83amt">${rp(tot)}</span></button>`;
+}
+const k83Ini=id=>esc((nameOf(id)||'?').trim().charAt(0).toUpperCase());
+/* Label hari riwayat: HARI INI, KEMARIN, atau tanggal */
+function k83Hari(d){const t=new Date(),iso=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+  const k=new Date(t.getFullYear(),t.getMonth(),t.getDate()-1);return d===iso(t)?'Hari ini':d===iso(k)?'Kemarin':tglKas(d)}
 /* Panel Kas dibuka (lipatan, tanpa render) = gulir lagi dari awal */
 function kasPutarMulai(){const el=document.querySelector('.ksaldo .kputar');if(!el)return;const v=el.querySelector('.vh');KP.kunci=v?v.textContent:null;KP.t0=performance.now();
-  el.classList.remove('anim');void el.offsetWidth;el.style.setProperty('--lag','0ms');el.classList.add('anim')}
+  el.classList.remove('anim');void el.offsetWidth;el.style.setProperty('--lag','0ms');el.classList.add('anim');
+  const r=document.querySelector('.k83ring');if(r){r.classList.remove('anim');void r.offsetWidth;r.style.setProperty('--lag','0ms');r.classList.add('anim')}}
 /* Gabung iuran kas + iuran wajib (titipan) satu pembayaran jadi satu baris */
 function gabungIuran(list){
   const out=[],by={};
@@ -3419,14 +3502,21 @@ function riwayatKas(){
       <div class="row"><button class="mini ghost" data-act="kedbatal">Batal</button><button class="mini ok" data-act="kedsimpan" data-v="${x.id}" ${cloud.busy?'disabled':''}>${cloud.busy?'Menyimpan…':'Simpan perubahan'}</button></div></div>`,{tutup:'kedbatal',ok:'kedsimpan',okV:x.id,okOff:cloud.busy,okLabel:'Simpan perubahan'}):'';
     const manual=bend&&!x.tagihan_id,ask=del===x.id,own=milik(x),ownB=x.tagihan_id&&tg[x.tagihan_id]&&tg[x.tagihan_id].pekerja_id===cloud.me.id?tg[x.tagihan_id].bukti:null;
     const bkHtml=own?buktiSayaView(x.bukti||ownB):((bend||!x.tagihan_id)&&x.bukti?(x.bukti==='tunai'?'<div class="small">Dibayar tunai</div>':buktiView(x.bukti)):'');
-    return lem+`<div class="item ktx"><div class="grow"><b>${esc(x.keterangan||KAT_KAS[x.kategori]||'')}</b><div class="small">${x._agg?(x.nominal==null?'Total tidak ditampilkan (kurang dari 3 orang)':'Total gabungan'):`${tglKas(x.tanggal)} · ${esc(KAT_KAS[x.kategori]||x.kategori)}${x.diubah_at?' · diubah':''}`}</div>${bkHtml}
+    return lem+`<div class="item ktx k83row">${k83Ikon(x)}<div class="grow"><b>${esc(x.keterangan||KAT_KAS[x.kategori]||'')}</b><div class="small">${x._agg?(x.nominal==null?'Total tidak ditampilkan (kurang dari 3 orang)':'Total gabungan'):`${esc(KAT_KAS[x.kategori]||x.kategori)}${x.diubah_at?' · diubah':''}`}</div>${bkHtml}
       ${manual?(ask?`<div class="row kacts"><span class="small">Hapus catatan ini?</span><button class="mini ghost" data-act="khapustidak">Tidak</button><button class="mini danger" data-act="khapusya" data-v="${x.id}" ${cloud.busy?'disabled':''}>Ya, hapus</button></div>`
         :`<div class="row" style="justify-content:flex-start;gap:8px"><button class="mini" data-act="kedit" data-v="${x.id}">Ubah</button><button class="mini danger" data-act="khapus" data-v="${x.id}">Hapus</button></div>`):''}</div>
     <div class="kamt ${x.arah}">${x.nominal==null?'':(x.arah==='masuk'?'+':'−')+rp(x.nominal)}</div></div>`};
-  const bulan=(m,i)=>{const L=by[m],mas=L.filter(x=>x.arah==='masuk').reduce((s,x)=>s+x.nominal,0),kel=L.filter(x=>x.arah==='keluar').reduce((s,x)=>s+x.nominal,0);
-    return `<details class="kbln" data-fold="krb-${m}" ${foldOpen('krb-'+m,i===0)?'open':''}><summary><span class="kblnh"><b>${blnKas(m+'-01')}</b><span class="small">${L.length} catatan</span></span><span class="kblns"><span class="kamt masuk">+${rp(mas)}</span><span class="kamt keluar">−${rp(kel)}</span></span></summary><div class="list">${L.map(row).join('')}</div></details>`};
+  /* v83: dalam tiap bulan, catatan dikelompokkan per hari (Hari ini, Kemarin, tanggal); gabungan iuran anggota lain di kelompok sendiri */
+  const perHari=L=>{const G=[],gb={};L.forEach(x=>{const k=x._agg?'_agg':String(x.tanggal).slice(0,10);if(!gb[k]){gb[k]=[];G.push(k)}gb[k].push(x)});
+    G.sort((a,b)=>a==='_agg'?1:b==='_agg'?-1:b.localeCompare(a));
+    return G.map(k=>`<div class="k83day">${k==='_agg'?'Iuran anggota lain':esc(k83Hari(k))}</div>${gb[k].map(row).join('')}`).join('')};
+  const bulan=(m,i)=>{const L=by[m],mas=L.filter(x=>x.arah==='masuk').reduce((s,x)=>s+(x.nominal||0),0),kel=L.filter(x=>x.arah==='keluar').reduce((s,x)=>s+(x.nominal||0),0);
+    return `<details class="kbln k83b" data-fold="krb-${m}" ${foldOpen('krb-'+m,i===0)?'open':''}><summary><span class="kblnh"><b>${blnKas(m+'-01')}</b><span class="small">${L.length} catatan</span></span><span class="kblns"><span class="kamt masuk">+${rp(mas)}</span><span class="kamt keluar">−${rp(kel)}</span></span></summary><div class="list">${perHari(L)}</div></details>`};
+  /* Ringkasan bulan berjalan dari kas_ringkasan (sama dengan tab Saldo), bukan dari baris yang terlihat peran ini */
+  const s=K.sum||{},bln=new Date().toLocaleDateString('id-ID',{month:'long'});
+  const sum=`<div class="k83sum k83"><div><small>Masuk ${esc(bln)}</small><b class="in">+${rp(s.masuk_bulan||0)}</b></div><div><small>Keluar ${esc(bln)}</small><b class="out">−${rp(s.keluar_bulan||0)}</b></div></div>`;
   return `<details class="fold" data-fold="kriwayat" ${foldOpen('kriwayat',false)?'open':''}><summary><span>Riwayat kas</span></summary><section class="card foldcard">
-  ${months.length?months.map(bulan).join(''):'<div class="small">Belum ada catatan.</div>'}</section></details>`;
+  ${sum}${months.length?months.map(bulan).join(''):'<div class="small" style="padding:8px 2px">Belum ada catatan.</div>'}</section></details>`;
 }
 function aturKas(){
   const K=cloud.kas,ed=cloud.kf.tarif,spv=cloud.me.jabatan==='spv';
@@ -3449,9 +3539,10 @@ function kasCard(){
   const K=cloud.kas,s=K.sum,put=K.putaran[0],low=s.saldo_awal&&s.kas<=500000,iu=kasIuran();
   const tab=KAS_TAB.includes(cloud.kasTab)?cloud.kasTab:'saldo',ti=KAS_TAB.indexOf(tab),g=cloud.kasGeser;cloud.kasGeser=null;
   const bar=iu?`<div class="p79lr"><span>Iuran ${blnKas(iu.bulan)}</span><span><b style="color:var(--fg)">${iu.lunas}</b>/${iu.n} lunas</span></div><div class="p79bar"><i style="--v:${iu.n?(iu.lunas/iu.n).toFixed(3):0}"></i></div>`:'';
-  const isi=tab==='saldo'?`<div class="ksaldo"><small>Saldo kas</small><b class="${s.kas<0?'neg':''}">${saldoAngka(s.kas,foldOpen('kas',false))}</b><div class="small">Bulan ini masuk ${rp(s.masuk_bulan||0)} · keluar ${rp(s.keluar_bulan)}</div></div>${kasBend()?catatTombol():''}${bar}
+  const net=(s.masuk_bulan||0)-(s.keluar_bulan||0);
+  const isi=tab==='saldo'?`<div class="ksaldo k83"><small>Saldo kas regu</small><b class="${s.kas<0?'neg':''}">${saldoAngka(s.kas,foldOpen('kas',false))}</b><span class="k83pill ${net>0?'up':net<0?'down':'nol'}" title="Masuk ${rp(s.masuk_bulan||0)} · keluar ${rp(s.keluar_bulan||0)}">${net>0?'▲ ':net<0?'▼ ':''}${rp(Math.abs(net))} bulan ini</span></div>${kasCincin()}${kasTagihanRingkas()}${kasBend()?catatTombol():''}
   ${put?`<div class="note bad">Saldo sempat ${rp(put.saldo_saat)}. Semua anggota top up Rp100.000.${kasPeng()?` <button class="mini" data-act="ktopupbatal">Batalkan top up</button>`:''}</div>`:low?'<div class="note">Saldo di bawah Rp500.000.</div>':''}
-  ${kasBend()?perluCek():''}<h3 class="grp">Tagihan saya</h3>${tagihanSaya()}`
+  ${kasBend()?perluCek():''}<h3 class="grp" id="ktagsaya">Tagihan saya</h3>${tagihanSaya()}`
     :tab==='iuran'?(kasBend()?perluCek():'')+(isiLipat(statusBulan())||'<div class="small">Belum ada iuran.</div>')+(kasPeng()?aturKas():'')
     :isiLipat(riwayatKas());
   return `<details class="fold p79" data-fold="kas" ${foldOpen('kas',false)?'open':''}>${head79(MIC.kas,'or','Kas Shift A','Saldo, iuran, dan riwayat',iu?`<span class="p79s">${iu.lunas}/${iu.n} lunas</span>`:'')}
@@ -3468,6 +3559,7 @@ function kasKabar(){
 function kasAct(a,v){
   const K=cloud.kas,demo=store&&store.demo;
   if(a==='kbukti'){lihatBukti(v);return true}
+  if(a==='kketagihan'){const el=document.getElementById('ktagsaya');if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return true}
   if(a==='kbuktiulang'){delete cloud.kasImg[v];lihatBukti(v);return true}
   if(a==='kbuktitutup'){delete cloud.kasImg[v];render();return true}
   if(a==='klapor'||a==='ktunaisaya'){const t=K.tagihan.find(x=>x.id===v),ik=kasIkutAwal(t);cloud.kf.lapor={id:v,...(a==='ktunaisaya'?{mode:'tunai'}:{}),ikut:ik,nom:String(t?kasLaporTotal({ikut:ik},t):''),file:null,fname:''};render();return true}
