@@ -914,6 +914,15 @@ button.t79{cursor:pointer}button.t79:active{transform:scale(.97)}
 .k80tx small{font-size:12px;color:var(--mute);overflow-wrap:anywhere}
 .k80act{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
 .k80btn{min-height:30px;padding:0 12px;border-radius:999px;background:var(--amber-bg);color:var(--amber);font-size:12.5px;font-weight:700;white-space:nowrap}
+/* v85: ceklist setoran bendahara */
+.k85 h2{margin:0}.k85list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.k85li{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--fill);min-width:0}
+.k85ck{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex:none;color:#fff}
+.k85li.on .k85ck{background:var(--green);border-color:transparent}
+.k85tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.k85tx b{font-size:14px;font-weight:700;overflow-wrap:anywhere}.k85tx small{font-size:12px;color:var(--mute);overflow-wrap:anywhere}
+.k85act{flex:none;display:flex;align-items:center}.k85act .k80btn.ghost{background:transparent;color:var(--mute);border:1px solid var(--line)}
+.k85nav{justify-content:center;gap:14px;margin-top:6px}.k85nav b{min-width:9em;text-align:center}
+.k85tanya{flex-wrap:wrap;justify-content:flex-start;gap:8px;padding:2px 4px 6px}
 .k80lunas{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .k80lunas>summary{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;list-style:none}
 .k80lunas>summary::-webkit-details-marker{display:none}
@@ -1090,7 +1099,7 @@ function applyData(d){
 }
 function queueReload(){clearTimeout(cloud.reload);cloud.reload=setTimeout(()=>loadAll().catch(()=>{cloud.state='error';render()}),250)}
 /* Versi klien, dicatat lewat catat_buka (kolom privat.buka_app.versi) dan tampil di daftar Admin aplikasi */
-const APP_VERSI='v84';
+const APP_VERSI='v85';
 /* Q6: label jenis cuti hanya untuk tampilan. Nilai yang disimpan (cuti.jenis), rekap/Excel, dan HELP tetap nama asli dari jenis_cuti */
 const JENIS_LABEL={'Sidang/kwjban keanggt':'Sidang / kewajiban keanggotaan','Perkawinan Sdr Kandung':'Perkawinan saudara kandung','Perkawinan Sdr Ipar':'Perkawinan saudara ipar','Org tggn di rmh pkj wafat':'Orang serumah wafat','Sdr kandung pekerja wafat':'Saudara kandung pekerja wafat','Sdr ipar pekerja wafat':'Saudara ipar pekerja wafat','Mendampingi I/S/A Opname':'Mendampingi istri/suami/anak opname','Mengahadiri Wisuda I/S/A':'Menghadiri wisuda istri/suami/anak'};
 const jLabel=j=>JENIS_LABEL[j]||j;
@@ -1152,6 +1161,7 @@ async function onSession(session){
   cloud.ready=true;cloud.userId=id;
   if(cloud.channel){sb.removeChannel(cloud.channel);cloud.channel=null}
   cloud.admin=undefined;cloud.allAkun=[];cloud.logAkun=[];cloud.nomorLihat={};cloud.idAll={};cloud.idLogin=null;
+  if(cloud.k85)cloud.k85={bulan:null,data:{},muat:{},tiada:false,form:null,batal:null};
   if(!id){ /* tidak ada sesi (juga keluar paksa: reset/refresh ditolak/akun tak terhubung): hapus data simpanan seperti keluar manual.
                Fallback sesi tersimpan sudah dicoba di atas, jadi sisa token di sini memang tidak terpakai lagi. */
     try{localStorage.removeItem(CACHE_KEY);localStorage.removeItem('beregu-foto');Object.keys(localStorage).filter(k=>/^sb-.*-auth-token$/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}
@@ -1337,7 +1347,11 @@ function startDemo(role){
    const tagTop=ids.map(id=>{const s=stTop[id]||'belum';
      return {id:'kt'+id,bulan:'2026-12-01',putaran_id:'put1',pekerja_id:id,jenis:'topup',nominal:100000,terbayar:0,status:s,nominal_lapor:100000,bukti:s==='belum'?null:(id==='o14'?'tunai':id+'/demo-top.jpg'),lapor_at:day(1),konfirmasi_at:s==='lunas'?day(1):null,catatan:s==='tolak'?'Bukti belum terbaca':null,dibuat_at:day(1)}});
    const tagNov=['o11','o14','o9','s1','s2'].map(id=>{const k=tarif[id],n=tot(k);return {id:'kn'+id,bulan:'2026-11-01',pekerja_id:id,jenis:'iuran',nominal:n,terbayar:n,status:'lunas',nominal_lapor:n,bukti:id==='o14'?'tunai':id+'/demo-nov.jpg',lapor_at:day(33),konfirmasi_at:day(32),catatan:null,dibuat_at:day(35)}});
-   const tagihan=[...tagIur,...tagTop,...tagNov].map(t=>({grup:null,tunda_bulan:null,tunda_pernah:false,...t}));
+   /* v85 contoh: iuran Januari 2027 sudah terbit (tgl 27) supaya ceklist setoran (mulai Januari 2027) terlihat */
+   const stJan={o7:'lunas',o11:'lunas',o14:'lunas',s1:'lunas'};
+   const tagJan=ids.map(id=>{const s=stJan[id]||'belum',k=tarif[id],n=tot(k),r={};POS_KAS.forEach(([p])=>r[p]=k[p]);
+     return {id:'kj'+id,bulan:'2027-01-01',pekerja_id:id,jenis:'iuran',nominal:n,terbayar:s==='lunas'?n:0,rincian:r,status:s,nominal_lapor:n,bukti:s==='lunas'?(id==='o14'?'tunai':id+'/demo-jan.jpg'):null,lapor_at:s==='lunas'?day(1):null,konfirmasi_at:s==='lunas'?day(1):null,catatan:null,dibuat_at:day(3)}});
+   const tagihan=[...tagIur,...tagJan,...tagTop,...tagNov].map(t=>({grup:null,tunda_bulan:null,tunda_pernah:false,...t}));
    /* v82 contoh: o8 lapor iuran + top up sekaligus (satu kartu di Perlu konfirmasi); o9 menunda top up ke iuran Januari */
    tagihan.filter(t=>t.pekerja_id==='o8'&&t.status==='lapor').forEach(t=>{t.grup='dgo8';t.nominal_lapor=t.nominal});
    {const t=tagihan.find(x=>x.id==='kto9');if(t&&t.status==='belum')Object.assign(t,{tunda_bulan:'2027-01-01',tunda_pernah:true})}
@@ -1349,7 +1363,7 @@ function startDemo(role){
      {id:'x6',tanggal:'2026-10-30',arah:'keluar',pos:'kas',kategori:'makan',nominal:210000,keterangan:'Rames'},
      {id:'x7',tanggal:'2026-10-29',arah:'masuk',pos:'kas',kategori:'saldo_awal',nominal:444000,keterangan:'Saldo akhir September'}];
    cloud.kas={anggota,tagihan,transaksi,putaran:[{id:'put1',nomor:3,saldo_saat:420000,status:'buka'}],sum:{kas:1428500,titipan:0,masuk_bulan:2025000,keluar_bulan:380000,saldo_awal:true}};
-   cloud.kasImg={};cloud.kf.lapor=null;cloud.kf.tolak=null;cloud.kf.tunai=null;cloud.kf.cb=null;cloud.kf.tarif=null;cloud.kf.ok84=null;cloud.kasMsg='';}
+   cloud.kasImg={};cloud.kf.lapor=null;cloud.kf.tolak=null;cloud.kf.tunai=null;cloud.kf.cb=null;cloud.kf.tarif=null;cloud.kf.ok84=null;cloud.kasMsg='';cloud.k85={bulan:null,data:{},muat:{},tiada:false,form:null,batal:null};}
   cloud.nbox={A:cloud.me.jabatan==='spv'?cloud.notif:[],B:[],C:[],D:[]};if(cloud.me.jabatan!=='spv')cloud.nbox[cloud.me.id]=cloud.notif;
   /* Contoh kabar lama (sudah dibaca, >24 jam) supaya terlihat cara kerja "Kabar lama" */
   {const jam=h=>new Date(Date.now()-h*36e5).toISOString();
@@ -2434,7 +2448,7 @@ function extraAtur(){
   <details class="fold" data-fold="urutan" ${cloud.folds.urutan||Object.keys(cloud.qedit).length?'open':''}><summary><span>Urutan lembur Shift ${me.shift}${Object.keys(cloud.qedit).length?' <span class="small">· belum disimpan</span>':''}</span></summary>
   <section class="card foldcard"><div class="small">Satu urutan untuk 4 jam dan 8 jam. Sistem menunjuk otomatis sesuai urutan ini.</div>
   ${queueEditor('op','Operator')}${queueEditor('pm','Panelman')}${queueEditor('spv','SPV')}</section></details>
-  <section class="card"><h2>Rekap bulanan</h2><div class="small">Jam lembur per orang, detail lembur, dan cuti Shift ${me.shift}, dalam satu file Excel.</div>
+  <section class="card"><h2>Rekap bulanan</h2><div class="small">${me.shift==='A'?'Jam lembur per orang, detail lembur, cuti, dan kas (iuran, setoran, top up, masuk/keluar)':'Jam lembur per orang, detail lembur, dan cuti'} Shift ${me.shift}, dalam satu file Excel.</div>
   <div class="row"><button class="nav" data-act="rmonth" data-v="-1" aria-label="Bulan sebelumnya">‹</button><b>${mname(cloud.rm??dm(ui.today).m)}</b><button class="nav" data-act="rmonth" data-v="1" aria-label="Bulan berikutnya">›</button></div>
   <button class="btn" data-act="rekap" ${cloud.busy?'disabled':''}>Unduh Excel</button></section>`;
 }
@@ -2544,6 +2558,7 @@ function adminCard(){
   ${cukupAdmin()}
   ${kabarVersiAdmin()}
   ${tundaAdmin()}
+  ${k85RekapAdmin()}
   ${lupa.length?`<div class="field"><b>Minta reset PIN</b><div class="list">${lupa.map(x=>item(x,true)).join('')}</div></div>`:''}
   <label class="field">Cari nama<input data-gadm="q" value="${esc(A.q)}" autocomplete="off" inputmode="search" placeholder="Semua shift"></label>
   ${q?'':`<div class="seg" role="group" aria-label="Pilih shift">${['A','B','C','D'].map(s=>`<button class="${A.sh===s?'on':''}" data-act="gsh" data-v="${s}" aria-pressed="${A.sh===s}">Shift ${s}</button>`).join('')}</div>${areaServer()?`<div class="seg" role="group" aria-label="Pilih area lain" style="margin-top:6px">${['harian','camp','u50'].map(k=>`<button class="${A.sh===k?'on':''}" data-act="gsh" data-v="${k}" aria-pressed="${A.sh===k}">${esc(AREA[k].pendek)}</button>`).join('')}</div>`:''}`}
@@ -2618,23 +2633,35 @@ document.addEventListener('input',e=>{const t=e.target;if(t.matches('input[data-
 document.addEventListener('change',e=>{const t=e.target;if(t.matches('select[data-addjab]'))cloud.add.jab=t.value});
 /* v65 S2: skrip CDN dimuat dengan SRI (integrity dari hash berkas persis) + crossorigin; ?v=65 = kunci cache baru agar simpanan opaque lama tidak dipakai */
 function loadScript(src,sri){return new Promise((ok,no)=>{const s=document.createElement('script');if(sri){s.integrity=sri;s.crossOrigin='anonymous'}s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
-async function downloadRekap(m){
-  const me=cloud.me,a=dOf(m,1),b=dOf(m,mlen(m));
+async function downloadRekap(m,adminSh){
+  const me=cloud.me,sh=adminSh||me.shift,a=dOf(m,1),b=dOf(m,mlen(m));
   try{
     cloud.busy=true;render();
     if(!window.XLSX)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js?v=65','sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw');
-    let rows=cloud.hist;
-    if(!(store&&store.demo)){const r=need(await sb.from('bantuan').select('hari,jam,lama,status,pengganti_id,diterima_at,shift_asal,shift_tujuan,langsung').eq('shift_tujuan',me.shift).eq('status','terisi').gte('hari',a).lte('hari',b).order('hari'));rows=r.data}
+    let rows=cloud.hist,team=teamOf(),leaves=db.leaves,nm=nameOf;
+    /* v85: admin (bukan SPV shift itu) mengambil tim, lembur, dan cuti lewat RPC rekap_shift yang memeriksa peran di server */
+    if(adminSh){let d;
+      if(store&&store.demo)d={tim:Object.values(cloud.people).filter(p=>p.shift===sh).map(p=>({id:p.id,nama:p.nama,jabatan:p.jabatan})),lembur:cloud.hist.filter(h=>h.shift_tujuan===sh),
+        cuti:db.leaves.filter(l=>l.sh===sh).map(l=>({pekerja_id:l.owner,nama:l.name,jabatan:l.role,hari_mulai:l.a,hari_selesai:l.b,status:l.st,jenis:l.jenis}))};
+      else d=need(await sb.rpc('rekap_shift',{p_shift:sh,p_awal:a,p_akhir:b})).data;
+      if(!d||!Array.isArray(d.tim))throw new Error('rekap');
+      const nmMap={};d.tim.forEach(p=>nmMap[p.id]=p.nama);(d.lembur||[]).forEach(h=>{if(h.pengganti_id&&h.pengganti)nmMap[h.pengganti_id]=h.pengganti});
+      nm=id=>nmMap[id]||nameOf(id);
+      team=d.tim.map(p=>({id:p.id,nama:p.nama,jabatan:p.jabatan,shift:sh})).sort((x,y)=>({spv:0,pm:1,op:2}[x.jabatan]-{spv:0,pm:1,op:2}[y.jabatan])||x.nama.localeCompare(y.nama));
+      rows=d.lembur||[];leaves=(d.cuti||[]).map(c=>({owner:c.pekerja_id,name:c.nama,role:c.jabatan,a:c.hari_mulai,b:c.hari_selesai,st:c.status,jenis:c.jenis,sh}))}
+    else if(!(store&&store.demo)){const r=need(await sb.from('bantuan').select('hari,jam,lama,status,pengganti_id,diterima_at,shift_asal,shift_tujuan,langsung').eq('shift_tujuan',me.shift).eq('status','terisi').gte('hari',a).lte('hari',b).order('hari'));rows=r.data}
     rows=rows.filter(h=>h.status==='terisi'&&h.hari>=a&&h.hari<=b&&h.pengganti_id);
-    const team=teamOf(),tgl=d=>{const x=dm(d);return `${x.day} ${MN[MI(x.m)]} ${YR(x.m)}`};
+    const tgl=d=>{const x=dm(d);return `${x.day} ${MN[MI(x.m)]} ${YR(x.m)}`};
     const kerja=(p,l)=>{let n=0;for(let d=Math.max(l.a,a);d<=Math.min(l.b,b);d++)if(duty(p.shift,d)!=='-')n++;return n};
-    const ring=team.map(p=>{const mine=rows.filter(h=>h.pengganti_id===p.id),cut=db.leaves.filter(l=>l.owner===p.id&&l.st==='ok'&&l.b>=a&&l.a<=b);
+    const ring=team.map(p=>{const mine=rows.filter(h=>h.pengganti_id===p.id),cut=leaves.filter(l=>l.owner===p.id&&l.st==='ok'&&l.b>=a&&l.a<=b);
       return {Nama:p.nama,Jabatan:ROLE[p.jabatan],'Lembur 4 jam (kali)':mine.filter(h=>h.lama===4).length,'Lembur 8 jam (kali)':mine.filter(h=>h.lama===8).length,'Total jam lembur':mine.reduce((s,h)=>s+h.lama,0),'Hari cuti':cut.reduce((s,l)=>s+kerja(p,l),0)}});
-    const det=rows.map(h=>({Tanggal:tgl(h.hari),Jam:h.jam,'Lama (jam)':h.lama,Nama:nameOf(h.pengganti_id),'Membantu shift':h.shift_asal,Jawaban:h.langsung?'Dicatat SPV':h.diterima_at?'Diterima':'Tidak dijawab'}));
-    const cuti=db.leaves.filter(l=>l.sh===me.shift&&l.b>=a&&l.a<=b).map(l=>({Nama:l.name,Jabatan:ROLE[l.role],Jenis:l.jenis||'Istirahat Tahunan',Mulai:tgl(l.a),Selesai:tgl(l.b),'Hari kerja':kerja(cloud.people[l.owner]||{shift:me.shift},l),Status:{ok:'Disetujui',wait:'Menunggu',no:'Ditolak'}[l.st]}));
+    const det=rows.map(h=>({Tanggal:tgl(h.hari),Jam:h.jam,'Lama (jam)':h.lama,Nama:nm(h.pengganti_id),'Membantu shift':h.shift_asal,Jawaban:h.langsung?'Dicatat SPV':h.diterima_at?'Diterima':'Tidak dijawab'}));
+    const cuti=leaves.filter(l=>l.sh===sh&&l.b>=a&&l.a<=b).map(l=>({Nama:l.name,Jabatan:ROLE[l.role],Jenis:l.jenis||'Istirahat Tahunan',Mulai:tgl(l.a),Selesai:tgl(l.b),'Hari kerja':kerja({shift:sh},l),Status:{ok:'Disetujui',wait:'Menunggu',no:'Ditolak'}[l.st]}));
     const wb=XLSX.utils.book_new(),add=(data,name,empty)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(data.length?data:[{Keterangan:empty}]),name);
     add(ring,'Ringkasan','Tidak ada data');add(det,'Lembur','Tidak ada lembur bulan ini');add(cuti,'Cuti','Tidak ada cuti bulan ini');
-    XLSX.writeFile(wb,`rekap-shift-${me.shift}-${MN[MI(m)]}-${YR(m)}.xlsx`);
+    /* v85: sheet Kas (SPV shift kas / admin; server memeriksa peran lewat RPC kas_rekap). Gagal = rekap lembur & cuti tetap diunduh. */
+    if(sh==='A'){try{const R=await k85RekapData(k85BulanIso(m));if(R)XLSX.utils.book_append_sheet(wb,k85Sheet(R),'Kas')}catch(e){}}
+    XLSX.writeFile(wb,`rekap-shift-${sh}-${MN[MI(m)]}-${YR(m)}.xlsx`);
     cloud.msg='';
   }catch(e){cloud.msg='Rekap belum bisa dibuat. Periksa koneksi lalu coba lagi.'}
   cloud.busy=false;render();
@@ -3209,6 +3236,8 @@ async function loadKas(){
   const ang=(!peng&&da&&!da.error&&Array.isArray(da.data)&&da.data.length)?da.data.map(k=>(a.data||[]).find(z=>z.pekerja_id===k.pekerja_id)||k):a.data;
   cloud.kas={anggota:ang,tagihan:t.data,transaksi:x.data,putaran:p.data,sum:r.data,
     statusLain:si&&!si.error&&Array.isArray(si.data)?si.data:null,iuranLain:ib&&!ib.error&&Array.isArray(ib.data)?ib.data:null};
+  /* v85: status setoran bulan yang dipilih (RPC belum ada = kartu disembunyikan) */
+  cloud.k85.data={};cloud.k85.muat={};await k85Muat(k85Bulan());
 }
 function shrinkBukti(file){
   return new Promise((ok,no)=>{const url=URL.createObjectURL(file),img=new Image();
@@ -3351,12 +3380,15 @@ function catatTombol(){
 function catatForm(){
   if(!kasTampil()||!kasBend())return '';
   const f=cloud.kf.catat,K=cloud.kas,noAwal=!K.sum.saldo_awal;
-  const kats=f.arah==='keluar'?[['makan','Makan & minum'],['setoran','Setoran wajib (Paguyuban, Arisan, Bagian, Bidang)'],['lain','Lainnya']]:[['lain','Pemasukan lain (hadiah, dll)'],...(noAwal?[['saldo_awal','Saldo awal']]:[])];
+  /* v85: setoran wajib dicatat lewat ceklist (Iuran > Setoran iuran) supaya tidak tercatat dobel; pilihan lama hanya bila ceklist belum terpasang di server */
+  const k85On=!(cloud.k85&&cloud.k85.tiada);
+  const kats=f.arah==='keluar'?[['makan','Makan & minum'],...(k85On?[]:[['setoran','Setoran wajib (Paguyuban, Arisan, Bagian, Bidang)']]),['lain','Lainnya']]:[['lain','Pemasukan lain (hadiah, dll)'],...(noAwal?[['saldo_awal','Saldo awal']]:[])];
   if(!kats.some(([v])=>v===f.kat))f.kat=kats[0][0];
   if(!v72.kcBuka)return '';
   return v72Lembar('Catat pengeluaran / pemasukan',`
   ${noAwal?'<div class="note">Saldo awal belum diisi. Pilih Masuk lalu Saldo awal. Kalau saldo awal minus, isi nominalnya lalu pilih Keluar · Lainnya dengan keterangan talangan.</div>':''}
   <div class="seg" role="group">${[['keluar','Keluar'],['masuk','Masuk']].map(([v,l])=>`<button data-act="karah" data-v="${v}" aria-pressed="${f.arah===v}">${l}</button>`).join('')}</div>
+  ${f.arah==='keluar'&&k85On?'<div class="note">Setoran Paguyuban, Arisan & Bagian, Bidang dicatat lewat ceklist. <button class="mini" data-act="k85kecek">Buka ceklist setoran</button></div>':''}
   <label class="field">Jenis<select data-kc="kat">${kats.map(([v,l])=>`<option value="${v}" ${f.kat===v?'selected':''}>${l}</option>`).join('')}</select></label>
   <div class="row" style="gap:8px"><label class="field" style="flex:1">Nominal<input inputmode="numeric" data-kc="nom" placeholder="230000" value="${esc(f.nom)}"></label><label class="field" style="flex:1">Tanggal<input type="date" data-kc="tgl" value="${esc(f.tgl||new Date(Date.now()+7*36e5).toISOString().slice(0,10))}"></label></div>
   <label class="field">Keterangan<input data-kc="ket" maxlength="80" placeholder="${f.kat==='setoran'?'Paguyuban Desember':f.kat==='saldo_awal'?'Saldo akhir November':'Rames 12 bungkus'}" value="${esc(f.ket)}"></label>
@@ -3602,7 +3634,7 @@ function riwayatKas(){
   const rows=[...gabungIuran(tx),...agg],by={};rows.forEach(x=>{const m=mOf(x);(by[m]=by[m]||[]).push(x)});
   const months=Object.keys(by).sort().reverse();
   const ed=cloud.kf.edit,del=cloud.kf.hapus;
-  const KATS=[['makan','Makan & minum'],['setoran','Setoran wajib'],['lain','Lainnya'],['saldo_awal','Saldo awal']];
+  const KATS=[['makan','Makan & minum'],...(ed&&(ed.kategori==='setoran'||(cloud.k85&&cloud.k85.tiada))?[['setoran','Setoran wajib']]:[]),['lain','Lainnya'],['saldo_awal','Saldo awal']];
   const row=x=>{
     const lem=ed&&ed.id===x.id?v72Lembar('Ubah catatan kas',`<div class="kform">
       <div class="seg" role="group">${[['keluar','Keluar'],['masuk','Masuk']].map(([v,l])=>`<button data-act="kedarah" data-v="${v}" aria-pressed="${ed.arah===v}">${l}</button>`).join('')}</div>
@@ -3641,6 +3673,125 @@ function aturKas(){
       ${`<div class="row" style="justify-content:flex-start;gap:8px"><button class="mini" data-act="ktarif" data-v="${k.pekerja_id}">Ubah iuran</button>${spv?`<button class="mini ${k.bendahara?'danger':''}" data-act="kbend" data-v="${k.pekerja_id}.${k.bendahara?0:1}">${k.bendahara?'Lepas bendahara':'Jadikan bendahara'}</button>`:''}</div>`}
   </div></div>`}).join('')}</div></section></details>`;
 }
+/* v85: Ceklist setoran bendahara ke 3 tujuan. Data dari RPC kas_setoran_lihat (foto bukti hanya untuk bendahara/SPV dari server).
+   RPC belum terpasang = kartu tidak tampil (tiada=true). Setoran = transaksi keluar kas kategori setoran (ikut Riwayat & saldo). */
+const K85T=[['paguyuban','Paguyuban','Sosial, rohani, porseni, produksi',['sosial','rohani','porseni','produksi']],['bagian','Arisan & Bagian','Arisan dan bagian',['arisan','bagian']],['bidang','Bidang','Iuran bidang',['bidang']]];
+cloud.k85={bulan:null,data:{},muat:{},tiada:false,form:null,batal:null};
+const k85Hari=()=>new Date(Date.now()+7*36e5).toISOString().slice(0,10);
+/* Ceklist berlaku mulai iuran Januari 2027 (setoran sebelumnya dicatat manual): bulan sebelumnya tidak ditampilkan, panah tidak bisa mundur ke sana */
+const K85_MULAI='2027-01-01';
+function k85Bulans(){if(!cloud.kas||!cloud.me)return [];const s=new Set(kasTagihanLihat().filter(t=>t.jenis==='iuran'&&t.status!=='batal'&&t.bulan).map(t=>String(t.bulan).slice(0,7)+'-01'));return [...s].filter(b=>b>=K85_MULAI).sort()}
+function k85Bulan(){const L=k85Bulans();if(!L.length)return null;const b=cloud.k85.bulan;return b&&L.includes(b)?b:L[L.length-1]}
+function k85Usul(b,tj){const k=(K85T.find(x=>x[0]===tj)||[])[3]||[];return cloud.kas.tagihan.filter(t=>t.jenis==='iuran'&&t.status!=='batal'&&String(t.bulan).slice(0,10)===b&&t.rincian).reduce((s,t)=>s+k.reduce((z,p)=>z+(+t.rincian[p]||0),0),0)}
+function k85Demo(b){const K=cloud.kas;if(!K.setoranDemo){K.setoranDemo={};const b0=k85Bulans().pop();if(b0){const n=k85Usul(b0,'paguyuban');K.transaksi.unshift({id:'x85',tanggal:k85Hari(),arah:'keluar',pos:'kas',kategori:'setoran',nominal:n,keterangan:'Setoran Paguyuban '+blnKas(b0)});K.sum.kas-=n;K.setoranDemo[b0+'|paguyuban']={nominal:n,tanggal:k85Hari(),bukti:'o14/demo-setor.jpg',tx:'x85'}}}
+  const peng=kasPeng();return {bulan:b,ada_iuran:true,tujuan:K85T.map(([tj])=>{const s=K.setoranDemo[b+'|'+tj],ok=!!(s&&K.transaksi.some(x=>x.id===s.tx));return {tujuan:tj,usul:k85Usul(b,tj),sudah:ok,nominal:ok?s.nominal:null,tanggal:ok?s.tanggal:null,bukti:ok&&peng?s.bukti:null}})}}
+async function k85Muat(b){if(!b||!cloud.kas||cloud.k85.tiada)return;
+  if(store&&store.demo){cloud.k85.data[b]=k85Demo(b);return}
+  const u=cloud.userId,r=await sb.rpc('kas_setoran_lihat',{p_bulan:b}).then(x=>x,e=>({error:e}));
+  if(cloud.userId!==u)return;
+  if(r.error){if(r.error.code==='PGRST202'||r.status===404||/could not find the function/i.test(r.error.message||''))cloud.k85.tiada=true;return}
+  if(r.data&&Array.isArray(r.data.tujuan))cloud.k85.data[b]=r.data;
+}
+function k85Card(){
+  if(!kasTampil()||cloud.k85.tiada)return '';
+  const b=k85Bulan();if(!b)return '';
+  const d=store&&store.demo?(cloud.k85.data[b]=k85Demo(b)):cloud.k85.data[b];
+  if(!d){if(!cloud.k85.muat[b]){cloud.k85.muat[b]=1;k85Muat(b).then(()=>{if(cloud.k85.data[b])render()})}return `<section class="card k85"><div class="row"><h2>Setoran iuran</h2></div><div class="small">Memuat…</div></section>`}
+  const bend=kasBend(),L=k85Bulans(),i=L.indexOf(b),n=d.tujuan.filter(x=>x.sudah).length,ba=cloud.k85.batal;
+  const nav=L.length>1?`<div class="row k85nav"><button class="nav" data-act="k85bln" data-v="-1" aria-label="Bulan sebelumnya" ${i<=0?'disabled':''}>‹</button><b>${esc(blnKas(b))}</b><button class="nav" data-act="k85bln" data-v="1" aria-label="Bulan berikutnya" ${i>=L.length-1?'disabled':''}>›</button></div>`:'';
+  const baris=x=>{const T=K85T.find(z=>z[0]===x.tujuan)||[x.tujuan,x.tujuan,''],tanya=bend&&x.sudah&&ba===x.tujuan;
+    const ket=x.sudah?`${bend?rp(x.nominal)+' · ':''}disetor ${esc(tglKas(String(x.tanggal).slice(0,10)))}`:(bend?`Perkiraan ${rp(x.usul)}`:'Menunggu bendahara');
+    const aksi=bend?(x.sudah?`<button class="k80btn ghost" data-act="k85batal" data-v="${esc(x.tujuan)}">Batalkan</button>`:`<button class="k80btn" data-act="k85buka" data-v="${esc(x.tujuan)}">Sudah disetor</button>`)
+      :(x.sudah?'<span class="tag ok">Disetor</span>':'<span class="tag warn">Belum</span>');
+    return `<div class="k85li${x.sudah?' on':''}"><span class="k85ck" aria-hidden="true">${x.sudah?'✓':''}</span><div class="k85tx"><b>${esc(T[1])}</b><small>${ket}</small>${bend&&x.sudah&&x.bukti?buktiView(x.bukti):''}</div><div class="k85act">${aksi}</div></div>`
+      +(tanya?`<div class="row kacts k85tanya"><span class="small">Batalkan setoran ${esc(T[1])}? Pengeluarannya dihapus dari riwayat.</span><button class="mini ghost" data-act="k85bataltidak">Tidak</button><button class="mini danger" data-act="k85batalya" data-v="${esc(x.tujuan)}" ${cloud.busy?'disabled':''}>Ya, batalkan</button></div>`:'')};
+  return `<section class="card k85"><div class="row"><h2>Setoran iuran</h2><span class="tag ${n>=3?'ok':'warn'}">${n}/3 disetor</span></div>${nav||`<div class="small">${esc(blnKas(b))}</div>`}
+  ${bend?'<div class="small">Centang setelah uang disetor. Tercatat sebagai pengeluaran kas.</div>':''}
+  <div class="k85list">${d.tujuan.map(baris).join('')}</div>${k85Lembar(b,d)}</section>`;
+}
+function k85Lembar(b,d){
+  const f=cloud.k85.form;if(!f||f.bulan!==b||!kasBend())return '';
+  const x=d.tujuan.find(z=>z.tujuan===f.tujuan),T=K85T.find(z=>z[0]===f.tujuan);if(!x||!T||x.sudah){cloud.k85.form=null;return ''}
+  const n=nomAngka(f.nom),hari=k85Hari(),min=new Date(new Date(b+'T00:00:00Z').getTime()-62*864e5).toISOString().slice(0,10);
+  return v72Lembar('Setoran '+T[1],`<div class="small">Iuran ${esc(blnKas(b))} · perkiraan dari komponen iuran ${rp(x.usul)}</div>
+  <div class="kform"><div class="row" style="gap:8px"><label class="field" style="flex:1">Nominal disetor<input inputmode="numeric" data-k85="nom" value="${esc(f.nom)}"></label><label class="field" style="flex:1">Tanggal setor<input type="date" data-k85="tgl" min="${min}" max="${hari}" value="${esc(f.tgl||hari)}"></label></div>
+  ${n&&n!==x.usul?`<div class="small">${n<x.usul?'Kurang '+rp(x.usul-n):'Lebih '+rp(n-x.usul)} dari perkiraan.</div>`:''}
+  <label class="field">Foto bukti setor (opsional)<input type="file" accept="image/*" data-k85="file"></label>${f.fname?`<div class="small">Dipilih: ${esc(f.fname)}</div>`:''}
+  <div class="small">Hanya bendahara dan SPV yang bisa melihat foto bukti.</div></div>`,{tutup:'k85tutup',ok:'k85simpan',okOff:cloud.busy||!n,okLabel:n?'Simpan setoran '+rp(n):'Isi nominal'});
+}
+function k85Act(a,v){
+  const K=cloud.kas,demo=store&&store.demo,S=cloud.k85;
+  if(a==='k85bln'){const L=k85Bulans(),i=L.indexOf(k85Bulan()),j=Math.min(L.length-1,Math.max(0,i+(+v)));S.bulan=L[j]||null;S.form=null;S.batal=null;render();return true}
+  if(a==='k85buka'){if(!kasBend())return true;const b=k85Bulan(),d=S.data[b],x=d&&d.tujuan.find(z=>z.tujuan===v);if(!x)return true;S.batal=null;S.form={bulan:b,tujuan:v,nom:String(x.usul||''),tgl:k85Hari(),file:null,fname:''};render();return true}
+  if(a==='k85tutup'){S.form=null;render();return true}
+  if(a==='k85batal'){S.batal=v;S.form=null;render();return true}
+  if(a==='k85bataltidak'){S.batal=null;render();return true}
+  if(a==='k85simpan'){const f=S.form;if(!f||!kasBend())return true;const nom=nomAngka(f.nom),tgl=f.tgl||k85Hari();if(!nom)return true;
+    const lab=(K85T.find(z=>z[0]===f.tujuan)||[])[1]||'';
+    const ok=()=>{S.form=null;cloud.kasMsg='Setoran '+lab+' tercatat.';okToast('Setoran tercatat',lab+' '+rp(nom));render()};
+    if(demo){const id='x85'+Date.now();K.transaksi.unshift({id,tanggal:tgl,arah:'keluar',pos:'kas',kategori:'setoran',nominal:nom,keterangan:'Setoran '+lab+' '+blnKas(f.bulan)});K.sum.kas-=nom;
+      K.setoranDemo[f.bulan+'|'+f.tujuan]={nominal:nom,tanggal:tgl,bukti:f.file?'o14/demo-setor.jpg':null,tx:id};ok();return true}
+    guarded(async()=>{const path=f.file?await unggahBukti(f.file,cloud.me.id):null;
+      need(await sb.rpc('kas_setor',{p_bulan:f.bulan,p_tujuan:f.tujuan,p_nominal:nom,p_tanggal:tgl,p_bukti:path}))},true).then(r=>{if(r)ok()});return true}
+  if(a==='k85batalya'){if(!kasBend())return true;const b=k85Bulan();
+    const ok=()=>{S.batal=null;cloud.kasMsg='Setoran dibatalkan.';render()};
+    if(demo){const s=K.setoranDemo[b+'|'+v];if(s){const x=K.transaksi.find(z=>z.id===s.tx);if(x){K.sum.kas+=x.nominal;K.transaksi=K.transaksi.filter(z=>z.id!==s.tx)}delete K.setoranDemo[b+'|'+v]}ok();return true}
+    guarded(async()=>need(await sb.rpc('kas_setor_batal',{p_bulan:b,p_tujuan:v})),true).then(r=>{if(r)ok()});return true}
+  if(a==='k85rekapadm'){if(cloud.admin)downloadRekap(cloud.rm??dm(ui.today).m,'A');return true}
+  return false;
+}
+document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.k85||!cloud.k85.form)return;const k=t.dataset.k85;
+  if(k==='nom'){cloud.k85.form.nom=t.value;const pos=t.selectionStart;render();const n=document.querySelector('[data-k85="nom"]');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}}
+  else if(k==='tgl')cloud.k85.form.tgl=t.value});
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset.k85!=='file'||!cloud.k85.form)return;const f=t.files&&t.files[0];cloud.k85.form.file=f||null;cloud.k85.form.fname=f?f.name:'';render()});
+
+/* v85: Rekap kas bulanan (sheet Kas di Excel). Data dari RPC kas_rekap yang memeriksa peran di server (SPV shift kas / admin). Tanpa foto bukti. */
+const k85BulanIso=m=>{const d=new Date(2027,0,1+dOf(m,1));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-01'};
+function k85RekapDemo(b){const K=cloud.kas;if(!K)return null;const akhir=new Date(new Date(b+'T00:00:00Z').getTime()+32*864e5).toISOString().slice(0,7)+'-01';
+  const sal=lim=>K.transaksi.filter(x=>!x.dihapus&&x.tanggal<lim).reduce((s,x)=>s+(x.arah==='masuk'?1:-1)*x.nominal,0);
+  const tgl=id=>{const L=K.transaksi.filter(x=>x.tagihan_id===id).map(x=>x.tanggal).sort();return L.pop()||null};
+  const kA=id=>K.anggota.find(k=>k.pekerja_id===id)||{};
+  if(!K.setoranDemo)k85Demo(b);
+  return {bulan:b,saldo_awal:sal(b),saldo_akhir:sal(akhir),
+    iuran:K.tagihan.filter(t=>t.jenis==='iuran'&&t.status!=='batal'&&t.bulan===b).map(t=>{const tg=t.rincian?Object.values(t.rincian).reduce((s,v)=>s+(+v||0),0):t.nominal+(t.terbayar||0);
+      return {nama:nameOf(t.pekerja_id),prl:kA(t.pekerja_id).prl,rincian:t.rincian,tagihan:tg,bayar:t.status==='lunas'?(t.terbayar||tg):(t.terbayar||0),sisa:t.status==='lunas'?0:t.nominal,status:t.status,tgl_bayar:tgl(t.id)||(t.status==='lunas'?String(t.konfirmasi_at||'').slice(0,10):null)}}),
+    topup:K.tagihan.filter(t=>t.jenis==='topup'&&t.status!=='batal'&&String(t.dibuat_at).slice(0,7)===b.slice(0,7)).map(t=>({nama:nameOf(t.pekerja_id),nominal:t.nominal,bayar:t.status==='lunas'?t.nominal:(t.terbayar||0),status:t.status,terbit:String(t.dibuat_at).slice(0,10),tgl_bayar:t.status==='lunas'?String(t.konfirmasi_at||'').slice(0,10):null})),
+    transaksi:K.transaksi.filter(x=>!x.dihapus&&x.tanggal>=b&&x.tanggal<akhir).slice().sort((a,c)=>a.tanggal.localeCompare(c.tanggal)).map(x=>({tanggal:x.tanggal,arah:x.arah,kategori:x.kategori,nominal:x.nominal,keterangan:x.keterangan})),
+    setoran:b<K85_MULAI?null:K85T.map(([tj])=>{const s=K.setoranDemo[b+'|'+tj],ok=!!(s&&K.transaksi.some(x=>x.id===s.tx));return {tujuan:tj,usul:k85Usul(b,tj),nominal:ok?s.nominal:null,tanggal:ok?s.tanggal:null}})};
+}
+async function k85RekapData(b){
+  if(store&&store.demo)return k85RekapDemo(b);
+  const r=await sb.rpc('kas_rekap',{p_bulan:b});
+  if(r.error){if(r.error.code==='PGRST202'||r.status===404||/could not find the function/i.test(r.error.message||''))return null;throw r.error}
+  return r.data;
+}
+function k85Sheet(R){
+  const tg=d=>{if(!d)return '';const x=new Date(String(d).slice(0,10)+'T00:00:00');return x.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})};
+  const st=x=>x.status==='lunas'?'Lunas':x.status==='lapor'?'Menunggu cek':x.status==='tolak'?'Ditolak':(x.bayar>0?'Kurang':'Belum');
+  const KAT={iuran:'Iuran',topup:'Top up',makan:'Makan & minum',setoran:'Setoran',lain:'Lainnya',saldo_awal:'Saldo awal'};
+  const masuk=R.transaksi.filter(x=>x.arah==='masuk').reduce((s,x)=>s+x.nominal,0),keluar=R.transaksi.filter(x=>x.arah==='keluar').reduce((s,x)=>s+x.nominal,0);
+  const P=['sosial','rohani','porseni','produksi','arisan','bagian','bidang','kas'],rc=(x,p)=>x.rincian&&x.rincian[p]!=null?+x.rincian[p]:'';
+  const A=[['Rekap Kas Shift A · '+blnKas(R.bulan)],[],['Saldo awal bulan',R.saldo_awal],['Total masuk',masuk],['Total keluar',keluar],['Saldo akhir bulan',R.saldo_akhir],[],
+    ['IURAN '+blnKas(R.bulan).toUpperCase()],['No','Nama','PRL','Sosial','Rohani','Porseni','Produksi','Arisan','Bagian','Bidang','Kas','Total iuran','Bayar','Tgl bayar','Status','Lebih/Kurang']];
+  R.iuran.forEach((x,i)=>A.push([i+1,x.nama,x.prl??'',...P.map(p=>rc(x,p)),x.tagihan,x.bayar,tg(x.tgl_bayar),st(x),x.status==='lunas'?x.bayar-x.tagihan:-x.sisa]));
+  if(R.iuran.length)A.push(['','Jumlah','',...P.map(p=>R.iuran.reduce((s,x)=>s+(+rc(x,p)||0),0)),R.iuran.reduce((s,x)=>s+x.tagihan,0),R.iuran.reduce((s,x)=>s+x.bayar,0),'',`${R.iuran.filter(x=>x.status==='lunas').length}/${R.iuran.length} lunas`,'']);
+  else A.push(['','Tidak ada tagihan iuran bulan ini']);
+  A.push([],['SETORAN'],['Tujuan','Perkiraan','Disetor','Tanggal','Status']);
+  if(!Array.isArray(R.setoran))A.push(['Ceklist setoran mulai iuran Januari 2027']);
+  (R.setoran||[]).forEach(x=>{const T=K85T.find(z=>z[0]===x.tujuan)||[x.tujuan,x.tujuan];A.push([T[1],x.usul,x.nominal??'',tg(x.tanggal),x.nominal!=null?'Sudah':'Belum'])});
+  A.push([],['TOP UP'],['No','Nama','Nominal','Bayar','Tgl terbit','Tgl bayar','Status']);
+  if(R.topup.length)R.topup.forEach((x,i)=>A.push([i+1,x.nama,x.nominal,x.bayar,tg(x.terbit),tg(x.tgl_bayar),st(x)]));else A.push(['','Tidak ada top up bulan ini']);
+  A.push([],['MASUK / KELUAR'],['Tanggal','Masuk','Keluar','Jenis','Keterangan']);
+  if(R.transaksi.length)R.transaksi.forEach(x=>A.push([tg(x.tanggal),x.arah==='masuk'?x.nominal:'',x.arah==='keluar'?x.nominal:'',KAT[x.kategori]||x.kategori,x.keterangan||'']));else A.push(['','','','','Tidak ada catatan bulan ini']);
+  A.push(['Jumlah',masuk,keluar,'','']);
+  const ws=XLSX.utils.aoa_to_sheet(A);ws['!cols']=[{wch:18},{wch:24},{wch:12},...Array(13).fill({wch:12})];return ws;
+}
+function k85RekapAdmin(){
+  if(!cloud.admin||!cloud.me)return '';
+  return `<div class="field"><b>Rekap bulanan Shift A</b><div class="small">Sama dengan rekap SPV: jam lembur per orang, detail lembur, cuti, dan kas (iuran, setoran, top up, masuk/keluar, saldo). Tanpa foto bukti.</div>
+  <div class="row"><button class="nav" data-act="rmonth" data-v="-1" aria-label="Bulan sebelumnya">‹</button><b>${mname(cloud.rm??dm(ui.today).m)}</b><button class="nav" data-act="rmonth" data-v="1" aria-label="Bulan berikutnya">›</button></div>
+  <button class="mini" data-act="k85rekapadm" ${cloud.busy?'disabled':''}>Unduh Excel</button></div>`;
+}
 /* v79: Kas, Iuran, dan Riwayat jadi satu panel bertab. Isi tiap tab memakai fungsi lama (tanpa lipatan luarnya) */
 const isiLipat=h=>h?h.replace(/^\s*<details class="fold"[^>]*>\s*<summary>[\s\S]*?<\/summary>/,'').replace(/<\/details>\s*$/,''):'';
 const KAS_TAB=['saldo','iuran','riwayat'];
@@ -3653,7 +3804,7 @@ function kasCard(){
   const isi=tab==='saldo'?`<div class="ksaldo k83"><small>Saldo kas regu</small><b class="${s.kas<0?'neg':''}">${saldoAngka(s.kas,foldOpen('kas',false))}</b><span class="k83pill ${net>0?'up':net<0?'down':'nol'}" title="Masuk ${rp(s.masuk_bulan||0)} · keluar ${rp(s.keluar_bulan||0)}">${net>0?'▲ ':net<0?'▼ ':''}${rp(Math.abs(net))} bulan ini</span></div>${kasCincin()}${kasTagihanRingkas()}${kasBend()?catatTombol():''}
   ${put?`<div class="note bad">Saldo sempat ${rp(put.saldo_saat)}. Semua anggota top up Rp100.000.${kasPeng()?` <button class="mini" data-act="ktopupbatal">Batalkan top up</button>`:''}</div>`:low?'<div class="note">Saldo di bawah Rp500.000.</div>':''}
   ${kasBend()?perluCek():''}<h3 class="grp" id="ktagsaya">Tagihan saya</h3>${tagihanSaya()}`
-    :tab==='iuran'?(kasBend()?perluCek():'')+(isiLipat(statusBulan())||'<div class="small">Belum ada iuran.</div>')+(kasPeng()?aturKas():'')
+    :tab==='iuran'?(kasBend()?perluCek():'')+(isiLipat(statusBulan())||'<div class="small">Belum ada iuran.</div>')+k85Card()+(kasPeng()?aturKas():'')
     :isiLipat(riwayatKas());
   return `<details class="fold p79" data-fold="kas" ${foldOpen('kas',false)?'open':''}>${head79(MIC.kas,'or','Kas Shift A','Saldo, iuran, dan riwayat',iu?`<span class="p79s">${iu.lunas}/${iu.n} lunas</span>`:'')}
   <div><div class="p79tabs" role="tablist" aria-label="Isi kas" style="--i:${ti}"><i class="ind" aria-hidden="true"></i>${[['saldo','Saldo'],['iuran','Iuran'],['riwayat','Riwayat']].map(([k,l])=>`<button role="tab" data-act="kastab" data-v="${k}" aria-selected="${k===tab}">${l}</button>`).join('')}</div>
@@ -3667,6 +3818,7 @@ function kasKabar(){
   return (open?`<section class="card" style="outline:2px solid var(--amber)"><h2>Tagihan kas</h2>${tagihanSaya()}</section>`:'')+(kasBend()?perluCek():'');
 }
 function kasAct(a,v){
+  if(k85Act(a,v))return true;
   const K=cloud.kas,demo=store&&store.demo;
   if(a==='kbukti'){lihatBukti(v);return true}
   if(a==='kketagihan'){const el=document.getElementById('ktagsaya');if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return true}
@@ -3718,7 +3870,9 @@ function kasAct(a,v){
     if(demo){const t=K.tagihan.find(x=>x.id===v);if(!t)return true;if(nom>=t.nominal){t.status='lunas';t.terbayar=(t.terbayar||0)+nom;t.bukti='tunai'}else{t.terbayar=(t.terbayar||0)+nom;t.nominal-=nom;t.status='belum'}K.sum.kas+=nom;cloud.kf.tunai=null;cloud.kasMsg='Bayar tunai tercatat.';okToast('Bayar tunai tercatat','');render();return true}
     guarded(async()=>need(await sb.rpc('kas_bayar_tunai',{p_id:v,p_nominal:nom})),true).then(ok=>{if(ok){cloud.kf.tunai=null;cloud.kasMsg='Bayar tunai tercatat.';okToast('Bayar tunai tercatat','');render()}});return true}
   if(a==='karah'){if(!kasBend())return true;cloud.kf.catat.arah=v;cloud.kf.catat.kat='';render();return true}
+  if(a==='k85kecek'){v72.kcBuka=false;cloud.msg='';cloud.kasTab='iuran';cloud.kasSeg='iuran';render();return true}
   if(a==='kcatat'){if(!kasBend())return true;const f=cloud.kf.catat,nom=parseInt(String(f.nom).replace(/\D/g,''))||0;
+    if(f.kat==='setoran'&&!(cloud.k85&&cloud.k85.tiada)){cloud.msg='Catat setoran lewat ceklist.';render();return true}
     if(!nom||!f.ket.trim()){cloud.msg='Isi nominal dan keterangan dulu.';render();return true}
     if(demo){K.transaksi.unshift({id:'d'+Date.now(),tanggal:f.tgl||new Date().toISOString().slice(0,10),arah:f.arah,pos:'kas',kategori:f.kat,nominal:nom,keterangan:f.ket});K.sum.kas+=f.arah==='masuk'?nom:-nom;cloud.kf.catat={arah:f.arah,kat:f.kat,nom:'',ket:'',tgl:'',file:null,fname:''};v72.kcBuka=false;cloud.kasMsg='Catatan tersimpan.';okToast('Catatan tersimpan','');render();return true}
     guarded(async()=>{const path=f.file?await unggahBukti(f.file,'nota'):null;need(await sb.rpc('kas_catat',{p_arah:f.arah,p_kategori:f.kat,p_nominal:nom,p_keterangan:f.ket.trim(),p_tanggal:f.tgl||null,p_bukti:path}))},true)
