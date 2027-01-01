@@ -1069,7 +1069,7 @@ async function loadAll(ulang,tungguKas){
   if(cloud.cekAkunPerlu){cloud.cekAkunPerlu=false;cekAkun()}
   /* Dibuka lewat notifikasi HP (?tab=kabar) atau sedang di Kabar saat kabar baru masuk */
   if(ui.tab==='kabar'&&!document.hidden)setTimeout(()=>{if(ui.tab==='kabar')markRead()},1500);
-  loadAkun().then(()=>{if(cloud.me&&(cloud.me.jabatan==='spv'||cloud.admin))render()}).catch(()=>{});
+  loadAkun().then(()=>{if(cloud.me&&(cloud.me.jabatan==='spv'||cloud.admin))render()}).catch(()=>{}).then(()=>rotMuat());
   /* v66 (v71): ID login milik sendiri dari server (bukan dari token yang bisa masih memuat email lama). Server lama: RPC tidak ada -> diam */
   /* v78 Q3 + Q4: server v86 -> apakah area lain sudah berisi orang; nama orang yang sudah pindah (untuk riwayat). Server lama: diam */
   {const u=cloud.userId;try{sb.rpc('area_lain_terisi').then(r=>{if(cloud.userId!==u||!r||r.error)return;const v=r.data===true;if(v!==!!cloud.areaLainTerisi){cloud.areaLainTerisi=v;render()}},()=>{})}catch(e){}
@@ -1099,7 +1099,7 @@ function applyData(d){
 }
 function queueReload(){clearTimeout(cloud.reload);cloud.reload=setTimeout(()=>loadAll().catch(()=>{cloud.state='error';render()}),250)}
 /* Versi klien, dicatat lewat catat_buka (kolom privat.buka_app.versi) dan tampil di daftar Admin aplikasi */
-const APP_VERSI='v87';
+const APP_VERSI='v88';
 /* Q6: label jenis cuti hanya untuk tampilan. Nilai yang disimpan (cuti.jenis), rekap/Excel, dan HELP tetap nama asli dari jenis_cuti */
 const JENIS_LABEL={'Sidang/kwjban keanggt':'Sidang / kewajiban keanggotaan','Perkawinan Sdr Kandung':'Perkawinan saudara kandung','Perkawinan Sdr Ipar':'Perkawinan saudara ipar','Org tggn di rmh pkj wafat':'Orang serumah wafat','Sdr kandung pekerja wafat':'Saudara kandung pekerja wafat','Sdr ipar pekerja wafat':'Saudara ipar pekerja wafat','Mendampingi I/S/A Opname':'Mendampingi istri/suami/anak opname','Mengahadiri Wisuda I/S/A':'Menghadiri wisuda istri/suami/anak'};
 const jLabel=j=>JENIS_LABEL[j]||j;
@@ -2841,7 +2841,7 @@ function menuGrid(){
     ...(me.shift==='A'?[['kas','Kas','#E8A400','atur::kas']]:[]),
     ['urut','Urutan Lembur','#7A5AF8','lembur:urutan'],
     ...(TUKAR_AKTIF?[['tukar','Tukar Shift','#0A84FF','cuti:tukar']]:[]),
-    ...(me.shift==='A'?[['rotasi','Rotasi Unit','#E5484D','atur::rotasi']]:[]),
+    ...(rotIkut()?[['rotasi','Rotasi Unit','#E5484D','atur::rotasi']]:[]),
     ...(spv?[['catat','Catat dari WA','#25A55F','lembur:beri:wa']]:[])
   ];
   return `<section class="card mgrid-card"><h2>Menu</h2><div class="mgrid">${it.map(([k,l,c,go])=>`<button class="mitem" data-act="menu" data-v="${go}"><span class="mico" style="color:${c};background:color-mix(in srgb,${c} 15%,var(--card))">${MIC[k]}</span><span class="mlbl">${l}</span></button>`).join('')}</div></section>`;
@@ -3925,32 +3925,62 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.dataset)return;
     const tg=cloud.kas&&cloud.kas.tagihan.find(x=>x.id===f.id);f.nom=String(kasLaporTotal(f,tg));render()}
   else if(t.dataset.kcb&&cloud.kf.cb){const f=cloud.kf.cb,id=t.dataset.kcb;f.ids=f.ids.filter(x=>x!==id);if(t.checked)f.ids.push(id);
     f.nom=String(cloud.kas.tagihan.filter(x=>f.ids.includes(x.id)).reduce((s,x)=>s+x.nominal,0)||'');render()}});
-/* Rotasi unit Shift A: tiap 2 bulan kalender (mulai 1 Des 2026) pemegang unit pindah mengikuti putaran.
-   Satu pasangan operator (ROT.pasang) bergerak bersama, bergantian pegang unit dan magang panelman.
-   Disimpan sebagai id pekerja (bukan nama) supaya nama asli tidak ada di kode publik. */
-const ROT={shift:'A',awal:2026*12+11,
+/* v88: rotasi unit dari server (RPC rotasi_lihat, tabel privat.rotasi; hanya admin yang bisa mengubah lewat rotasi_atur).
+   Tiap versi berlaku mulai bulan `awal` (indeks bulan = tahun*12 + bulan-1). Periode = 2 bulan kalender dihitung dari awal versi;
+   periode sebelum awal versi baru tetap memakai versi lama, jadi riwayat tidak berubah.
+   pegang = pemegang tiap unit di periode pertama versi; '*' = unit pasangan bergantian (pasang[0] pegang, pasang[1] magang, lalu bergantian).
+   Gagal/offline = data terakhir di perangkat; tanpa data = kartu rotasi tidak tampil. Disimpan sebagai id pekerja, nama dari data tim. */
+const ROT_KEY='beregu_rotasi_v88';
+let ROTD=null;
+const ROT_DEMO={shift:'A',versi:[{awal:2026*12+11,
   unit:['051','052','Auxiliary 05','054','510/063','520','Auxiliary 500'],
   putar:['051','Auxiliary 500','054','510/063','052','520','Auxiliary 05'],
-  pegang:{'051':'ddbc46e6-c009-4294-bd5e-275d8e1438b5','052':'20cb7cce-0eed-4ee6-93eb-e2745ccf731a','Auxiliary 05':'bcf2ade7-7626-494e-be57-bd13148ada1c','054':'2bd6dd8a-9531-49ce-8562-b41d5509d84b','510/063':'*','520':'c7fdd025-d046-478a-8dc4-48d7438dea49','Auxiliary 500':'82608a97-e238-4142-a0d5-3eb2b64f5aa0'},
-  pasang:['8d812c69-0754-4fba-9419-5110ed703203','8ab01e76-801a-4882-9d3e-15ead990ac79'],
-  /* Mode contoh: id pekerja asli -> id orang contoh */
-  demo:{'bcf2ade7-7626-494e-be57-bd13148ada1c':'o13','20cb7cce-0eed-4ee6-93eb-e2745ccf731a':'o14','ddbc46e6-c009-4294-bd5e-275d8e1438b5':'o10','2bd6dd8a-9531-49ce-8562-b41d5509d84b':'o9','c7fdd025-d046-478a-8dc4-48d7438dea49':'o12','82608a97-e238-4142-a0d5-3eb2b64f5aa0':'o11','8d812c69-0754-4fba-9419-5110ed703203':'o7','8ab01e76-801a-4882-9d3e-15ead990ac79':'o8'}};
-const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
-const rotNow=()=>{const d=new Date(2027,0,1+ui.today);return Math.floor((d.getFullYear()*12+d.getMonth()-ROT.awal)/2)};
-const rotMulai=k=>{const m=ROT.awal+k*2;return new Date(Math.floor(m/12),m%12,1)};
-const rotLabel=k=>{const a=rotMulai(k),b=rotMulai(k+1);b.setDate(0);return `${BLN[a.getMonth()]}${a.getFullYear()!==b.getFullYear()?' '+a.getFullYear():''} – ${BLN[b.getMonth()]} ${b.getFullYear()}`};
-const tglPendek=d=>`${d.getDate()} ${BLN[d.getMonth()]}`;
-function rotSusun(k){
-  const isi={},rid=x=>x==='*'?x:(store&&store.demo&&ROT.demo[x])||x;
-  for(const [u0,nm] of Object.entries(ROT.pegang)){const i=ROT.putar.indexOf(u0);isi[ROT.putar[(i+k)%7]]=rid(nm)}
-  const pg=rid(ROT.pasang[k%2]),mg=rid(ROT.pasang[(k+1)%2]);
-  for(const u in isi)if(isi[u]==='*')isi[u]=pg;
-  return {isi,magang:mg,pasangDi:Object.keys(isi).find(u=>isi[u]===pg)};
+  pegang:{'051':'o10','052':'o14','Auxiliary 05':'o13','054':'o9','510/063':'*','520':'o12','Auxiliary 500':'o11'},pasang:['o7','o8']}]};
+/* Nama unit hanya huruf, angka, spasi, dan / (maks 20), sama dengan cek server. Tetap di-esc() saat tampil. */
+const ROT_UNIT=/^[A-Za-z0-9 \/]{1,20}$/;
+function rotRapi(sh,vs){
+  if(!Array.isArray(vs))return null;
+  const ok=vs.every(v=>v&&Number.isInteger(v.awal)&&Array.isArray(v.unit)&&Array.isArray(v.putar)&&v.putar.length===v.unit.length&&v.unit.concat(v.putar).every(u=>typeof u==='string'&&ROT_UNIT.test(u))&&v.pegang&&typeof v.pegang==='object'&&Array.isArray(v.pasang||[]));
+  return ok?{shift:sh,versi:vs.map(v=>({awal:v.awal,unit:v.unit,putar:v.putar,pegang:v.pegang,pasang:v.pasang||[]})).sort((a,b)=>a.awal-b.awal)}:null;
 }
-const rotIkut=()=>cloud.me&&cloud.me.shift===ROT.shift;
-function rotSaya(k){
-  const s=rotSusun(k),n=cloud.me.id;
-  if(s.magang===n)return {teks:'Magang Panelman',sub:`${esc(nameOf(s.isi[s.pasangDi]))} pegang Unit ${s.pasangDi}`};
+const rotShift=()=>cloud.me?(cloud.me.shift||(cloud.admin?'A':null)):null;
+function rotD(){
+  const sh=rotShift();if(!sh)return null;
+  if(!(ROTD&&ROTD.user===cloud.userId&&ROTD.shift===sh)){
+    ROTD=null;
+    if(store&&store.demo){if(sh===ROT_DEMO.shift)ROTD={...JSON.parse(JSON.stringify(ROT_DEMO)),user:cloud.userId}}
+    else try{const x=JSON.parse(localStorage.getItem(ROT_KEY)||'null');if(x&&x.user===cloud.userId&&x.d&&x.d.shift===sh){const d=rotRapi(sh,x.d.versi);if(d)ROTD={...d,user:cloud.userId}}}catch(e){}
+  }
+  return ROTD&&ROTD.versi.length?ROTD:null;
+}
+function rotSimpanData(sh,vs){const d=rotRapi(sh,vs);if(!d)return false;const lama=JSON.stringify(ROTD&&ROTD.versi);ROTD={...d,user:cloud.userId};
+  try{localStorage.setItem(ROT_KEY,JSON.stringify({user:cloud.userId,d}))}catch(e){}return lama!==JSON.stringify(d.versi)}
+/* Dipanggil sesudah data dimuat. Server lama (belum v88) / gagal = tetap pakai data di perangkat, tanpa galat */
+function rotMuat(){
+  const u=cloud.userId,sh=rotShift();if(!sh||!store||store.demo)return;
+  try{sb.rpc('rotasi_lihat',{p_shift:sh}).then(r=>{if(cloud.userId!==u||rotShift()!==sh||!r||r.error)return;if(rotSimpanData(sh,r.data))render()},()=>{})}catch(e){}
+}
+const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const bulanKe=d=>d.getFullYear()*12+d.getMonth();
+const tglBln=m=>new Date(Math.floor(m/12),m%12,1);
+const rotVer=m=>{const D=rotD();if(!D)return null;let v=null;for(const x of D.versi)if(x.awal<=m)v=x;return v};
+/* Periode yang memuat bulan m: versi, langkah ke-k dari awal versi, bulan mulai a, bulan sesudah akhir b */
+function rotPer(m){const D=rotD(),v=rotVer(m);if(!v)return null;const k=Math.floor((m-v.awal)/2),a=v.awal+k*2;let b=a+2;for(const x of D.versi)if(x.awal>a&&x.awal<b)b=x.awal;return {v,k,a,b}}
+const rotNow=()=>rotPer(bulanKe(new Date(2027,0,1+ui.today)));
+const rotLabel=p=>{const a=tglBln(p.a),b=tglBln(p.b);b.setDate(0);if(p.b-p.a===1)return `${BLN[a.getMonth()]} ${a.getFullYear()}`;return `${BLN[a.getMonth()]}${a.getFullYear()!==b.getFullYear()?' '+a.getFullYear():''} – ${BLN[b.getMonth()]} ${b.getFullYear()}`};
+const tglPendek=d=>`${d.getDate()} ${BLN[d.getMonth()]}`;
+function rotSusun(p){
+  const v=p.v,n=v.putar.length,isi={};
+  for(const [u0,id] of Object.entries(v.pegang)){const i=v.putar.indexOf(u0);if(i>=0)isi[v.putar[(i+p.k)%n]]=id}
+  const pa=v.pasang||[],pg=pa.length===2?pa[p.k%2]:null,mg=pa.length===2?pa[(p.k+1)%2]:null;
+  for(const u in isi)if(isi[u]==='*')isi[u]=pg;
+  return {isi,magang:mg,pasangDi:pg?Object.keys(isi).find(u=>isi[u]===pg)||null:null};
+}
+const rotIkut=()=>{const D=cloud.me&&rotD();return !!(D&&(cloud.me.shift===D.shift||cloud.admin))};
+function rotSaya(p){
+  if(!p)return null;
+  const s=rotSusun(p),n=cloud.me.id;
+  if(s.magang&&s.magang===n)return {teks:'Magang Panelman',sub:`${esc(nameOf(s.isi[s.pasangDi]))} pegang Unit ${esc(s.pasangDi)}`};
   const u=Object.keys(s.isi).find(x=>s.isi[x]===n);
   return u?{teks:'Unit '+u}:null;
 }
@@ -4004,42 +4034,104 @@ function penandaPas(el){if(el)el.style.minHeight='';const j=el&&el.querySelector
 /* v73 butir 10: unit tampil sebagai pil di samping jam; baris catatan hanya memberi tahu pindah unit (<=7 hari), selain itu catatan shift biasa */
 function v73UnitTeks(sh,d){
   if(!store||!cloud.me||!rotIkut()||sh!==cloud.me.shift)return '';
-  const tg=new Date(2027,0,1+d),k=Math.floor((tg.getFullYear()*12+tg.getMonth()-ROT.awal)/2);if(k<0)return '';
-  const r=rotSaya(k);return r?(r.teks==='Magang Panelman'?'Magang panelman':r.teks):'';
+  const r=rotSaya(rotPer(bulanKe(new Date(2027,0,1+d))));return r?(r.teks==='Magang Panelman'?'Magang panelman':r.teks):'';
 }
 function skyUnit(sh,d){
   if(!store||!rotIkut()||sh!==cloud.me.shift)return '';
-  const tg=new Date(2027,0,1+d),k=Math.floor((tg.getFullYear()*12+tg.getMonth()-ROT.awal)/2);if(k<0)return '';
-  const r=rotSaya(k);if(!r)return '';
-  const mulai=rotMulai(k+1),sisa=Math.round((mulai-tg)/864e5),nx=rotSaya(k+1);
-  if(sisa>7)return '';
+  const tg=new Date(2027,0,1+d),p=rotPer(bulanKe(tg)),r=rotSaya(p);if(!r)return '';
+  const mulai=tglBln(p.b),sisa=Math.round((mulai-tg)/864e5),nx=rotSaya(rotPer(p.b));
+  if(sisa>7||!nx)return '';
   return `<div class="sky-note" style="font-weight:700">${sisa<=1?'Besok':sisa+' hari lagi'} pindah ke ${nx.teks==='Magang Panelman'?'magang':esc(nx.teks)}</div>`;
 }
 function rotKartu(){
   if(!rotIkut())return '';
-  const k=rotNow();if(k<0)return '';
-  const now=rotSaya(k);if(!now)return '';
-  const nx=rotSaya(k+1),mulai=rotMulai(k+1),akhir=new Date(mulai);akhir.setDate(0);
+  const p=rotNow(),now=rotSaya(p);if(!now)return '';
+  const nx=rotSaya(rotPer(p.b)),mulai=tglBln(p.b),akhir=new Date(mulai);akhir.setDate(0);
   const sisa=Math.round((mulai-new Date(2027,0,1+ui.today))/864e5);
   const BL=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'],tgl=d=>`${d.getDate()} ${BL[d.getMonth()]} ${d.getFullYear()}`;
-  const kata=r=>r.teks==='Magang Panelman'?'kamu magang panelman':'unit kamu '+r.teks.replace('Unit ','');
+  const kata=r=>r.teks==='Magang Panelman'?'kamu magang panelman':'unit kamu '+esc(r.teks.replace('Unit ',''));
   return `<section class="card"><b style="font-size:1.15em">${esc(cloud.me.nama)}, ${kata(now)}</b><div class="small">${now.sub?now.sub+' · ':''}Sampai ${tgl(akhir)}</div>
-  ${sisa<=7?`<div class="rrow" style="margin-top:10px"><span class="dur" style="background:#B45309">Pindah</span><div class="grow"><b>${nx.teks}</b><div class="small">mulai ${tgl(mulai)}</div></div><span class="tag warn">${sisa<=1?'Besok':sisa+' hari lagi'}</span></div>`:''}</section>`;
+  ${sisa<=7&&nx?`<div class="rrow" style="margin-top:10px"><span class="dur" style="background:#B45309">Pindah</span><div class="grow"><b>${esc(nx.teks)}</b><div class="small">mulai ${tgl(mulai)}</div></div><span class="tag warn">${sisa<=1?'Besok':sisa+' hari lagi'}</span></div>`:''}</section>`;
 }
-function rotTabel(k,hl){
-  const s=rotSusun(k),n=cloud.me.id,row=(u,nm,b)=>`<div class="item"${nm===n&&hl?' style="background:var(--amber-bg,#FFF3CC);border-radius:10px"':''}><div class="grow"><b>${u}</b></div><span${nm===n&&hl?' style="font-weight:700"':''}>${esc(nameOf(nm))}${b?` <span class="small">(${b})</span>`:''}</span></div>`;
-  return `<div class="list">${ROT.unit.map(u=>row('Unit '+u,s.isi[u])).join('')}${row('Magang Panelman',s.magang)}</div>`;
+function rotTabel(p,hl){
+  const s=rotSusun(p),n=cloud.me.id,row=(u,nm)=>`<div class="item"${nm===n&&hl?' style="background:var(--amber-bg,#FFF3CC);border-radius:10px"':''}><div class="grow"><b>${u}</b></div><span${nm===n&&hl?' style="font-weight:700"':''}>${nm?esc(nameOf(nm)):'<span class="small">belum diisi</span>'}</span></div>`;
+  return `<div class="list">${p.v.unit.map(u=>row('Unit '+esc(u),s.isi[u])).join('')}${s.magang?row('Magang Panelman',s.magang):''}</div>`;
 }
 function rotCard(){
   if(!rotIkut())return '';
-  const k=Math.max(0,rotNow()),semua=!!cloud.rotSemua,dekat=(rotMulai(k+1)-new Date(2027,0,1+ui.today))/864e5<=7;
-  const blok=(i,judul)=>`<div class="small" style="margin:10px 0 4px"><b>${judul}</b> · ${rotLabel(i)}</div>${rotTabel(i,true)}`;
-  const sisa=Math.max(0,Math.ceil((rotMulai(k+1)-new Date(2027,0,1+ui.today))/864e5));
-  return `<details class="fold p79" data-fold="rotasi" ${foldOpen('rotasi',false)?'open':''}>${head79(MIC.rotasi,'te','Rotasi unit',`Shift ${ROT.shift} · ${rotLabel(k)}`,`<span class="p79s">${sisa} hr lagi</span>`)}<div class="foldbody">
-  ${blok(k,'Periode ini')}${dekat||semua?blok(k+1,'Berikutnya'):''}
-  ${semua?[2,3,4,5,6].map(i=>blok(k+i,'Periode '+(i+1))).join(''):''}
-  <button class="mini" style="margin-top:10px" data-act="rotsemua">${semua?'Tutup jadwal lengkap':'Lihat jadwal lengkap 14 bulan'}</button></div></details>`;
+  const D=rotD(),p=rotNow();if(!p)return '';
+  const ps=[p];while(ps.length<7){const q=rotPer(ps[ps.length-1].b);if(!q)break;ps.push(q)}
+  const semua=!!cloud.rotSemua,sisaHari=Math.max(0,Math.ceil((tglBln(p.b)-new Date(2027,0,1+ui.today))/864e5)),dekat=sisaHari<=7;
+  const blok=(q,judul)=>`<div class="small" style="margin:10px 0 4px"><b>${judul}</b> · ${rotLabel(q)}</div>${rotTabel(q,true)}`;
+  return `<details class="fold p79" data-fold="rotasi" ${foldOpen('rotasi',false)?'open':''}>${head79(MIC.rotasi,'te','Rotasi unit',`Shift ${D.shift} · ${rotLabel(p)}`,`<span class="p79s">${sisaHari} hr lagi</span>`)}<div class="foldbody">
+  ${blok(p,'Periode ini')}${(dekat||semua)&&ps[1]?blok(ps[1],'Berikutnya'):''}
+  ${semua?ps.slice(2).map((q,i)=>blok(q,'Periode '+(i+3))).join(''):''}
+  <div class="row" style="margin-top:10px;justify-content:flex-start;gap:8px"><button class="mini" data-act="rotsemua">${semua?'Tutup jadwal lengkap':'Lihat jadwal lengkap 14 bulan'}</button>${cloud.admin?'<button class="mini" data-act="rotatur">Atur</button>':''}</div></div></details>${cloud.admin&&cloud.rf?rotAturLembar():''}`;
 }
+/* v88: lembar Atur rotasi (admin saja; server menolak selain admin). Draf = versi baru yang berlaku mulai bulan rf.awal. */
+function rotOperator(){const sh=rotD().shift;return Object.values(cloud.people||{}).filter(p=>p.shift===sh&&p.jabatan==='op'&&p.aktif!==false).sort((a,b)=>String(a.nama).localeCompare(String(b.nama)))}
+function rotIsiDraf(awal){
+  const q=rotPer(awal),s=rotSusun(q),v=q.v,peg={};
+  v.unit.forEach(u=>peg[u]=s.pasangDi&&u===s.pasangDi?'*':(s.isi[u]||''));
+  cloud.rf={awal,unit:v.unit.slice(),putar:v.putar.slice(),pegang:peg,pasang:s.magang?[s.isi[s.pasangDi],s.magang]:['',''],busy:false};
+}
+function rotDrafCek(f){
+  for(const u of f.unit)if(!f.pegang[u])return `Unit ${u} belum ada pemegangnya.`;
+  const pa=f.pasang.filter(Boolean),bintang=f.unit.filter(u=>f.pegang[u]==='*');
+  if(pa.length===1)return 'Pasangan bergantian harus 2 orang, atau kosongkan keduanya.';
+  if(pa.length===2&&bintang.length!==1)return 'Pilih tepat satu unit untuk pasangan bergantian.';
+  if(pa.length===0&&bintang.length)return `Unit ${bintang[0]} diisi pasangan, tapi pasangan belum dipilih.`;
+  const dipakai={};
+  for(const u of f.unit){const id=f.pegang[u];if(id==='*')continue;if(dipakai[id])return `${nameOf(id)} dipakai di Unit ${dipakai[id]} dan Unit ${u}.`;dipakai[id]='Unit '+u}
+  for(const id of pa){if(dipakai[id])return `${nameOf(id)} sudah di ${dipakai[id]}, tidak bisa jadi pasangan juga.`;dipakai[id]='pasangan'}
+  return '';
+}
+const rotDrafVer=f=>({awal:f.awal,unit:f.unit,putar:f.putar,pegang:f.pegang,pasang:f.pasang.filter(Boolean).length===2?f.pasang:[]});
+function rotAturLembar(){
+  const f=cloud.rf,p=rotNow(),ops=rotOperator(),salah=rotDrafCek(f),ganti=rotGanti(f);
+  const bln=rotAwalPilihan();
+  const opt=(cur,lain)=>`${lain||''}${ops.map(o=>`<option value="${esc(o.id)}" ${o.id===cur?'selected':''}>${esc(o.nama)}</option>`).join('')}${cur&&cur!=='*'&&!ops.some(o=>o.id===cur)?`<option value="${esc(cur)}" selected>${esc(nameOf(cur))}</option>`:''}`;
+  const v=rotDrafVer(f),pv=k=>{const q={v,k,a:f.awal+2*k,b:f.awal+2*k+2};return `<div class="small" style="margin:10px 0 4px"><b>${k?'Periode berikutnya':'Periode mulai'}</b> · ${rotLabel(q)}</div>${rotTabel(q,false)}`};
+  const isi=`<label class="field">Mulai periode<select data-rf="awal">${bln.map(m=>`<option value="${m}" ${m===f.awal?'selected':''}>${BLN[m%12]} ${Math.floor(m/12)}${m===p.a?' (periode ini)':''}</option>`).join('')}</select></label>
+  <div class="small">Berlaku mulai periode ini dan seterusnya, tiap periode 2 bulan. Periode sebelumnya tidak berubah. Mengganti periode mengisi ulang pilihan di bawah.</div>
+  ${ganti.length?`<div class="note">Simpan akan <b>menggantikan</b> rotasi yang sudah dijadwalkan mulai ${ganti.map(x=>BLN[x.awal%12]+' '+Math.floor(x.awal/12)).join(', ')}.</div>`:''}
+  <div class="small" style="margin:12px 0 4px"><b>Pemegang unit</b> (periode mulai)</div>
+  ${f.unit.map(u=>`<label class="field">Unit ${esc(u)}<select data-rfu="${esc(u)}"><option value="">— pilih —</option><option value="*" ${f.pegang[u]==='*'?'selected':''}>Pasangan bergantian</option>${opt(f.pegang[u])}</select></label>`).join('')}
+  <div class="small" style="margin:12px 0 4px"><b>Pasangan bergantian</b> (pegang unit dan magang panelman, bertukar tiap periode)</div>
+  <label class="field">Pegang unit di periode mulai<select data-rfp="0"><option value="">— tanpa pasangan —</option>${opt(f.pasang[0])}</select></label>
+  <label class="field">Magang di periode mulai<select data-rfp="1"><option value="">— tanpa pasangan —</option>${opt(f.pasang[1])}</select></label>
+  <div class="small" style="margin:12px 0 4px"><b>Urutan putaran</b> (tiap periode pemegang pindah ke unit berikutnya)</div>
+  <div class="list">${f.putar.map((u,i)=>`<div class="item"><div class="grow"><b>${i+1}. Unit ${esc(u)}</b></div><button class="mini" data-act="rfgeser" data-v="${i}.-1" ${i?'':'disabled'} aria-label="Naikkan Unit ${esc(u)}">↑</button><button class="mini" data-act="rfgeser" data-v="${i}.1" ${i<f.putar.length-1?'':'disabled'} aria-label="Turunkan Unit ${esc(u)}">↓</button></div>`).join('')}</div>
+  <div class="small" style="margin:14px 0 0"><b>Pratinjau</b></div>
+  ${salah?`<div class="note bad">${esc(salah)}</div>`:pv(0)+pv(1)}
+  ${f.tanya&&!salah?`<div class="note" role="alert" style="display:flex;flex-direction:column;gap:8px;margin-top:12px"><span>Ganti rotasi yang sudah dijadwalkan mulai ${ganti.map(x=>BLN[x.awal%12]+' '+Math.floor(x.awal/12)).join(', ')}? Jadwal itu diganti dengan yang baru ini.</span><div class="row" style="justify-content:flex-start;gap:8px"><button class="mini" data-act="rfbatal">Batal</button><button class="mini danger" data-act="rfyakin" ${f.busy?'disabled':''}>Ya, ganti</button></div></div>`
+  :`<button class="btn" style="width:100%;margin-top:12px" data-act="rfsimpan" ${salah||f.busy?'disabled':''}>${f.busy?'Menyimpan…':ganti.length?'Simpan (ganti jadwal)':'Simpan rotasi'}</button>`}`;
+  return v72Lembar('Atur rotasi Shift '+rotD().shift,isi,{tutup:'rftutup',ok:'rfsimpan',okOff:!!salah||f.busy});
+}
+/* Pilihan mulai = awal periode berjalan dan 6 periode berikutnya menurut jadwal sekarang (tidak memotong periode) */
+function rotAwalPilihan(){const out=[];let q=rotNow();while(q&&out.length<7){out.push(q.a);q=rotPer(q.b)}return out}
+/* Versi terjadwal (mulai sesudah periode berjalan) yang akan digantikan simpan ini */
+const rotGanti=f=>{const p=rotNow();return rotD().versi.filter(x=>x.awal>=f.awal&&x.awal>p.a)};
+/* Render ulang lembar tanpa melompat ke atas */
+function rfRender(){const b=document.querySelector('.v72lembar .sheetbody'),y=b?b.scrollTop:0;render();const n=document.querySelector('.v72lembar .sheetbody');if(n)n.scrollTop=y}
+async function rotSimpan(){
+  const f=cloud.rf;if(!f||f.busy||rotDrafCek(f))return;const sh=rotD().shift,v=rotDrafVer(f);
+  if(rotGanti(f).length&&!f.yakin){f.tanya=true;rfRender();
+    /* Konfirmasi ada di bawah lembar: gulir ke sana dan fokuskan "Ya, ganti", baik dari ✓ atas maupun Simpan bawah */
+    const y=document.querySelector('.v72lembar [data-act="rfyakin"]');if(y){y.closest('.note').scrollIntoView({block:'center'});y.focus({preventScroll:true})}return}
+  if(store.demo){const D=rotD();D.versi=D.versi.filter(x=>x.awal<v.awal).concat([JSON.parse(JSON.stringify(v))]);cloud.rf=null;cloud.msg='';okToast('Rotasi disimpan','Contoh: tidak dikirim ke server.');render();return}
+  f.busy=true;cloud.msg='';rfRender();
+  try{const r=await sb.rpc('rotasi_atur',{p_shift:sh,p_awal:v.awal,p_unit:v.unit,p_putar:v.putar,p_pegang:v.pegang,p_pasang:v.pasang});
+    if(r.error)throw r.error;rotSimpanData(sh,r.data);cloud.rf=null;okToast('Rotasi disimpan','Berlaku mulai '+BLN[v.awal%12]+' '+Math.floor(v.awal/12)+'.')}
+  catch(e){f.busy=false;f.yakin=false;f.tanya=false;cloud.msg=errText(e)}
+  rfRender();
+}
+document.addEventListener('change',e=>{const t=e.target,f=cloud.rf;if(!f||!t.dataset)return;
+  if(t.dataset.rf==='awal'){cloud.msg='';rotIsiDraf(+t.value);render();return}
+  const cekPakai=(id,kecuali)=>{if(!id||id==='*')return '';for(const u of f.unit)if(u!==kecuali&&f.pegang[u]===id)return 'Unit '+u;const i=f.pasang.indexOf(id);if(i>=0&&('p'+i)!==kecuali)return 'pasangan';return ''};
+  if(t.dataset.rfu!==undefined||t.dataset.rfp!==undefined){const key=t.dataset.rfu!==undefined?t.dataset.rfu:'p'+t.dataset.rfp,id=t.value,di=cekPakai(id,key);
+    if(di){cloud.msg=`${nameOf(id)} sudah di ${di}. Ganti dulu ${di==='pasangan'?'pasangan':'pemegang '+di}, lalu pilih lagi.`;rfRender();return}
+    cloud.msg='';f.tanya=false;if(t.dataset.rfu!==undefined)f.pegang[key]=id;else f.pasang[+t.dataset.rfp]=id;rfRender()}});
 /* Panduan minta ke antar shift: digambar dari HELP + rotasi, jadi selalu sama dengan aturan app dan server.
    Label pembantu memakai sebutan di lapangan: "Malam 3 ngawali" = shift yang malam ini ngawali sebelum malam ketiga. */
 const SH_WARNA={A:['#1E6FD9','#fff'],B:['#F2B705','#2B2100'],C:['#2E9B4A','#fff'],D:['#D2691E','#fff']};
@@ -4474,7 +4566,7 @@ function v72MenuIsi(){
     ['lembur','#2EC4B6',spv?'Beri Lembur':'Jawab Lembur',baru?baru+' baru':'','menu','lembur:'+(spv?'beri':'minta')],
     ...(me.shift==='A'?[['kas','#E8A400','Lapor Iuran Kas','','menu','atur::kas']]:[]),
     ['urut','#8CAEFF','Urutan Lembur','','menu','lembur:urutan'],
-    ...(me.shift==='A'?[['rotasi','#FF6B4A','Rotasi Unit','','menu','atur::rotasi']]:[]),
+    ...(rotIkut()?[['rotasi','#FF6B4A','Rotasi Unit','','menu','atur::rotasi']]:[]),
     ['laporan','#FF8A5C','Laporan','','v75lap',''],
     ...(spv?[['catat','#25A55F','Catat dari WA','','menu','lembur:beri:wa']]:[])
   ];
@@ -4600,6 +4692,12 @@ function extraAct(a,v){
   if(a==='kastab'){const lama=KAS_TAB.indexOf(cloud.kasTab||'saldo'),baru=KAS_TAB.indexOf(v);if(baru<0||baru===lama)return true;cloud.kasGeser=baru>lama?'gk':'gi';cloud.kasTab=v;cloud.kasMsg='';render();return true}
   if(a==='kasbuka'){cloud.folds.kas=true;profSimpan('kas',true);cloud.kasTab='saldo';render();const d=document.querySelector('details[data-fold="kas"]');if(d){d.classList.add('p79anim');setTimeout(()=>d.classList.remove('p79anim'),400);d.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}return true}
   if(a==='rotsemua'){cloud.rotSemua=!cloud.rotSemua;render();return true}
+  if(a==='rotatur'){if(cloud.admin&&rotNow()){cloud.msg='';rotIsiDraf(rotNow().a);render()}return true}
+  if(a==='rftutup'){cloud.rf=null;cloud.msg='';render();return true}
+  if(a==='rfgeser'&&cloud.rf){const [i,d]=v.split('.').map(Number),P=cloud.rf.putar,j=i+d;if(j>=0&&j<P.length){[P[i],P[j]]=[P[j],P[i]];cloud.rf.tanya=false;rfRender()}return true}
+  if(a==='rfsimpan'){rotSimpan();return true}
+  if(a==='rfyakin'&&cloud.rf){cloud.rf.yakin=true;rotSimpan();return true}
+  if(a==='rfbatal'&&cloud.rf){cloud.rf.tanya=false;rfRender();return true}
   if(a==='ganti'){cloud.edit[v]=true;render();return true}
   if(a==='gantibatal'){delete cloud.edit[v];delete cloud.pick[v];render();return true}
   if(a==='demorole'&&store&&store.demo){cloud.msg='';startDemo(v);return true}
