@@ -1099,7 +1099,7 @@ function applyData(d){
 }
 function queueReload(){clearTimeout(cloud.reload);cloud.reload=setTimeout(()=>loadAll().catch(()=>{cloud.state='error';render()}),250)}
 /* Versi klien, dicatat lewat catat_buka (kolom privat.buka_app.versi) dan tampil di daftar Admin aplikasi */
-const APP_VERSI='v86';
+const APP_VERSI='v87';
 /* Q6: label jenis cuti hanya untuk tampilan. Nilai yang disimpan (cuti.jenis), rekap/Excel, dan HELP tetap nama asli dari jenis_cuti */
 const JENIS_LABEL={'Sidang/kwjban keanggt':'Sidang / kewajiban keanggotaan','Perkawinan Sdr Kandung':'Perkawinan saudara kandung','Perkawinan Sdr Ipar':'Perkawinan saudara ipar','Org tggn di rmh pkj wafat':'Orang serumah wafat','Sdr kandung pekerja wafat':'Saudara kandung pekerja wafat','Sdr ipar pekerja wafat':'Saudara ipar pekerja wafat','Mendampingi I/S/A Opname':'Mendampingi istri/suami/anak opname','Mengahadiri Wisuda I/S/A':'Menghadiri wisuda istri/suami/anak'};
 const jLabel=j=>JENIS_LABEL[j]||j;
@@ -3931,10 +3931,10 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.dataset)return;
 const ROT={shift:'A',awal:2026*12+11,
   unit:['051','052','Auxiliary 05','054','510/063','520','Auxiliary 500'],
   putar:['051','Auxiliary 500','054','510/063','052','520','Auxiliary 05'],
-  pegang:{'051':'f212034f-f031-46cb-8ec9-7bbeb2c0dbb5','052':'20cb7cce-0eed-4ee6-93eb-e2745ccf731a','Auxiliary 05':'ddbc46e6-c009-4294-bd5e-275d8e1438b5','054':'2bd6dd8a-9531-49ce-8562-b41d5509d84b','510/063':'*','520':'c7fdd025-d046-478a-8dc4-48d7438dea49','Auxiliary 500':'82608a97-e238-4142-a0d5-3eb2b64f5aa0'},
+  pegang:{'051':'ddbc46e6-c009-4294-bd5e-275d8e1438b5','052':'20cb7cce-0eed-4ee6-93eb-e2745ccf731a','Auxiliary 05':'bcf2ade7-7626-494e-be57-bd13148ada1c','054':'2bd6dd8a-9531-49ce-8562-b41d5509d84b','510/063':'*','520':'c7fdd025-d046-478a-8dc4-48d7438dea49','Auxiliary 500':'82608a97-e238-4142-a0d5-3eb2b64f5aa0'},
   pasang:['8d812c69-0754-4fba-9419-5110ed703203','8ab01e76-801a-4882-9d3e-15ead990ac79'],
   /* Mode contoh: id pekerja asli -> id orang contoh */
-  demo:{'f212034f-f031-46cb-8ec9-7bbeb2c0dbb5':'o13','20cb7cce-0eed-4ee6-93eb-e2745ccf731a':'o14','ddbc46e6-c009-4294-bd5e-275d8e1438b5':'o10','2bd6dd8a-9531-49ce-8562-b41d5509d84b':'o9','c7fdd025-d046-478a-8dc4-48d7438dea49':'o12','82608a97-e238-4142-a0d5-3eb2b64f5aa0':'o11','8d812c69-0754-4fba-9419-5110ed703203':'o7','8ab01e76-801a-4882-9d3e-15ead990ac79':'o8'}};
+  demo:{'bcf2ade7-7626-494e-be57-bd13148ada1c':'o13','20cb7cce-0eed-4ee6-93eb-e2745ccf731a':'o14','ddbc46e6-c009-4294-bd5e-275d8e1438b5':'o10','2bd6dd8a-9531-49ce-8562-b41d5509d84b':'o9','c7fdd025-d046-478a-8dc4-48d7438dea49':'o12','82608a97-e238-4142-a0d5-3eb2b64f5aa0':'o11','8d812c69-0754-4fba-9419-5110ed703203':'o7','8ab01e76-801a-4882-9d3e-15ead990ac79':'o8'}};
 const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 const rotNow=()=>{const d=new Date(2027,0,1+ui.today);return Math.floor((d.getFullYear()*12+d.getMonth()-ROT.awal)/2)};
 const rotMulai=k=>{const m=ROT.awal+k*2;return new Date(Math.floor(m/12),m%12,1)};
